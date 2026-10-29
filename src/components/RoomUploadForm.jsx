@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
+import { isSupabaseConfigured } from '../lib/supabase.js'
 import { ART_ACCEPT, MAX_ARTS_PER_ROOM, validateArtFile, validateArtFiles } from '../lib/rules.js'
 import { toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
@@ -7,34 +7,15 @@ import { useRoomUpload } from '../hooks/useRoomUpload.js'
 
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
 
-function SignIn() {
-  const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
-  const [error, setError] = useState(null)
-
-  const send = async (e) => {
-    e.preventDefault()
-    setError(null)
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: window.location.href },
-    })
-    if (error) setError(error.message)
-    else setSent(true)
-  }
-
-  if (sent) return <p className="form__note">Enviamos um link de acesso para {email}. Abra o e-mail para continuar.</p>
-
+function SignInPrompt() {
   return (
-    <form className="form" onSubmit={send}>
-      <p className="form__note">Entre com seu e-mail para publicar uma sala.</p>
-      <label className="form__field">
-        <span>E-mail</span>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      {error && <p className="form__error">{error}</p>}
-      <button className="form__submit">Receber link de acesso</button>
-    </form>
+    <div className="form">
+      <p className="form__note">Entre na sua conta para publicar uma sala.</p>
+      <div className="auth__links">
+        <a className="form__submit" href="/entrar?next=/publicar">Entrar</a>
+        <a className="form__submit form__submit--ghost" href="/entrar?modo=cadastro&next=/publicar">Criar conta</a>
+      </div>
+    </div>
   )
 }
 
@@ -56,7 +37,7 @@ export default function RoomUploadForm() {
     return (
       <Page>
         <p className="form__error">
-          Supabase não configurado. Copie <code>.env.example</code> para <code>.env.local</code>, preencha as chaves e
+          Supabase não configurado. Copie <code>.env.example</code> para <code>.env</code>, preencha as chaves e
           reinicie o <code>npm run dev</code>.
         </p>
       </Page>
@@ -64,7 +45,7 @@ export default function RoomUploadForm() {
   }
 
   if (session === undefined) return <Page><p className="form__note">Carregando…</p></Page>
-  if (!session) return <Page><SignIn /></Page>
+  if (!session) return <Page><SignInPrompt /></Page>
 
   if (status === 'done') {
     const link = `${window.location.origin}/r/${room.slug}`

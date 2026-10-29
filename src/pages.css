@@ -135,6 +135,89 @@
   opacity: 0.6;
 }
 
+.form__submit {
+  text-decoration: none;
+  text-align: center;
+}
+
+.form__submit--ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #4a464d;
+}
+
+/* ---------- Login e cadastro ---------- */
+
+.page--auth {
+  width: min(440px, 100%);
+}
+
+.auth__tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #151317;
+}
+
+.auth__tabs button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+}
+
+.auth__tabs button[aria-selected='true'] {
+  background: #2a272d;
+  color: var(--osd);
+  opacity: 1;
+}
+
+.auth__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auth__text-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #cfc8bd;
+  opacity: 0.7;
+  text-decoration: underline;
+}
+
+.account-bar {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.account-bar a,
+.account-bar button {
+  border: none;
+  background: none;
+  color: var(--osd);
+  text-decoration: none;
+  opacity: 0.8;
+  padding: 0;
+}
+
+.account-bar a:hover,
+.account-bar button:hover {
+  opacity: 1;
+}
+
 /* ---------- Sala ---------- */
 
 .room__artist {

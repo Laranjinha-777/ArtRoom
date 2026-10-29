@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import AccountBar from './components/AccountBar.jsx'
 import Television from './components/Television.jsx'
 import { arts } from './data/arts.js'
 
@@ -67,6 +68,7 @@ export default function App() {
 
   return (
     <main className="room">
+      <AccountBar />
       <Television
         arts={arts}
         channel={channel}

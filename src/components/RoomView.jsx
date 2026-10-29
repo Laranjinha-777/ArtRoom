@@ -23,7 +23,7 @@ export default function RoomView({ slug }) {
   if (state.status !== 'ready') {
     const messages = {
       loading: 'Sintonizando…',
-      unconfigured: 'Supabase não configurado. Preencha o .env.local (veja .env.example).',
+      unconfigured: 'Supabase não configurado. Preencha o .env (veja .env.example).',
       missing: 'Sala não encontrada. Ela pode ter sido removida ou ainda não foi publicada.',
       error: state.message,
     }
