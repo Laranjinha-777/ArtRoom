@@ -1,0 +1,308 @@
+/* Páginas fora da TV: publicar sala e ver sala. */
+
+.hint--link {
+  color: var(--osd);
+  text-decoration: none;
+  opacity: 0.7;
+}
+
+.hint--link:hover {
+  opacity: 1;
+}
+
+.page {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 32px 16px 120px;
+}
+
+.page__back {
+  color: #cfc8bd;
+  opacity: 0.6;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.page__back:hover {
+  opacity: 1;
+}
+
+.page__title {
+  margin: 16px 0 8px;
+  font-family: 'VT323', monospace;
+  font-size: 44px;
+  font-weight: 400;
+  color: var(--osd);
+  text-shadow: 0 0 8px rgba(125, 255, 138, 0.5);
+}
+
+/* ---------- Formulário ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.form__field > span {
+  opacity: 0.75;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #3a363d;
+  border-radius: 8px;
+  background: #151317;
+  color: inherit;
+  font: inherit;
+}
+
+.form input[type='file'] {
+  padding: 8px;
+}
+
+.form input:focus,
+.form textarea:focus {
+  outline: 2px solid var(--osd);
+  outline-offset: 1px;
+}
+
+.form__files {
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.form__files li {
+  padding: 4px 0;
+  opacity: 0.8;
+}
+
+.form__files li.is-invalid {
+  color: #ff8a7a;
+  opacity: 1;
+}
+
+.form__error {
+  color: #ff8a7a;
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+.form__error--block {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 75, 43, 0.1);
+}
+
+.form__ok {
+  color: var(--osd);
+  font-size: 13px;
+}
+
+.form__note {
+  opacity: 0.8;
+}
+
+.form__link {
+  color: var(--osd);
+  word-break: break-all;
+}
+
+.form__submit {
+  align-self: flex-start;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(#4a464d, #2a272d);
+  color: #e8e2d6;
+  box-shadow: 0 3px 0 #0d0c0e;
+}
+
+.form__submit:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Sala ---------- */
+
+.room__artist {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.room__description {
+  max-width: 60ch;
+  line-height: 1.5;
+}
+
+.room__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.room__art {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #000;
+  border-radius: 8px;
+}
+
+.room__model {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed #4a464d;
+  border-radius: 8px;
+  background: #000;
+  color: inherit;
+  text-decoration: none;
+}
+
+.room__model-icon {
+  font-size: 40px;
+  color: var(--osd);
+}
+
+.room__model small {
+  opacity: 0.6;
+}
+
+/* ---------- Música ---------- */
+
+.music-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.music-gate__card {
+  width: min(360px, 100%);
+  padding: 24px;
+  border-radius: 14px;
+  background: #1b1a1c;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.music-gate__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.music-gate__title {
+  margin: 10px 0 2px;
+  font-family: 'VT323', monospace;
+  font-size: 30px;
+  color: var(--osd);
+}
+
+.music-gate__platform {
+  margin: 0 0 20px;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.music-gate__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.music-gate__primary,
+.music-gate__secondary {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+}
+
+.music-gate__primary {
+  background: var(--osd);
+  color: #07210b;
+  font-weight: 700;
+}
+
+.music-gate__secondary {
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.music-toggle,
+.music-player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+}
+
+.music-toggle {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #1b1a1c;
+  color: var(--osd);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.music-player {
+  max-width: calc(100vw - 32px);
+  padding: 10px;
+  border-radius: 12px;
+  background: #1b1a1c;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.music-player__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.music-player__head button {
+  border: none;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.music-player__hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--osd);
+}
+
+.music-player iframe {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  border-radius: 8px;
+}

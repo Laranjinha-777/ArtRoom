@@ -1,0 +1,119 @@
+import { ARTWORKS_BUCKET, supabase } from '../lib/supabase.js'
+import { contentTypeFor, getExtension, validateArtFiles } from '../lib/rules.js'
+import { validateMusicUrl } from '../lib/music.js'
+
+// Traduz erros do Postgres/Storage para mensagens que o artista entende.
+function friendlyError(error) {
+  const message = error?.message ?? String(error)
+  if (message.includes('artworks_file_type_check') || /mime type|extension/i.test(message)) {
+    return new Error('Tipo de arquivo não permitido. Envie apenas .png ou .fbx.')
+  }
+  if (message.includes('room_music_url_check')) {
+    return new Error('O link da música precisa ser do YouTube, Spotify ou SoundCloud.')
+  }
+  if (/row-level security|permission denied/i.test(message)) {
+    return new Error('Você não tem permissão para alterar esta sala.')
+  }
+  if (/exceeded the maximum allowed size|too large/i.test(message)) {
+    return new Error('Arquivo grande demais (máximo de 50 MB).')
+  }
+  return new Error(message)
+}
+
+export function artworkPublicUrl(filePath) {
+  return supabase.storage.from(ARTWORKS_BUCKET).getPublicUrl(filePath).data.publicUrl
+}
+
+// Cria a sala como rascunho, envia as artes, grava a música e só então
+// publica (o banco recusa publicar sem arte e música). Se algo falhar no
+// meio, apaga a sala (artes e música caem em cascata) e os arquivos.
+export async function publishRoom({ title, description, files, music }, onProgress = () => {}) {
+  const problems = validateArtFiles(files)
+  const musicProblem = validateMusicUrl(music.url)
+  if (musicProblem) problems.push(musicProblem)
+  if (!music.title.trim()) problems.push('Dê um nome para a música.')
+  if (problems.length) throw new Error(problems.join('\n'))
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Entre na sua conta para publicar.')
+
+  onProgress('Criando a sala…')
+  const { data: room, error: roomError } = await supabase
+    .from('rooms')
+    .insert({ title: title.trim(), description: description.trim() || null })
+    .select('id, slug')
+    .single()
+  if (roomError) throw friendlyError(roomError)
+
+  const uploaded = []
+  try {
+    for (const [slot, file] of files.entries()) {
+      onProgress(`Enviando ${file.name} (${slot + 1}/${files.length})…`)
+      const ext = getExtension(file.name)
+      // A primeira pasta precisa ser o id do usuário (política de storage).
+      const path = `${user.id}/${room.id}/${crypto.randomUUID()}.${ext}`
+
+      const { error: uploadError } = await supabase.storage
+        .from(ARTWORKS_BUCKET)
+        .upload(path, file, { contentType: contentTypeFor(ext), upsert: false })
+      if (uploadError) throw uploadError
+      uploaded.push(path)
+
+      const { error: artError } = await supabase.from('artworks').insert({
+        room_id: room.id,
+        file_path: path,
+        slot,
+        title: file.name.replace(/\.[^.]+$/, '').slice(0, 120),
+      })
+      if (artError) throw artError
+    }
+
+    onProgress('Salvando a música…')
+    const { error: musicError } = await supabase
+      .from('room_music')
+      .insert({ room_id: room.id, url: music.url.trim(), title: music.title.trim() })
+    if (musicError) throw musicError
+
+    onProgress('Publicando…')
+    const { error: publishError } = await supabase
+      .from('rooms')
+      .update({ publication_status: 'published' })
+      .eq('id', room.id)
+    if (publishError) throw publishError
+
+    return room
+  } catch (error) {
+    await supabase.from('rooms').delete().eq('id', room.id)
+    if (uploaded.length) await supabase.storage.from(ARTWORKS_BUCKET).remove(uploaded)
+    throw friendlyError(error)
+  }
+}
+
+// Lê uma sala pelo slug do link. O RLS já esconde rascunhos de outros e
+// salas banidas, então "não encontrada" cobre todos esses casos.
+export async function getRoomBySlug(slug) {
+  const { data, error } = await supabase
+    .from('rooms')
+    .select(
+      `id, slug, title, description, published_at,
+       artist:profiles ( username, display_name ),
+       artworks ( id, file_path, file_type, title, slot ),
+       room_music ( url, title )`,
+    )
+    .eq('slug', slug)
+    .maybeSingle()
+
+  if (error) throw friendlyError(error)
+  if (!data) return null
+
+  const music = Array.isArray(data.room_music) ? data.room_music[0] : data.room_music
+  return {
+    ...data,
+    music: music ?? null,
+    artworks: [...data.artworks]
+      .sort((a, b) => a.slot - b.slot)
+      .map((art) => ({ ...art, url: artworkPublicUrl(art.file_path) })),
+  }
+}

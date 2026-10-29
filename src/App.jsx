@@ -79,6 +79,7 @@ export default function App() {
         onTogglePower={togglePower}
       />
       <p className="hint">← → trocam de canal · 1–{arts.length} vão direto · P liga/desliga</p>
+      <a className="hint hint--link" href="/publicar">+ Publicar uma sala</a>
     </main>
   )
 }
