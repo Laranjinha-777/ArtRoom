@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { ART_ACCEPT, MAX_ARTS_PER_ROOM, validateArtFile, validateArtFiles } from '../lib/rules.js'
-import { toEmbed, validateMusicUrl } from '../lib/music.js'
+import { fetchMusicTitle, toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
 import { useRoomUpload } from '../hooks/useRoomUpload.js'
 
@@ -28,10 +28,30 @@ export default function RoomUploadForm() {
   const [files, setFiles] = useState([])
   const [musicUrl, setMusicUrl] = useState('')
   const [musicTitle, setMusicTitle] = useState('')
+  // Enquanto o artista não mexer no nome, ele vem do link.
+  const [titleEdited, setTitleEdited] = useState(false)
+  const [lookingUpTitle, setLookingUpTitle] = useState(false)
   const [touched, setTouched] = useState(false)
 
   const musicError = musicUrl ? validateMusicUrl(musicUrl) : null
   const musicPlatform = !musicError && musicUrl ? toEmbed(musicUrl)?.platform : null
+
+  useEffect(() => {
+    if (!musicPlatform || titleEdited) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      setLookingUpTitle(true)
+      const found = await fetchMusicTitle(musicUrl, controller.signal)
+      if (controller.signal.aborted) return
+      setLookingUpTitle(false)
+      if (found) setMusicTitle(found)
+    }, 400)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+      setLookingUpTitle(false)
+    }
+  }, [musicUrl, musicPlatform, titleEdited])
 
   if (!isSupabaseConfigured) {
     return (
@@ -123,7 +143,16 @@ export default function RoomUploadForm() {
 
         <label className="form__field">
           <span>Nome da música</span>
-          <input value={musicTitle} maxLength={120} onChange={(e) => setMusicTitle(e.target.value)} disabled={saving} />
+          <input
+            value={musicTitle}
+            maxLength={120}
+            placeholder={lookingUpTitle ? 'Buscando o nome…' : 'Preenchido a partir do link'}
+            onChange={(e) => {
+              setMusicTitle(e.target.value)
+              setTitleEdited(e.target.value.trim() !== '')
+            }}
+            disabled={saving}
+          />
           {touched && !musicTitle.trim() && <small className="form__error">Dê um nome para a música.</small>}
         </label>
 

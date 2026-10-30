@@ -65,6 +65,160 @@ button:focus-visible {
   text-align: center;
 }
 
+/* ---------- Palco: caixa de som + TV ---------- */
+
+.stage {
+  /* A TV divide a largura com a caixa de som. */
+  --tv-w: min(70vw, 840px, calc((100dvh - 110px) * 1.12));
+  --speaker-w: calc(var(--tv-w) * 0.24);
+
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--tv-w) * 0.035);
+}
+
+/* ---------- Caixa de som ---------- */
+
+.speaker {
+  width: var(--speaker-w);
+  min-width: 132px;
+}
+
+.speaker__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--tv-w) * 0.62);
+  padding: 16px 12px 14px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(
+      93deg,
+      transparent 0 14px,
+      rgba(0, 0, 0, 0.07) 14px 16px,
+      transparent 16px 31px
+    ),
+    linear-gradient(160deg, var(--wood-1), var(--wood-2) 55%, var(--wood-3));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.5),
+    0 30px 60px rgba(0, 0, 0, 0.7);
+}
+
+.speaker__tweeter {
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #6a666d, #1a181b 60%, #050405);
+  box-shadow: 0 0 0 4px #1b1a1c, 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.speaker__woofer {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.55) 1.2px, transparent 1.6px) 0 0 / 7px 7px,
+    #1b1a1c;
+  box-shadow:
+    0 0 0 5px #121113,
+    inset 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+.speaker__cone {
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4a464d, #141215 70%);
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+.speaker.is-playing .speaker__cone {
+  animation: thump 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes thump {
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.speaker__now {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--osd);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.5);
+}
+
+.speaker__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.speaker__mute {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #77727a, #2c292f 70%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.speaker__volume {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--osd);
+}
+
+.speaker__level {
+  flex: none;
+  width: 2.2ch;
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: var(--osd);
+  text-align: right;
+}
+
+.speaker__note {
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.speaker__feet {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16%;
+}
+
+.speaker__feet span {
+  width: 18%;
+  height: 14px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(#1a1410, #050403);
+}
+
 /* ---------- TV ---------- */
 
 .tv {
@@ -454,6 +608,48 @@ button:focus-visible {
 
 /* ---------- Celular ---------- */
 
+/* Em tela estreita a caixa de som vira uma barra embaixo da TV. */
+@media (max-width: 700px) {
+  .stage {
+    --tv-w: min(92vw, calc((100dvh - 260px) * 1.12));
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  .speaker {
+    width: var(--tv-w);
+  }
+
+  .speaker__box {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+
+  .speaker__tweeter {
+    display: none;
+  }
+
+  .speaker__woofer {
+    width: 44px;
+  }
+
+  .speaker__now {
+    flex: 1;
+    width: auto;
+    text-align: left;
+  }
+
+  .speaker__controls {
+    flex-basis: 100%;
+  }
+
+  .speaker__feet {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   .tv__grill {
     display: none;
@@ -473,6 +669,7 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .speaker.is-playing .speaker__cone,
   .tv__scanlines,
   .tv__art,
   .tv__screen.is-off::before {

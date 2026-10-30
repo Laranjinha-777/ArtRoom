@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { toEmbed } from '../lib/music.js'
+import { usePageVolume } from '../hooks/usePageVolume.js'
+import MusicEmbed from './MusicEmbed.jsx'
 
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
 const FRAME_SIZE = {
@@ -10,13 +12,13 @@ const FRAME_SIZE = {
 
 // Navegadores bloqueiam áudio automático até o visitante interagir com a
 // página. Por isso, ao abrir a sala, mostramos um aviso com "Entrar com
-// som": o clique conta como interação e o player é montado já pedindo
-// autoplay. Quem entra sem som pode ligar a música depois pelo botão ♪.
-// O Spotify não tem autoplay no embed; nesse caso o visitante aperta
-// play no próprio player, e avisamos isso.
+// som": o clique conta como interação e o player é montado já pedindo o
+// play (inclusive no Spotify) e no volume escolhido na caixa de som da TV.
+// Quem entra sem som pode ligar a música depois pelo botão ♪.
 export default function RoomMusicPlayer({ url, title }) {
   const embed = useMemo(() => toEmbed(url), [url])
   const [choice, setChoice] = useState(null) // null | 'sound' | 'muted'
+  const [volume] = usePageVolume()
 
   if (!embed) return null
   const platform = PLATFORM_NAMES[embed.platform]
@@ -56,15 +58,7 @@ export default function RoomMusicPlayer({ url, title }) {
         <span>♪ {title}</span>
         <button onClick={() => setChoice('muted')} aria-label="Parar música">✕</button>
       </div>
-      {!embed.autoplay && <p className="music-player__hint">Aperte play no player do {platform} para ouvir.</p>}
-      <iframe
-        title={`Player ${platform}: ${title}`}
-        src={embed.src}
-        width={width}
-        height={height}
-        allow="autoplay; encrypted-media; clipboard-write"
-        loading="eager"
-      />
+      <MusicEmbed embed={embed} title={`${platform}: ${title}`} volume={volume || 70} width={width} height={height} />
     </aside>
   )
 }

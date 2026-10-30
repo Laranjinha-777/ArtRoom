@@ -377,15 +377,18 @@
   opacity: 0.6;
 }
 
-.music-player__hint {
-  margin: 0 0 8px;
-  font-size: 12px;
-  color: var(--osd);
-}
-
 .music-player iframe {
   display: block;
   max-width: 100%;
   border: 0;
   border-radius: 8px;
+}
+
+.music-embed--hidden {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
 }

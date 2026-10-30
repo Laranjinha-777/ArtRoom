@@ -1,14 +1,18 @@
 import { MUSIC_URL_PATTERN } from './rules.js'
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
+// enablejsapi + origin deixam o site mandar play e volume por postMessage.
+const youtubeApi = () => `&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
+
 const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'episode', 'show', 'artist']
 
 // Converte o link colado pelo artista na URL de embed da plataforma.
 // Retorna null quando o domínio é aceito mas o link não aponta para
 // algo tocável (ex.: página inicial do YouTube).
 //
-// autoplay: se a plataforma respeita o pedido de tocar sozinha depois do
-// clique do visitante. O embed do Spotify não tem autoplay.
+// Quem dá o play (inclusive no Spotify, que não tem autoplay) é o
+// MusicEmbed, por mensagem.
+// oembed: link usado para descobrir o nome da música (fetchMusicTitle).
 export function toEmbed(rawUrl) {
   if (!MUSIC_URL_PATTERN.test(rawUrl?.trim() ?? '')) return null
 
@@ -33,15 +37,15 @@ export function toEmbed(rawUrl) {
       // loop=1 só funciona com playlist=<o próprio vídeo>.
       return {
         platform: 'youtube',
-        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1`,
-        autoplay: true,
+        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1${youtubeApi()}`,
+        oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
       }
     }
     if (parts[0] === 'playlist' && list) {
       return {
         platform: 'youtube',
-        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1`,
-        autoplay: true,
+        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1${youtubeApi()}`,
+        oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${list}`)}`,
       }
     }
     return null
@@ -54,7 +58,7 @@ export function toEmbed(rawUrl) {
       return {
         platform: 'spotify',
         src: `https://open.spotify.com/embed/${type}/${id}`,
-        autoplay: false,
+        oembed: `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${type}/${id}`)}`,
       }
     }
     return null
@@ -69,11 +73,26 @@ export function toEmbed(rawUrl) {
       src:
         `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}` +
         '&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false',
-      autoplay: true,
+      oembed: `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(track)}`,
     }
   }
 
   return null
+}
+
+// Nome da música pelo oEmbed da própria plataforma (as três liberam CORS).
+// Retorna null se não achar; quem chama deixa o artista digitar.
+export async function fetchMusicTitle(rawUrl, signal) {
+  const embed = toEmbed(rawUrl)
+  if (!embed) return null
+  try {
+    const response = await fetch(embed.oembed, { signal })
+    if (!response.ok) return null
+    const { title } = await response.json()
+    return typeof title === 'string' && title.trim() ? title.trim().slice(0, 120) : null
+  } catch {
+    return null
+  }
 }
 
 export function validateMusicUrl(rawUrl) {

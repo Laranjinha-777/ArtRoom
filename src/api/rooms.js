@@ -127,7 +127,8 @@ export async function getChannels() {
     .select(
       `slug, title, published_at,
        artist:profiles!artist_id ( username, display_name ),
-       artworks ( id, file_path, file_type, title, slot )`,
+       artworks ( id, file_path, file_type, title, slot ),
+       room_music ( url, title )`,
     )
     .eq('publication_status', 'published')
     .eq('moderation_status', 'active')
@@ -136,8 +137,9 @@ export async function getChannels() {
 
   if (error) throw friendlyError(error)
 
-  return data.flatMap((room) =>
-    [...room.artworks]
+  return data.flatMap((room) => {
+    const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
+    return [...room.artworks]
       .sort((a, b) => a.slot - b.slot)
       .map((art) => ({
         id: art.id,
@@ -146,6 +148,7 @@ export async function getChannels() {
         src: artworkPublicUrl(art.file_path),
         fileType: art.file_type,
         slug: room.slug,
-      })),
-  )
+        music: music?.url ? music : null,
+      }))
+  })
 }

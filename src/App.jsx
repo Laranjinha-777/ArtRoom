@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
+import MusicEmbed from './components/MusicEmbed.jsx'
+import Speaker from './components/Speaker.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
+import { usePageVolume } from './hooks/usePageVolume.js'
+import { toEmbed } from './lib/music.js'
 
 const STATIC_MS = 450
 const OSD_MS = 2500
@@ -13,6 +17,12 @@ export default function App() {
   const [switching, setSwitching] = useState(false)
   const [showOsd, setShowOsd] = useState(true)
   const timers = useRef([])
+  const [volume, setVolume] = usePageVolume()
+  // O navegador só deixa tocar som depois de uma interação com a página;
+  // o primeiro clique ou tecla liga o som, a menos que o visitante tenha
+  // desligado na caixa de som.
+  const [soundOn, setSoundOn] = useState(false)
+  const mutedByUser = useRef(false)
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout)
@@ -51,6 +61,41 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const onFirstGesture = (e) => {
+      if (e.target instanceof Element && e.target.closest('.speaker')) return
+      if (!mutedByUser.current) setSoundOn(true)
+      window.removeEventListener('pointerdown', onFirstGesture)
+      window.removeEventListener('keydown', onFirstGesture)
+    }
+    window.addEventListener('pointerdown', onFirstGesture)
+    window.addEventListener('keydown', onFirstGesture)
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture)
+      window.removeEventListener('keydown', onFirstGesture)
+    }
+  }, [])
+
+  const toggleSound = () => {
+    mutedByUser.current = soundOn
+    setSoundOn(!soundOn)
+  }
+
+  const changeVolume = (value) => {
+    setVolume(value)
+    if (value > 0 && !soundOn) {
+      mutedByUser.current = false
+      setSoundOn(true)
+    }
+  }
+
+  // A lista pode encolher depois de carregada; não sintoniza além do fim.
+  const tuned = Math.min(channel, Math.max(count - 1, 0))
+  const current = arts[tuned]
+  const musicUrl = current?.music?.url
+  const embed = useMemo(() => (musicUrl ? toEmbed(musicUrl) : null), [musicUrl])
+  const nowPlaying = embed && power ? { title: current.music.title, platform: embed.platform } : null
+
   // Atalhos: setas trocam de canal, P liga/desliga.
   useEffect(() => {
     const onKey = (e) => {
@@ -66,17 +111,29 @@ export default function App() {
   return (
     <main className="room">
       <AccountBar />
-      <Television
-        arts={arts}
-        status={status}
-        channel={Math.min(channel, Math.max(count - 1, 0))}
-        power={power}
-        switching={switching}
-        showOsd={showOsd}
-        onNext={next}
-        onPrev={prev}
-        onTogglePower={togglePower}
-      />
+      <div className="stage">
+        <Speaker
+          volume={volume}
+          onVolume={changeVolume}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+          nowPlaying={nowPlaying}
+        />
+        <Television
+          arts={arts}
+          status={status}
+          channel={tuned}
+          power={power}
+          switching={switching}
+          showOsd={showOsd}
+          onNext={next}
+          onPrev={prev}
+          onTogglePower={togglePower}
+        />
+      </div>
+      {embed && power && soundOn && (
+        <MusicEmbed key={embed.src} embed={embed} title={current.music.title} volume={volume} width={200} height={200} hidden />
+      )}
       <p className="hint">← → trocam de canal · P liga/desliga</p>
       <a className="hint hint--link" href="/publicar">+ Publicar uma sala</a>
     </main>
