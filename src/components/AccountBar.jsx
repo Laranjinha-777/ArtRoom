@@ -3,7 +3,7 @@ import { signOut } from '../api/auth.js'
 import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
 
-// Canto superior da TV: "Entrar" ou "@usuario · Sair".
+// Canto superior da TV: "Entrar" ou "@usuario · Sair" (e "Admin" para admins).
 export default function AccountBar() {
   const session = useSession()
   const profile = useProfile(session)
@@ -15,6 +15,7 @@ export default function AccountBar() {
       {session ? (
         <>
           <span>@{profile?.username ?? '…'}</span>
+          {profile?.role === 'admin' && <a href="/admin">Admin</a>}
           <button onClick={() => signOut()}>Sair</button>
         </>
       ) : (

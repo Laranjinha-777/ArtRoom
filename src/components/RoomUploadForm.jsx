@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from '../lib/supabase.js'
 import { ART_ACCEPT, MAX_ARTS_PER_ROOM, validateArtFile, validateArtFiles } from '../lib/rules.js'
 import { fetchMusicTitle, toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
+import { useProfile } from '../hooks/useProfile.js'
 import { useRoomUpload } from '../hooks/useRoomUpload.js'
 
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
@@ -21,6 +22,7 @@ function SignInPrompt() {
 
 export default function RoomUploadForm() {
   const session = useSession()
+  const profile = useProfile(session)
   const { status, progress, error, room, submit } = useRoomUpload()
 
   const [title, setTitle] = useState('')
@@ -66,6 +68,19 @@ export default function RoomUploadForm() {
 
   if (session === undefined) return <Page><p className="form__note">Carregando…</p></Page>
   if (!session) return <Page><SignInPrompt /></Page>
+
+  const suspendedUntil = profile?.account_status === 'suspended' ? new Date(profile.suspended_until) : null
+  if (profile?.account_status === 'banned' || (suspendedUntil && suspendedUntil > new Date())) {
+    return (
+      <Page>
+        <p className="form__error form__error--block">
+          {suspendedUntil
+            ? `Sua conta está suspensa até ${suspendedUntil.toLocaleDateString('pt-BR')} e não pode publicar.`
+            : 'Sua conta foi banida e não pode publicar.'}
+        </p>
+      </Page>
+    )
+  }
 
   if (status === 'done') {
     const link = `${window.location.origin}/r/${room.slug}`

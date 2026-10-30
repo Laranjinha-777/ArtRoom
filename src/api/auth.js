@@ -21,6 +21,9 @@ function friendlyAuthError(error) {
   if (code === 'weak_password' || /password should be/i.test(message)) {
     return new Error(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
   }
+  if (code === 'user_banned' || /user is banned/i.test(message)) {
+    return new Error('Esta conta está suspensa ou banida. Fale com a administração do ArtRoom.')
+  }
   if (code.includes('rate_limit') || /rate limit/i.test(message)) {
     return new Error('Muitas tentativas seguidas. Espere alguns minutos e tente de novo.')
   }
@@ -83,7 +86,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, display_name, role')
+    .select('username, display_name, role, account_status, suspended_until')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
