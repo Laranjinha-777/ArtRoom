@@ -5,6 +5,7 @@ import { fetchMusicTitle, toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useRoomUpload } from '../hooks/useRoomUpload.js'
+import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
 
@@ -83,11 +84,15 @@ export default function RoomUploadForm() {
   }
 
   if (status === 'done') {
-    const link = `${window.location.origin}/r/${room.slug}`
+    const link = channelUrl(room.slug)
     return (
       <Page>
-        <p className="form__note">Sala publicada! Link para compartilhar:</p>
+        <p className="form__note">Sala publicada! Este é o link do seu canal na TV:</p>
         <a className="form__link" href={link}>{link}</a>
+        <div className="auth__links">
+          <ShareLinkButton className="form__submit" url={link} title={title} label="Copiar link" />
+          <a className="form__submit form__submit--ghost" href={link}>Ver na TV</a>
+        </div>
       </Page>
     )
   }

@@ -11,12 +11,15 @@ import './pages.css'
 // Rotas mínimas, sem biblioteca de roteamento:
 //   /           → TV
 //   /entrar     → login, cadastro e recuperação de senha
+//   /tv/<slug>  → TV já sintonizada na sala (link de compartilhar)
 //   /publicar   → formulário de nova sala
 //   /admin      → painel admin (canais e contas)
 //   /r/<slug>   → sala publicada
 function pageFor(pathname) {
   const room = /^\/r\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (room) return <RoomView slug={room[1]} />
+  const tv = /^\/tv\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
+  if (tv) return <App initialSlug={tv[1]} />
   if (/^\/entrar\/?$/.test(pathname)) return <AuthPage />
   if (/^\/publicar\/?$/.test(pathname)) return <RoomUploadForm />
   if (/^\/admin\/?$/.test(pathname)) return <AdminPage />

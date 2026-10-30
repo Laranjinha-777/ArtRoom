@@ -614,3 +614,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+.hint--button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+.hint--warn {
+  color: #ffc440;
+  opacity: 0.8;
+}

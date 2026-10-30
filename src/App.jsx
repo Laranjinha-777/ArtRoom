@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
+import ShareLinkButton, { channelUrl } from './components/ShareLinkButton.jsx'
 import Speaker from './components/Speaker.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
@@ -10,9 +11,12 @@ import { toEmbed } from './lib/music.js'
 const STATIC_MS = 450
 const OSD_MS = 2500
 
-export default function App() {
+// initialSlug: sala pedida pelo link /tv/<slug>; a TV abre nela.
+export default function App({ initialSlug = null }) {
   const { channels: arts, status } = useChannels()
   const [channel, setChannel] = useState(0)
+  const [slugApplied, setSlugApplied] = useState(!initialSlug)
+  const [missingSlug, setMissingSlug] = useState(false)
   const [power, setPower] = useState(true)
   const [switching, setSwitching] = useState(false)
   const [showOsd, setShowOsd] = useState(true)
@@ -34,6 +38,7 @@ export default function App() {
     clearTimers()
     setSwitching(true)
     setShowOsd(true)
+    setMissingSlug(false)
     timers.current.push(
       setTimeout(() => {
         setChannel(next)
@@ -96,6 +101,24 @@ export default function App() {
   const embed = useMemo(() => (musicUrl ? toEmbed(musicUrl) : null), [musicUrl])
   const nowPlaying = embed && power ? { title: current.music.title, platform: embed.platform } : null
 
+  useEffect(() => {
+    if (slugApplied || status === 'loading') return
+    const index = arts.findIndex((art) => art.slug === initialSlug)
+    if (index >= 0) setChannel(index)
+    setMissingSlug(index < 0)
+    setSlugApplied(true)
+  }, [slugApplied, status, arts, initialSlug])
+
+  // Cada sala tem seu endereço: ao trocar de canal, a barra de endereço
+  // passa a mostrar /tv/<slug> (sem encher o histórico do navegador).
+  const currentSlug = slugApplied ? current?.slug : null
+  useEffect(() => {
+    if (!currentSlug) return
+    const path = `/tv/${currentSlug}`
+    if (window.location.pathname !== path) window.history.replaceState(null, '', path)
+    document.title = `${current.title} · ArtRoom`
+  }, [currentSlug, current?.title])
+
   // Atalhos: setas trocam de canal, P liga/desliga.
   useEffect(() => {
     const onKey = (e) => {
@@ -139,8 +162,15 @@ export default function App() {
       {embed && power && soundOn && (
         <MusicEmbed key={embed.src} embed={embed} title={current.music.title} volume={volume} width={200} height={200} hidden />
       )}
+      {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
       <p className="hint">
-        ← → trocam de canal · P liga/desliga · <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
+        ← → trocam de canal · P liga/desliga ·{' '}
+        {currentSlug && (
+          <>
+            <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} /> ·{' '}
+          </>
+        )}
+        <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
       </p>
     </main>
   )
