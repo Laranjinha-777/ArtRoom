@@ -147,10 +147,6 @@
 
 /* ---------- Login e cadastro ---------- */
 
-.page--auth {
-  width: min(440px, 100%);
-}
-
 .auth__tabs {
   display: flex;
   gap: 4px;
@@ -625,4 +621,308 @@
 .hint--warn {
   color: #ffc440;
   opacity: 0.8;
+}
+
+/* ---------- Login e cadastro (/entrar) ---------- */
+
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* Coluna da marca: madeira da TV com uma telinha CRT. */
+.auth__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  padding: 48px clamp(32px, 6vw, 96px);
+  background:
+    repeating-linear-gradient(
+      93deg,
+      transparent 0 14px,
+      rgba(0, 0, 0, 0.07) 14px 16px,
+      transparent 16px 31px
+    ),
+    linear-gradient(160deg, var(--wood-1), var(--wood-2) 55%, var(--wood-3));
+  box-shadow: inset -12px 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.auth__crt {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: min(100%, 460px);
+  overflow: hidden;
+  border-radius: 7% / 9%;
+  background: #000;
+  box-shadow:
+    0 0 0 14px #1b1a1c,
+    0 0 0 16px #050505,
+    inset 0 0 50px 12px rgba(0, 0, 0, 0.95),
+    0 24px 50px rgba(0, 0, 0, 0.6);
+}
+
+.auth__crt .static {
+  opacity: 0.1;
+}
+
+.auth__crt-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'VT323', monospace;
+  color: var(--osd);
+  text-shadow: 0 0 10px rgba(125, 255, 138, 0.7), 0 0 30px rgba(125, 255, 138, 0.35);
+  animation: power-on 0.6s ease-out;
+}
+
+.auth__logo {
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: 1;
+}
+
+.auth__tagline {
+  font-size: clamp(18px, 2vw, 24px);
+  opacity: 0.8;
+}
+
+.auth__features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 460px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #efe6d6;
+  font-size: 16px;
+}
+
+.auth__features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth__features span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--osd);
+  font-size: 15px;
+}
+
+/* Coluna do formulário. */
+.auth__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth__card {
+  width: min(420px, 100%);
+}
+
+.auth__back {
+  color: #cfc8bd;
+  font-size: 14px;
+  text-decoration: none;
+  opacity: 0.6;
+}
+
+.auth__back:hover {
+  opacity: 1;
+}
+
+.auth__title {
+  margin: 28px 0 6px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #f3ede3;
+}
+
+.auth__subtitle {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #a39c92;
+}
+
+.auth__switch {
+  margin: 0 0 4px;
+  background: #151317;
+  box-shadow: inset 0 0 0 1px #2a272d;
+}
+
+.auth .form {
+  gap: 16px;
+}
+
+.auth .form__field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d8d2c6;
+  opacity: 1;
+}
+
+.auth .form__field em {
+  font-style: normal;
+  font-weight: 400;
+  color: #8a837a;
+}
+
+.auth .form input {
+  height: 46px;
+  padding: 0 14px;
+  border-color: #2f2c33;
+  border-radius: 10px;
+  background: #121014;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.auth .form input:hover {
+  border-color: #46414b;
+}
+
+.auth .form input:focus {
+  outline: none;
+  border-color: var(--osd);
+  box-shadow: 0 0 0 3px rgba(125, 255, 138, 0.18);
+}
+
+.auth__password {
+  position: relative;
+  display: block;
+}
+
+.auth__password input {
+  padding-right: 84px;
+}
+
+.auth__reveal {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #a39c92;
+  font-size: 13px;
+  transform: translateY(-50%);
+}
+
+.auth__reveal:hover {
+  background: #232026;
+  color: #e8e2d6;
+}
+
+.auth .form__submit {
+  align-self: stretch;
+  height: 48px;
+  padding: 0 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--osd);
+  color: #07210b;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(125, 255, 138, 0.4), 0 8px 24px rgba(125, 255, 138, 0.15);
+  transition: filter 0.15s, transform 0.06s;
+}
+
+.auth .form__submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.auth .form__submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth .form__submit--ghost {
+  background: transparent;
+  color: #e8e2d6;
+  box-shadow: inset 0 0 0 1px #3a363d;
+  font-weight: 600;
+}
+
+.auth__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.auth__forgot {
+  align-self: flex-end;
+  margin-top: -8px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--osd);
+  opacity: 0.85;
+}
+
+.auth__forgot:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Celular e janelas estreitas: a marca vira um cabeçalho. */
+@media (max-width: 860px) {
+  .auth {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .auth__brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    box-shadow: inset 0 -8px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .auth__crt {
+    width: 120px;
+    box-shadow:
+      0 0 0 6px #1b1a1c,
+      0 0 0 7px #050505,
+      inset 0 0 20px 6px rgba(0, 0, 0, 0.95);
+  }
+
+  .auth__logo {
+    font-size: 26px;
+  }
+
+  .auth__tagline,
+  .auth__features {
+    display: none;
+  }
+
+  .auth__brand::after {
+    content: 'arte em canais de TV';
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: #efe6d6;
+  }
+
+  .auth__panel {
+    padding: 28px 16px 48px;
+  }
+
+  .auth__title {
+    margin-top: 20px;
+  }
 }

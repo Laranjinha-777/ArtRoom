@@ -11,6 +11,7 @@ import {
   updatePassword,
 } from '../api/auth.js'
 import { useSession } from '../hooks/useSession.js'
+import Static from './Static.jsx'
 import { useProfile } from '../hooks/useProfile.js'
 
 const MODES = ['entrar', 'cadastro', 'esqueci', 'nova-senha']
@@ -19,6 +20,12 @@ const TITLES = {
   cadastro: 'Criar conta',
   esqueci: 'Recuperar senha',
   'nova-senha': 'Nova senha',
+}
+const SUBTITLES = {
+  entrar: 'Bem-vindo de volta. Sintonize sua conta para continuar.',
+  cadastro: 'Crie sua conta e coloque suas salas no ar.',
+  esqueci: 'Enviaremos um link para você criar uma senha nova.',
+  'nova-senha': 'Escolha uma senha nova para a sua conta.',
 }
 
 const params = new URLSearchParams(window.location.search)
@@ -71,11 +78,11 @@ export default function AuthPage() {
 
   if (session && mode !== 'nova-senha') {
     return (
-      <AuthShell title="Você está dentro">
+      <AuthShell title="Você está dentro" subtitle="Sua conta já está conectada neste navegador.">
         <p className="form__note">
           Conectado como <strong>@{profile?.username ?? '…'}</strong> ({session.user.email}).
         </p>
-        <div className="auth__links">
+        <div className="auth__stack">
           <a className="form__submit" href={nextPath()}>Continuar</a>
           <a className="form__submit form__submit--ghost" href="/publicar">Publicar uma sala</a>
           <button className="form__submit form__submit--ghost" onClick={() => signOut()}>Sair</button>
@@ -85,9 +92,9 @@ export default function AuthPage() {
   }
 
   return (
-    <AuthShell title={TITLES[mode]}>
+    <AuthShell title={TITLES[mode]} subtitle={SUBTITLES[mode]}>
       {(mode === 'entrar' || mode === 'cadastro') && (
-        <div className="auth__tabs" role="tablist">
+        <div className="auth__tabs auth__switch" role="tablist">
           <button role="tab" aria-selected={mode === 'entrar'} onClick={() => switchTo('entrar')}>Entrar</button>
           <button role="tab" aria-selected={mode === 'cadastro'} onClick={() => switchTo('cadastro')}>Criar conta</button>
         </div>
@@ -100,13 +107,55 @@ export default function AuthPage() {
   )
 }
 
-function AuthShell({ title, children }) {
+// Duas colunas: à esquerda a marca numa telinha de TV, à direita o
+// formulário. No celular a marca vira um cabeçalho compacto.
+function AuthShell({ title, subtitle, children }) {
   return (
-    <main className="page page--auth">
-      <a className="page__back" href="/">← Voltar para a TV</a>
-      <h1 className="page__title">{title}</h1>
-      {children}
+    <main className="auth">
+      <section className="auth__brand" aria-hidden="true">
+        <div className="auth__crt">
+          <Static />
+          <div className="auth__crt-content">
+            <span className="auth__logo">ArtRoom</span>
+            <span className="auth__tagline">arte em canais de TV</span>
+          </div>
+          <div className="tv__scanlines" />
+          <div className="tv__glass" />
+        </div>
+        <ul className="auth__features">
+          <li><span>📺</span> Publique suas artes como um canal</li>
+          <li><span>♪</span> Cada sala com a sua trilha sonora</li>
+          <li><span>🔗</span> Um link próprio para compartilhar</li>
+        </ul>
+      </section>
+
+      <section className="auth__panel">
+        <div className="auth__card">
+          <a className="auth__back" href="/">← Voltar para a TV</a>
+          <h1 className="auth__title">{title}</h1>
+          {subtitle && <p className="auth__subtitle">{subtitle}</p>}
+          {children}
+        </div>
+      </section>
     </main>
+  )
+}
+
+// Campo de senha com botão para mostrar o que foi digitado.
+function PasswordInput(props) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <span className="auth__password">
+      <input {...props} type={visible ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="auth__reveal"
+        onClick={() => setVisible(!visible)}
+        aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
+      >
+        {visible ? 'Ocultar' : 'Mostrar'}
+      </button>
+    </span>
   )
 }
 
@@ -145,17 +194,16 @@ function SignInForm({ onForgot }) {
       </label>
       <label className="form__field">
         <span>Senha</span>
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
+      <button type="button" className="auth__text-btn auth__forgot" onClick={onForgot}>Esqueci minha senha</button>
       {error && <p className="form__error form__error--block">{error}</p>}
       <button className="form__submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-      <button type="button" className="auth__text-btn" onClick={onForgot}>Esqueci minha senha</button>
     </form>
   )
 }
@@ -247,7 +295,7 @@ function SignUpForm({ onDone }) {
       </label>
 
       <label className="form__field">
-        <span>Nome de exibição (opcional)</span>
+        <span>Nome de exibição <em>(opcional)</em></span>
         <input maxLength={60} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
       </label>
 
@@ -258,8 +306,7 @@ function SignUpForm({ onDone }) {
 
       <label className="form__field">
         <span>Senha</span>
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           required
           value={password}
@@ -270,8 +317,7 @@ function SignUpForm({ onDone }) {
 
       <label className="form__field">
         <span>Confirmar senha</span>
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           required
           value={confirm}
@@ -351,11 +397,11 @@ function NewPasswordForm({ hasSession }) {
     <form className="form" onSubmit={run}>
       <label className="form__field">
         <span>Nova senha</span>
-        <input type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <label className="form__field">
         <span>Confirmar nova senha</span>
-        <input type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordInput autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </label>
       {error && <p className="form__error form__error--block">{error}</p>}
       <button className="form__submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar senha'}</button>
