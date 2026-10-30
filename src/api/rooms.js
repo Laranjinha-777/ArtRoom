@@ -98,7 +98,7 @@ export async function getRoomBySlug(slug) {
     .from('rooms')
     .select(
       `id, slug, title, description, published_at,
-       artist:profiles ( username, display_name ),
+       artist:profiles!artist_id ( username, display_name ),
        artworks ( id, file_path, file_type, title, slot ),
        room_music ( url, title )`,
     )
@@ -116,4 +116,36 @@ export async function getRoomBySlug(slug) {
       .sort((a, b) => a.slot - b.slot)
       .map((art) => ({ ...art, url: artworkPublicUrl(art.file_path) })),
   }
+}
+
+// Canais da TV: cada arte de cada sala publicada vira um canal, das salas
+// mais novas para as mais antigas. O filtro de status é explícito porque o
+// RLS também mostra ao artista os próprios rascunhos.
+export async function getChannels() {
+  const { data, error } = await supabase
+    .from('rooms')
+    .select(
+      `slug, title, published_at,
+       artist:profiles!artist_id ( username, display_name ),
+       artworks ( id, file_path, file_type, title, slot )`,
+    )
+    .eq('publication_status', 'published')
+    .eq('moderation_status', 'active')
+    .order('published_at', { ascending: false })
+    .limit(200)
+
+  if (error) throw friendlyError(error)
+
+  return data.flatMap((room) =>
+    [...room.artworks]
+      .sort((a, b) => a.slot - b.slot)
+      .map((art) => ({
+        id: art.id,
+        title: art.title || room.title,
+        author: room.artist?.display_name || room.artist?.username || 'anônimo',
+        src: artworkPublicUrl(art.file_path),
+        fileType: art.file_type,
+        slug: room.slug,
+      })),
+  )
 }

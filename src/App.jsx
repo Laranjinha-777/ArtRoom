@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
 import Television from './components/Television.jsx'
-import { arts } from './data/arts.js'
+import { useChannels } from './hooks/useChannels.js'
 
 const STATIC_MS = 450
 const OSD_MS = 2500
 
 export default function App() {
+  const { channels: arts, status } = useChannels()
   const [channel, setChannel] = useState(0)
   const [power, setPower] = useState(true)
   const [switching, setSwitching] = useState(false)
@@ -32,9 +33,9 @@ export default function App() {
     )
   }, [])
 
-  const next = useCallback(() => tuneTo((channel + 1) % arts.length), [channel, tuneTo])
-  const prev = useCallback(() => tuneTo((channel - 1 + arts.length) % arts.length), [channel, tuneTo])
-  const select = useCallback((i) => i !== channel && tuneTo(i), [channel, tuneTo])
+  const count = arts.length
+  const next = useCallback(() => count > 1 && tuneTo((channel + 1) % count), [channel, count, tuneTo])
+  const prev = useCallback(() => count > 1 && tuneTo((channel - 1 + count) % count), [channel, count, tuneTo])
 
   const togglePower = useCallback(() => {
     if (power) clearTimers()
@@ -50,37 +51,33 @@ export default function App() {
     }
   }, [])
 
-  // Atalhos: setas trocam de canal, números vão direto, P liga/desliga.
+  // Atalhos: setas trocam de canal, P liga/desliga.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key.toLowerCase() === 'p') return togglePower()
       if (!power) return
       if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next()
       else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') prev()
-      else {
-        const n = Number(e.key)
-        if (n >= 1 && n <= arts.length) select(n - 1)
-      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [power, next, prev, select, togglePower])
+  }, [power, next, prev, togglePower])
 
   return (
     <main className="room">
       <AccountBar />
       <Television
         arts={arts}
-        channel={channel}
+        status={status}
+        channel={Math.min(channel, Math.max(count - 1, 0))}
         power={power}
         switching={switching}
         showOsd={showOsd}
         onNext={next}
         onPrev={prev}
-        onSelect={select}
         onTogglePower={togglePower}
       />
-      <p className="hint">← → trocam de canal · 1–{arts.length} vão direto · P liga/desliga</p>
+      <p className="hint">← → trocam de canal · P liga/desliga</p>
       <a className="hint hint--link" href="/publicar">+ Publicar uma sala</a>
     </main>
   )

@@ -8,12 +8,14 @@ export default function Television({
   power,
   switching,
   showOsd,
+  status,
   onNext,
   onPrev,
-  onSelect,
   onTogglePower,
 }) {
   const art = arts[channel]
+  const noSignal =
+    status === 'loading' ? 'SINTONIZANDO…' : status === 'error' ? 'SEM SINAL' : 'NENHUMA ARTE PUBLICADA'
 
   return (
     <div className="tv">
@@ -26,15 +28,28 @@ export default function Television({
       <div className="tv__cabinet">
         <div className="tv__bezel">
           <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`}>
-            {power && (
+            {power && !art && (
               <>
-                <img
-                  key={art.id}
-                  className="tv__art"
-                  src={art.src}
-                  alt={`${art.title}, por ${art.author}`}
-                  draggable="false"
-                />
+                <Static />
+                <div className="tv__no-signal">{noSignal}</div>
+              </>
+            )}
+            {power && art && (
+              <>
+                {art.fileType === 'fbx' ? (
+                  <a key={art.id} className="tv__art tv__model" href={`/r/${art.slug}`}>
+                    <span>MODELO 3D</span>
+                    <small>abrir sala ›</small>
+                  </a>
+                ) : (
+                  <img
+                    key={art.id}
+                    className="tv__art"
+                    src={art.src}
+                    alt={`${art.title}, por ${art.author}`}
+                    draggable="false"
+                  />
+                )}
                 {switching && <Static />}
                 {showOsd && !switching && (
                   <div className="tv__osd">
@@ -57,25 +72,11 @@ export default function Television({
             ))}
           </div>
 
-          <div className="tv__channels" role="group" aria-label="Canais">
-            {arts.map((a, i) => (
-              <button
-                key={a.id}
-                className={`tv__btn tv__btn--ch ${i === channel ? 'is-active' : ''}`}
-                onClick={() => onSelect(i)}
-                disabled={!power}
-                title={a.title}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-
           <div className="tv__controls">
-            <button className="tv__knob" onClick={onPrev} disabled={!power} aria-label="Canal anterior">
+            <button className="tv__knob" onClick={onPrev} disabled={!power || arts.length < 2} aria-label="Canal anterior">
               <span>CH −</span>
             </button>
-            <button className="tv__knob" onClick={onNext} disabled={!power} aria-label="Próximo canal">
+            <button className="tv__knob" onClick={onNext} disabled={!power || arts.length < 2} aria-label="Próximo canal">
               <span>CH +</span>
             </button>
             <div className="tv__power">
