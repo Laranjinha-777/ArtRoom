@@ -54,8 +54,8 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 16px 16px;
-  gap: 16px;
+  padding: 12px 16px;
+  gap: 10px;
 }
 
 .hint {
@@ -65,158 +65,29 @@ button:focus-visible {
   text-align: center;
 }
 
-/* ---------- Palco: caixa de som + TV ---------- */
+/* ---------- Palco: anúncio + TV + anúncio ---------- */
 
 .stage {
-  /* A TV divide a largura com a caixa de som. */
-  --tv-w: min(70vw, 840px, calc((100dvh - 110px) * 1.12));
-  --speaker-w: calc(var(--tv-w) * 0.24);
+  /* As laterais ficam reservadas para anúncios; a TV ocupa o resto,
+     limitada pela altura da tela (antena, painel e a dica embaixo). */
+  --ad-w: 160px;
+  --stage-gap: 24px;
+  --tv-w: min(
+    calc(100vw - 2 * var(--ad-w) - 4 * var(--stage-gap)),
+    calc((100dvh - 150px) * 1.06)
+  );
 
-  display: flex;
-  align-items: flex-end;
-  gap: calc(var(--tv-w) * 0.035);
-}
-
-/* ---------- Caixa de som ---------- */
-
-.speaker {
-  width: var(--speaker-w);
-  min-width: 132px;
-}
-
-.speaker__box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  min-height: calc(var(--tv-w) * 0.62);
-  padding: 16px 12px 14px;
-  border-radius: 14px;
-  background:
-    repeating-linear-gradient(
-      93deg,
-      transparent 0 14px,
-      rgba(0, 0, 0, 0.07) 14px 16px,
-      transparent 16px 31px
-    ),
-    linear-gradient(160deg, var(--wood-1), var(--wood-2) 55%, var(--wood-3));
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.5),
-    0 30px 60px rgba(0, 0, 0, 0.7);
-}
-
-.speaker__tweeter {
-  width: 26%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #6a666d, #1a181b 60%, #050405);
-  box-shadow: 0 0 0 4px #1b1a1c, 0 2px 4px rgba(0, 0, 0, 0.6);
-}
-
-.speaker__woofer {
   display: grid;
-  place-items: center;
-  width: 86%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, rgba(0, 0, 0, 0.55) 1.2px, transparent 1.6px) 0 0 / 7px 7px,
-    #1b1a1c;
-  box-shadow:
-    0 0 0 5px #121113,
-    inset 0 4px 12px rgba(0, 0, 0, 0.8);
+  grid-template-columns: var(--ad-w) var(--tv-w) var(--ad-w);
+  align-items: end;
+  gap: var(--stage-gap);
+  /* Espaço para a antena, que sai por cima da TV. */
+  padding-top: calc(var(--tv-w) * 0.13);
 }
 
-.speaker__cone {
-  width: 42%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #4a464d, #141215 70%);
-  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.35);
-}
-
-.speaker.is-playing .speaker__cone {
-  animation: thump 0.5s ease-in-out infinite alternate;
-}
-
-@keyframes thump {
-  to {
-    transform: scale(1.08);
-  }
-}
-
-.speaker__now {
-  width: 100%;
-  margin: 0;
-  overflow: hidden;
-  font-family: 'VT323', monospace;
-  font-size: 18px;
-  line-height: 1.1;
-  color: var(--osd);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.5);
-}
-
-.speaker__controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
-}
-
-.speaker__mute {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #77727a, #2c292f 70%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
-  font-size: 14px;
-  line-height: 1;
-}
-
-.speaker__volume {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--osd);
-}
-
-.speaker__level {
-  flex: none;
-  width: 2.2ch;
-  font-family: 'VT323', monospace;
-  font-size: 16px;
-  color: var(--osd);
-  text-align: right;
-}
-
-.speaker__note {
-  font-size: 11px;
-  line-height: 1.3;
-  text-align: center;
-  opacity: 0.7;
-}
-
-.speaker__feet {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 16%;
-}
-
-.speaker__feet span {
-  width: 18%;
-  height: 14px;
-  border-radius: 0 0 6px 6px;
-  background: linear-gradient(#1a1410, #050403);
+.ad-slot {
+  align-self: stretch;
+  min-height: 1px;
 }
 
 /* ---------- TV ---------- */
@@ -248,7 +119,7 @@ button:focus-visible {
   position: absolute;
   bottom: 10px;
   width: 3px;
-  height: calc(var(--tv-w) * 0.22);
+  height: calc(var(--tv-w) * 0.15);
   background: linear-gradient(90deg, #6d6a66, var(--metal), #6d6a66);
   border-radius: 2px;
   transform-origin: bottom center;
@@ -489,19 +360,177 @@ button:focus-visible {
   padding: calc(var(--tv-w) * 0.022) calc(var(--tv-w) * 0.01);
 }
 
-.tv__grill {
+/* ---------- Abertura de som ---------- */
+
+.speaker {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 18%;
-  min-width: 48px;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  max-width: 62%;
 }
 
-.tv__grill span {
-  height: 3px;
+.speaker__grill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  width: calc(var(--tv-w) * 0.2);
+  min-width: 90px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.speaker__slot {
+  height: 4px;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.55);
+  background: #0d0b0a;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-origin: center;
+}
+
+/* Tocando: as fendas vibram como um equalizador e ondas saem da grade. */
+.speaker.is-playing .speaker__slot {
+  animation: slot-buzz 0.9s ease-in-out infinite alternate;
+}
+
+.speaker.is-playing .speaker__slot:nth-child(2n) {
+  animation-duration: 0.7s;
+  animation-delay: -0.3s;
+}
+
+.speaker.is-playing .speaker__slot:nth-child(3n) {
+  animation-duration: 1.1s;
+  animation-delay: -0.6s;
+}
+
+@keyframes slot-buzz {
+  from {
+    transform: scaleX(0.72);
+    background: #0d0b0a;
+  }
+  to {
+    transform: scaleX(1);
+    background: #1d1814;
+  }
+}
+
+.speaker__waves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.speaker__waves i {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 18px;
+  height: 36px;
+  margin-top: -18px;
+  border: 2px solid var(--osd);
+  border-left-color: transparent;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.speaker.is-playing .speaker__waves i {
+  animation: wave-out 1.5s ease-out infinite;
+}
+
+.speaker.is-playing .speaker__waves i:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.speaker.is-playing .speaker__waves i:nth-child(3) {
+  animation-delay: 1s;
+}
+
+@keyframes wave-out {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.6);
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14px) scale(1.25);
+  }
+}
+
+.speaker__info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  /* Deixa espaço para as ondas que saem da grade. */
+  padding-left: 22px;
+}
+
+.speaker__now {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'VT323', monospace;
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--osd);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.5);
+}
+
+.speaker__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.speaker__mute {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #77727a, #2c292f 70%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.speaker__volume {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--osd);
+}
+
+.speaker__level {
+  flex: none;
+  width: 3ch;
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: var(--osd);
+  text-align: right;
+}
+
+.speaker__note {
+  font-size: 11px;
+  opacity: 0.7;
 }
 
 .tv__btn {
@@ -608,57 +637,37 @@ button:focus-visible {
 
 /* ---------- Celular ---------- */
 
-/* Em tela estreita a caixa de som vira uma barra embaixo da TV. */
-@media (max-width: 700px) {
+/* Sem espaço para anúncios: a TV usa a largura toda. */
+@media (max-width: 1100px) {
   .stage {
-    --tv-w: min(92vw, calc((100dvh - 260px) * 1.12));
-    flex-direction: column-reverse;
-    align-items: center;
+    --ad-w: 0px;
+    --stage-gap: 0px;
+    --tv-w: min(calc(100vw - 32px), calc((100dvh - 150px) * 1.06));
   }
 
-  .speaker {
-    width: var(--tv-w);
-  }
-
-  .speaker__box {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-height: 0;
-    padding: 10px 12px;
-  }
-
-  .speaker__tweeter {
+  .ad-slot {
     display: none;
   }
 
-  .speaker__woofer {
-    width: 44px;
-  }
-
-  .speaker__now {
-    flex: 1;
-    width: auto;
-    text-align: left;
-  }
-
-  .speaker__controls {
-    flex-basis: 100%;
-  }
-
-  .speaker__feet {
-    display: none;
+  .stage {
+    grid-template-columns: var(--tv-w);
   }
 }
 
 @media (max-width: 600px) {
-  .tv__grill {
-    display: none;
-  }
-
   .tv__panel {
     flex-direction: column;
     gap: 12px;
     padding-bottom: 14px;
+  }
+
+  .speaker {
+    width: 100%;
+    max-width: none;
+  }
+
+  .speaker__grill {
+    min-width: 70px;
   }
 
   .tv__knob {
@@ -669,7 +678,8 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .speaker.is-playing .speaker__cone,
+  .speaker.is-playing .speaker__slot,
+  .speaker.is-playing .speaker__waves i,
   .tv__scanlines,
   .tv__art,
   .tv__screen.is-off::before {

@@ -112,13 +112,8 @@ export default function App() {
     <main className="room">
       <AccountBar />
       <div className="stage">
-        <Speaker
-          volume={volume}
-          onVolume={changeVolume}
-          soundOn={soundOn}
-          onToggleSound={toggleSound}
-          nowPlaying={nowPlaying}
-        />
+        {/* Laterais reservadas para anúncios. */}
+        <aside className="ad-slot ad-slot--left" aria-hidden="true" />
         <Television
           arts={arts}
           status={status}
@@ -129,13 +124,24 @@ export default function App() {
           onNext={next}
           onPrev={prev}
           onTogglePower={togglePower}
+          speaker={
+            <Speaker
+              volume={volume}
+              onVolume={changeVolume}
+              soundOn={soundOn}
+              onToggleSound={toggleSound}
+              nowPlaying={nowPlaying}
+            />
+          }
         />
+        <aside className="ad-slot ad-slot--right" aria-hidden="true" />
       </div>
       {embed && power && soundOn && (
         <MusicEmbed key={embed.src} embed={embed} title={current.music.title} volume={volume} width={200} height={200} hidden />
       )}
-      <p className="hint">← → trocam de canal · P liga/desliga</p>
-      <a className="hint hint--link" href="/publicar">+ Publicar uma sala</a>
+      <p className="hint">
+        ← → trocam de canal · P liga/desliga · <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
+      </p>
     </main>
   )
 }

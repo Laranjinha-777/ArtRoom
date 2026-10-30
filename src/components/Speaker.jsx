@@ -1,7 +1,8 @@
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
+const SLOTS = 7
 
-// Caixa de som ao lado da TV: liga/desliga o som e controla o volume da
-// página. Mostra o que está tocando no canal sintonizado.
+// Abertura de som no painel da TV: grade do alto-falante (com ondas de
+// som saindo enquanto toca), o que está tocando, mudo e volume da página.
 export default function Speaker({ volume, onVolume, soundOn, onToggleSound, nowPlaying }) {
   const playing = soundOn && volume > 0 && Boolean(nowPlaying)
 
@@ -10,17 +11,25 @@ export default function Speaker({ volume, onVolume, soundOn, onToggleSound, nowP
   else if (nowPlaying) status = `♪ ${nowPlaying.title}`
 
   return (
-    <aside className={`speaker ${playing ? 'is-playing' : ''}`} aria-label="Caixa de som">
-      <div className="speaker__box">
-        <span className="speaker__tweeter" aria-hidden="true" />
-        <span className="speaker__woofer" aria-hidden="true">
-          <span className="speaker__cone" />
+    <div className={`speaker ${playing ? 'is-playing' : ''}`} role="group" aria-label="Som da TV">
+      <div className="speaker__grill" aria-hidden="true">
+        {Array.from({ length: SLOTS }, (_, i) => (
+          <span key={i} className="speaker__slot" />
+        ))}
+        <span className="speaker__waves">
+          <i />
+          <i />
+          <i />
         </span>
+      </div>
 
-        <p className="speaker__now" title={nowPlaying ? `${nowPlaying.title} · ${PLATFORM_NAMES[nowPlaying.platform]}` : undefined}>
+      <div className="speaker__info">
+        <p
+          className="speaker__now"
+          title={nowPlaying ? `${nowPlaying.title} · ${PLATFORM_NAMES[nowPlaying.platform]}` : undefined}
+        >
           {status}
         </p>
-
         <div className="speaker__controls">
           <button
             className="speaker__mute"
@@ -43,15 +52,10 @@ export default function Speaker({ volume, onVolume, soundOn, onToggleSound, nowP
           />
           <span className="speaker__level" aria-hidden="true">{volume}</span>
         </div>
-
         {nowPlaying?.platform === 'spotify' && soundOn && (
-          <small className="speaker__note">Spotify: o volume é o do próprio player; em 0, pausa.</small>
+          <small className="speaker__note">Spotify: volume do próprio player; em 0, pausa.</small>
         )}
       </div>
-      <div className="speaker__feet" aria-hidden="true">
-        <span />
-        <span />
-      </div>
-    </aside>
+    </div>
   )
 }

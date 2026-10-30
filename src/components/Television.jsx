@@ -9,6 +9,7 @@ export default function Television({
   switching,
   showOsd,
   status,
+  speaker,
   onNext,
   onPrev,
   onTogglePower,
@@ -66,11 +67,7 @@ export default function Television({
         </div>
 
         <div className="tv__panel">
-          <div className="tv__grill" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => (
-              <span key={i} />
-            ))}
-          </div>
+          {speaker}
 
           <div className="tv__controls">
             <button className="tv__knob" onClick={onPrev} disabled={!power || arts.length < 2} aria-label="Canal anterior">
