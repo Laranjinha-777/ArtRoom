@@ -1,5 +1,5 @@
 // Regras de validação do cliente. Espelham a migration
-// supabase/migrations/20261029130000_art_files_and_music_links.sql;
+// supabase/migrations/20261029224958_art_files_and_music_links.sql;
 // se mudar uma, mude a outra.
 
 export const ART_EXTENSIONS = ['png', 'fbx']

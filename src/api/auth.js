@@ -39,7 +39,7 @@ export async function isUsernameAvailable(username) {
 }
 
 // username e display_name vão nos metadados; o trigger handle_new_user
-// cria o perfil com eles (migration 20261029140000_signup_username.sql).
+// cria o perfil com eles (migration 20261029225011_signup_username.sql).
 export async function signUp({ email, password, username, displayName }) {
   const { data, error } = await supabase.auth.signUp({
     email,
