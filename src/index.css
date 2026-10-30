@@ -54,8 +54,8 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 16px;
-  gap: 10px;
+  padding: 8px 16px;
+  gap: 6px;
 }
 
 .hint {
@@ -71,10 +71,10 @@ button:focus-visible {
   /* As laterais ficam reservadas para anúncios; a TV ocupa o resto,
      limitada pela altura da tela (antena, painel e a dica embaixo). */
   --ad-w: 160px;
-  --stage-gap: 24px;
+  --stage-gap: 20px;
   --tv-w: min(
     calc(100vw - 2 * var(--ad-w) - 4 * var(--stage-gap)),
-    calc((100dvh - 150px) * 1.06)
+    calc((100dvh - 112px) * 1.09)
   );
 
   display: grid;
@@ -82,7 +82,7 @@ button:focus-visible {
   align-items: end;
   gap: var(--stage-gap);
   /* Espaço para a antena, que sai por cima da TV. */
-  padding-top: calc(var(--tv-w) * 0.13);
+  padding-top: calc(var(--tv-w) * 0.1);
 }
 
 .ad-slot {
@@ -119,7 +119,7 @@ button:focus-visible {
   position: absolute;
   bottom: 10px;
   width: 3px;
-  height: calc(var(--tv-w) * 0.15);
+  height: calc(var(--tv-w) * 0.1);
   background: linear-gradient(90deg, #6d6a66, var(--metal), #6d6a66);
   border-radius: 2px;
   transform-origin: bottom center;
@@ -642,7 +642,7 @@ button:focus-visible {
   .stage {
     --ad-w: 0px;
     --stage-gap: 0px;
-    --tv-w: min(calc(100vw - 32px), calc((100dvh - 150px) * 1.06));
+    --tv-w: min(calc(100vw - 32px), calc((100dvh - 112px) * 1.09));
   }
 
   .ad-slot {
