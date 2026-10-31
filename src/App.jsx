@@ -169,16 +169,19 @@ export default function App({ initialSlug = null }) {
       {embed && power && soundOn && (
         <MusicEmbed key={embed.src} embed={embed} title={current.music.title} volume={volume} width={200} height={200} hidden />
       )}
-      {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
-      <p className="hint">
-        ← → trocam de canal · P liga/desliga ·{' '}
-        {currentSlug && (
-          <>
-            <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} /> ·{' '}
-          </>
-        )}
-        <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
-      </p>
+      {/* Rodapé fora do fluxo, para a TV ficar no centro exato da tela. */}
+      <footer className="room__footer">
+        {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
+        <p className="hint">
+          ← → trocam de canal · P liga/desliga ·{' '}
+          {currentSlug && (
+            <>
+              <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} /> ·{' '}
+            </>
+          )}
+          <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
+        </p>
+      </footer>
     </main>
   )
 }

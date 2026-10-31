@@ -8,6 +8,8 @@
   --metal: #b9b3a8;
   --led: #ff4b2b;
   --osd: #7dff8a;
+  /* Veio de madeira: ruído SVG esticado na horizontal, por cima da cor. */
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.11' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0 0.02 1.7 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   /* Largura da TV: cabe na tela tanto na largura quanto na altura. */
   --tv-w: min(92vw, 880px, calc((100dvh - 110px) * 1.12));
@@ -49,13 +51,22 @@ button:focus-visible {
 }
 
 .room {
-  min-height: 100%;
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* Mesma folga em cima (barra de conta) e embaixo (rodapé). */
+  padding: 36px 16px;
+}
+
+.room__footer {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 8px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  gap: 6px;
+  gap: 2px;
 }
 
 .hint {
@@ -108,20 +119,18 @@ button:focus-visible {
   padding: calc(var(--tv-w) * 0.035);
   border-radius: calc(var(--tv-w) * 0.028);
   background:
-    repeating-linear-gradient(
-      91deg,
-      transparent 0 9px,
-      rgba(60, 25, 5, 0.12) 9px 10px,
-      transparent 10px 23px,
-      rgba(255, 220, 170, 0.05) 23px 25px,
-      transparent 25px 40px
-    ),
+    radial-gradient(ellipse at 30% 0%, rgba(255, 225, 180, 0.18), transparent 55%),
+    var(--wood-grain) 0 0 / 800px 400px,
     linear-gradient(175deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark));
+  /* Borda arredondada: brilho em cima, sombra embaixo e um friso interno. */
   box-shadow:
-    inset 0 0 0 calc(var(--tv-w) * 0.009) rgba(255, 210, 160, 0.12),
+    inset 0 3px 1px rgba(255, 230, 190, 0.35),
+    inset 0 -6px 10px rgba(30, 10, 0, 0.55),
+    inset 3px 0 6px rgba(255, 220, 170, 0.08),
+    inset -3px 0 6px rgba(30, 10, 0, 0.3),
+    inset 0 0 0 calc(var(--tv-w) * 0.009) rgba(255, 210, 160, 0.1),
     inset 0 0 0 calc(var(--tv-w) * 0.012) rgba(40, 15, 0, 0.35),
-    inset 0 3px 0 rgba(255, 230, 190, 0.25),
-    inset 0 -8px 16px rgba(30, 10, 0, 0.45),
+    0 2px 0 #2a1608,
     0 30px 60px rgba(0, 0, 0, 0.7);
 }
 
@@ -553,89 +562,161 @@ button:focus-visible {
 
 /* ---------- Videocassete ---------- */
 
+/* Caixa de madeira igual à da TV, com a frente de metal encaixada. */
 .vcr {
   position: relative;
+  width: 90%;
+  margin: 0 auto;
+  padding: calc(var(--tv-w) * 0.012) calc(var(--tv-w) * 0.016);
+  border-radius: calc(var(--tv-w) * 0.012);
+  background:
+    var(--wood-grain) 0 0 / 800px 400px,
+    linear-gradient(175deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 230, 190, 0.3),
+    inset 0 0 0 1px rgba(40, 15, 0, 0.5),
+    inset 0 -4px 8px rgba(30, 10, 0, 0.45),
+    0 18px 34px rgba(0, 0, 0, 0.65);
+}
+
+/* Sombra que a TV faz em cima do videocassete. */
+.vcr::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), transparent 70%);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vcr__face {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: calc(var(--tv-w) * 0.022);
-  width: 88%;
-  margin: 0 auto;
-  padding: calc(var(--tv-w) * 0.016) calc(var(--tv-w) * 0.024);
-  border-radius: calc(var(--tv-w) * 0.008);
-  background: linear-gradient(180deg, #3b393d 0, #262428 6%, #1b1a1d 60%, #121114);
+  padding: calc(var(--tv-w) * 0.012) calc(var(--tv-w) * 0.02);
+  border-radius: calc(var(--tv-w) * 0.006);
+  /* Metal escovado escuro com friso prateado. */
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #3a3836 0%, #232120 45%, #1a1817 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
-    0 16px 30px rgba(0, 0, 0, 0.6);
+    0 0 0 1px #0b0a09,
+    0 0 0 3px #8d8780,
+    0 0 0 4px #3c2410,
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
 
 .vcr__brand {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  line-height: 1;
 }
 
 .vcr__logo {
   align-self: flex-start;
-  padding: 1px 6px;
-  border: 2px solid #c9c4bc;
+  padding: 2px 6px 1px;
+  border: 2px solid #d8d2c8;
   border-radius: 3px;
-  font-size: max(11px, calc(var(--tv-w) * 0.017));
+  font-size: max(11px, calc(var(--tv-w) * 0.016));
   font-style: italic;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #e3ded6;
+  color: #ece6dc;
 }
 
 .vcr__model {
-  font-size: max(8px, calc(var(--tv-w) * 0.01));
-  letter-spacing: 0.1em;
+  margin-top: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: max(11px, calc(var(--tv-w) * 0.015));
+  font-style: italic;
+  color: #e3c48f;
+  letter-spacing: 0.02em;
+}
+
+.vcr__sub {
+  font-size: max(7px, calc(var(--tv-w) * 0.0075));
+  letter-spacing: 0.14em;
   color: #8f8a83;
   white-space: nowrap;
 }
 
-/* Boca da fita com a portinhola. */
-.vcr__deck {
-  display: flex;
-  justify-content: center;
-}
-
-.vcr__slot {
-  width: min(100%, calc(var(--tv-w) * 0.26));
-  height: max(14px, calc(var(--tv-w) * 0.03));
+/* Portinhola da fita: moldura prateada e acrílico fumê. */
+.vcr__door {
+  height: max(22px, calc(var(--tv-w) * 0.042));
   padding: 3px;
   border-radius: 3px;
-  background: #050505;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #c9c3ba, #77726b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .vcr__flap {
-  display: block;
+  position: relative;
+  display: grid;
+  place-items: center;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(180deg, #2c2a2e, #19181b);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 35%),
+    linear-gradient(180deg, #1c1b1d, #0a0a0b);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
-/* Visor fluorescente. */
+/* Dobradiça da portinhola. */
+.vcr__flap::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 3px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.vcr__emblem {
+  font-size: max(8px, calc(var(--tv-w) * 0.01));
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: rgba(220, 214, 205, 0.35);
+}
+
+.vcr__panel {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tv-w) * 0.016);
+}
+
+/* Visor de vidro com dígitos verdes, como o letreiro da TV. */
 .vcr__display {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  width: calc(var(--tv-w) * 0.24);
+  width: calc(var(--tv-w) * 0.22);
   min-width: 120px;
-  height: max(22px, calc(var(--tv-w) * 0.034));
+  height: max(24px, calc(var(--tv-w) * 0.036));
   padding: 0 10px;
   overflow: hidden;
   border-radius: 3px;
-  background: #050807;
-  box-shadow: inset 0 0 0 1px #000, inset 0 2px 6px rgba(0, 0, 0, 0.9);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
+    #040705;
+  box-shadow:
+    0 0 0 2px #0b0a09,
+    0 0 0 3px #5d5852,
+    inset 0 2px 6px rgba(0, 0, 0, 0.9);
   font-family: 'VT323', monospace;
-  font-size: max(15px, calc(var(--tv-w) * 0.022));
-  line-height: max(22px, calc(var(--tv-w) * 0.034));
-  color: #4dffe1;
-  text-shadow: 0 0 6px rgba(77, 255, 225, 0.7);
+  font-size: max(15px, calc(var(--tv-w) * 0.021));
+  line-height: max(24px, calc(var(--tv-w) * 0.036));
+  color: var(--osd);
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.75);
   white-space: nowrap;
 }
 
@@ -670,41 +751,101 @@ button:focus-visible {
   }
 }
 
-.vcr__buttons {
+/* Teclas de piano prateadas; a de som fica afundada quando ligada. */
+.vcr__keys {
   display: flex;
-  gap: 6px;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 3px;
+  background: #0b0a09;
 }
 
-.vcr__btn {
-  min-width: max(30px, calc(var(--tv-w) * 0.042));
-  height: max(22px, calc(var(--tv-w) * 0.026));
-  padding: 0 8px;
+.vcr__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: max(36px, calc(var(--tv-w) * 0.046));
+  height: max(28px, calc(var(--tv-w) * 0.036));
+  padding: 0;
   border: none;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #d9d4cc, #a29c93);
-  color: #1b1a1c;
-  font-size: max(10px, calc(var(--tv-w) * 0.012));
-  font-weight: 700;
-  box-shadow: 0 2px 0 #4a4640, inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f1ede6 0%, #cfc9bf 55%, #a8a197 100%);
+  color: #26231f;
+  box-shadow:
+    0 3px 0 #5c5750,
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.15);
   transition: transform 0.06s, box-shadow 0.06s;
 }
 
-.vcr__btn:active:not(:disabled) {
+.vcr__key span {
+  font-size: max(9px, calc(var(--tv-w) * 0.011));
+  line-height: 1;
+}
+
+.vcr__key small {
+  font-size: max(7px, calc(var(--tv-w) * 0.0075));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.vcr__key:active:not(:disabled),
+.vcr__key.is-down {
   transform: translateY(2px);
-  box-shadow: 0 0 0 #4a4640, inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 1px 0 #5c5750,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2);
 }
 
-.vcr__btn:disabled {
-  opacity: 0.5;
+.vcr__key.is-down {
+  background: linear-gradient(180deg, #c7f7cd 0%, #9fdca8 55%, #7fbf89 100%);
 }
 
-.vcr__btn--sound.is-on {
-  background: linear-gradient(180deg, #9dffad, #5fd06f);
+.vcr__key:disabled {
+  opacity: 0.55;
+}
+
+/* Luz de "tocando" no canto da frente. */
+.vcr__led {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2a1b0b;
+}
+
+.vcr__led.is-on {
+  background: #ffb347;
+  box-shadow: 0 0 6px #ffb347;
+}
+
+.vcr__feet {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6%;
+}
+
+.vcr__feet span {
+  width: 6%;
+  height: calc(var(--tv-w) * 0.008);
+  min-height: 4px;
+  border-radius: 0 0 3px 3px;
+  background: #0d0b0a;
 }
 
 .vcr__note {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 12px);
   left: 0;
   right: 0;
   margin: 0;
@@ -767,20 +908,28 @@ button:focus-visible {
   }
 
   .vcr {
-    grid-template-columns: 1fr auto;
     width: 96%;
-    padding: 8px 10px;
+    padding: 6px;
   }
 
-  .vcr__deck,
-  .vcr__model {
+  .vcr__face {
+    grid-template-columns: 1fr;
+    padding: 8px;
+  }
+
+  .vcr__brand,
+  .vcr__door {
     display: none;
   }
 
+  .vcr__panel {
+    justify-content: space-between;
+  }
+
   .vcr__display {
-    grid-column: 1 / -1;
-    order: -1;
+    flex: 1;
     width: auto;
+    min-width: 0;
   }
 }
 
