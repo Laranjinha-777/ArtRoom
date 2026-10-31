@@ -73,7 +73,7 @@ export async function publishRoom({ title, description, files, music }, onProgre
     onProgress('Salvando a música…')
     const { error: musicError } = await supabase
       .from('room_music')
-      .insert({ room_id: room.id, url: music.url.trim(), title: music.title.trim() })
+      .insert({ room_id: room.id, url: music.url.trim(), title: music.title.trim(), start_seconds: music.start ?? 0 })
     if (musicError) throw musicError
 
     onProgress('Publicando…')
@@ -100,7 +100,7 @@ export async function getRoomBySlug(slug) {
       `id, slug, title, description, published_at,
        artist:profiles!artist_id ( username, display_name ),
        artworks ( id, file_path, file_type, title, slot ),
-       room_music ( url, title )`,
+       room_music ( url, title, start_seconds )`,
     )
     .eq('slug', slug)
     .maybeSingle()
@@ -128,7 +128,7 @@ export async function getChannels() {
       `slug, title, published_at,
        artist:profiles!artist_id ( username, display_name, instagram_username, pinterest_username ),
        artworks ( id, file_path, file_type, title, slot ),
-       room_music ( url, title )`,
+       room_music ( url, title, start_seconds )`,
     )
     .eq('publication_status', 'published')
     .eq('moderation_status', 'active')

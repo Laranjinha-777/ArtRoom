@@ -102,7 +102,8 @@ export default function App({ initialSlug = null }) {
   const tuned = Math.min(channel, Math.max(count - 1, 0))
   const current = arts[tuned]
   const musicUrl = current?.music?.url
-  const embed = useMemo(() => (musicUrl ? toEmbed(musicUrl) : null), [musicUrl])
+  const musicStart = current?.music?.start_seconds ?? 0
+  const embed = useMemo(() => (musicUrl ? toEmbed(musicUrl, musicStart) : null), [musicUrl, musicStart])
   const nowPlaying = embed && power ? { title: current.music.title, platform: embed.platform } : null
   let soundNote = null
   if (IS_IOS) soundNote = 'No iPhone/iPad o volume é o dos botões do aparelho.'
@@ -154,7 +155,6 @@ export default function App({ initialSlug = null }) {
           switching={switching}
           showOsd={showOsd}
           onNext={next}
-          onPrev={prev}
           onSelect={select}
           onTogglePower={togglePower}
           volume={volume}

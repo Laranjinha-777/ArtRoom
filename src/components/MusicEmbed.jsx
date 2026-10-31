@@ -10,6 +10,10 @@ import { useEffect, useRef, useState } from 'react'
 // - Spotify (embed): avisa "ready"; aceita resume e pause, mas não tem
 //   volume. Volume 0 pausa; qualquer outro valor toca no volume dele.
 //
+// Início escolhido (embed.start, em segundos): o YouTube recebe na URL; o
+// SoundCloud (seekTo, em ms) e o Spotify (seek) pulam para ele quando
+// ficam prontos. Quando a música acaba, volta para esse ponto e continua.
+//
 // O play só vale depois de o visitante interagir com a página (regra de
 // autoplay dos navegadores); quem monta este componente cuida disso.
 
@@ -37,23 +41,32 @@ function send(frame, platform, command, value) {
     if (command === 'volume') {
       post('setVolume', [value])
       post(value > 0 ? 'unMute' : 'mute')
+    } else if (command === 'seek') {
+      post('seekTo', [value, true])
     } else {
       post(command === 'play' ? 'playVideo' : 'pauseVideo')
     }
   } else if (platform === 'soundcloud') {
-    const method = { play: 'play', pause: 'pause', volume: 'setVolume' }[command]
-    target.postMessage(JSON.stringify({ method, value }), 'https://w.soundcloud.com')
-  } else if (command !== 'volume') {
+    const method = { play: 'play', pause: 'pause', volume: 'setVolume', seek: 'seekTo', listen: 'addEventListener' }[command]
+    const payload = command === 'seek' ? value * 1000 : value
+    target.postMessage(JSON.stringify({ method, value: payload }), 'https://w.soundcloud.com')
+  } else if (command === 'seek') {
+    target.postMessage({ command: 'seek', timestamp: value }, 'https://open.spotify.com')
+  } else if (command !== 'volume' && command !== 'listen') {
     target.postMessage({ command: command === 'play' ? 'resume' : 'pause' }, 'https://open.spotify.com')
   }
 }
 
-export default function MusicEmbed({ embed, title, volume = 100, width, height, hidden = false }) {
+// onProgress(segundos): opcional, recebe a posição atual enquanto toca.
+export default function MusicEmbed({ embed, title, volume = 100, width, height, hidden = false, onProgress }) {
   const frameRef = useRef(null)
   const [ready, setReady] = useState(false)
   const volumeRef = useRef(volume)
   volumeRef.current = volume
+  const progressRef = useRef(onProgress)
+  progressRef.current = onProgress
   const { platform } = embed
+  const start = embed.start ?? 0
 
   useEffect(() => {
     setReady(false)
@@ -62,6 +75,23 @@ export default function MusicEmbed({ embed, title, volume = 100, width, height, 
       if (event.source !== frameRef.current?.contentWindow) return
       const message = parse(event.data)
       if (isReady(platform, message)) setReady(true)
+
+      if (progressRef.current) {
+        let seconds = null
+        if (platform === 'youtube' && typeof message?.info?.currentTime === 'number') seconds = message.info.currentTime
+        if (platform === 'soundcloud' && message?.method === 'playProgress') seconds = message.value.currentPosition / 1000
+        if (platform === 'spotify' && message?.type === 'playback_update') seconds = message.payload.position / 1000
+        if (seconds !== null) progressRef.current(Math.floor(seconds))
+      }
+
+      // Acabou: volta para o início escolhido e continua tocando.
+      const ended =
+        (platform === 'youtube' && message?.info?.playerState === 0) ||
+        (platform === 'soundcloud' && message?.method === 'finish')
+      if (ended && volumeRef.current > 0) {
+        send(frameRef.current, platform, 'seek', start)
+        send(frameRef.current, platform, 'play')
+      }
 
       // O YouTube relata volume e mudo; se não bater com o pedido (vídeo
       // que começou mudo, loop que reiniciou), manda de novo.
@@ -77,7 +107,19 @@ export default function MusicEmbed({ embed, title, volume = 100, width, height, 
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [embed.src, platform])
+  }, [embed.src, platform, start])
+
+  // Uma vez, quando o player fica pronto: pula para o início escolhido
+  // (o YouTube já começa nele pela URL) e pede o aviso de fim no SoundCloud.
+  useEffect(() => {
+    if (!ready) return
+    const frame = frameRef.current
+    if (platform === 'soundcloud') {
+      send(frame, platform, 'listen', 'finish')
+      send(frame, platform, 'listen', 'playProgress')
+    }
+    if (start > 0 && platform !== 'youtube') send(frame, platform, 'seek', start)
+  }, [ready, platform, start])
 
   useEffect(() => {
     if (!ready) return

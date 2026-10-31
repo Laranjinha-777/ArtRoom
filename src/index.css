@@ -377,6 +377,44 @@ button:focus-visible {
   cursor: grabbing;
 }
 
+/* Área de toque maior que o desenho do botão (bom no celular). */
+.knob__dial::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+
+/* Girando com o dedo/mouse: a tampa acompanha sem atraso. */
+.knob.is-dragging .knob__cap {
+  transition: none;
+}
+
+/* Balão com o valor, à esquerda do botão, enquanto gira. */
+.knob__bubble {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.82);
+  font-family: 'VT323', monospace;
+  font-size: max(16px, calc(var(--tv-w) * 0.02));
+  line-height: 1.2;
+  color: var(--osd);
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 0.15s, transform 0.15s;
+  pointer-events: none;
+}
+
+.knob__bubble.is-visible {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
 .knob__dial:focus-visible {
   outline: 2px solid var(--osd);
   outline-offset: 4px;
@@ -390,7 +428,7 @@ button:focus-visible {
   background: radial-gradient(circle at 38% 30%, #5d5853, #24211f 65%, #141211);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 2px 3px rgba(0, 0, 0, 0.6);
   transform: rotate(var(--knob-angle));
-  transition: transform 0.12s ease-out;
+  transition: transform 0.08s ease-out;
 }
 
 .knob__cap::after {
@@ -677,8 +715,8 @@ button:focus-visible {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  width: calc(var(--tv-w) * 0.22);
-  min-width: 120px;
+  width: calc(var(--tv-w) * 0.3);
+  min-width: 140px;
   height: max(24px, calc(var(--tv-w) * 0.036));
   padding: 0 10px;
   overflow: hidden;
@@ -727,64 +765,6 @@ button:focus-visible {
   to {
     transform: translateX(-100%);
   }
-}
-
-/* Teclas de piano prateadas; a de som fica afundada quando ligada. */
-.vcr__keys {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 3px;
-  background: #0b0a09;
-}
-
-.vcr__key {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  width: max(36px, calc(var(--tv-w) * 0.046));
-  height: max(28px, calc(var(--tv-w) * 0.036));
-  padding: 0;
-  border: none;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #f1ede6 0%, #cfc9bf 55%, #a8a197 100%);
-  color: #26231f;
-  box-shadow:
-    0 3px 0 #5c5750,
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -2px 2px rgba(0, 0, 0, 0.15);
-  transition: transform 0.06s, box-shadow 0.06s;
-}
-
-.vcr__key span {
-  font-size: max(9px, calc(var(--tv-w) * 0.011));
-  line-height: 1;
-}
-
-.vcr__key small {
-  font-size: max(7px, calc(var(--tv-w) * 0.0075));
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  opacity: 0.75;
-}
-
-.vcr__key:active:not(:disabled),
-.vcr__key.is-down {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 #5c5750,
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.vcr__key.is-down {
-  background: linear-gradient(180deg, #c7f7cd 0%, #9fdca8 55%, #7fbf89 100%);
-}
-
-.vcr__key:disabled {
-  opacity: 0.55;
 }
 
 /* Luz de "tocando" no canto da frente. */

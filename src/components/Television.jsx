@@ -17,7 +17,6 @@ export default function Television({
   showOsd,
   status,
   onNext,
-  onPrev,
   onSelect,
   onTogglePower,
   volume,
@@ -90,6 +89,7 @@ export default function Television({
             min={0}
             max={Math.max(total - 1, 1)}
             valueText={total ? `canal ${channel + 1} de ${total}` : 'sem canais'}
+            display={`CH ${pad(channel + 1)}`}
             onChange={onSelect}
             onClick={onNext}
             disabled={!power || total < 2}
@@ -100,6 +100,7 @@ export default function Television({
             value={volume}
             step={5}
             valueText={volumeLocked ? 'controlado pelo aparelho' : `${volume}%`}
+            display={`${volume}`}
             onChange={onVolume}
             disabled={!power || volumeLocked}
           />
@@ -138,9 +139,6 @@ export default function Television({
         nowPlaying={nowPlaying}
         soundOn={soundOn}
         note={power && nowPlaying ? soundNote : null}
-        onPrev={onPrev}
-        onNext={onNext}
-        onToggleSound={onToggleSound}
       />
     </div>
   )

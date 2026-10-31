@@ -59,7 +59,7 @@ export default function RoomView({ slug }) {
         )}
       </div>
 
-      {room.music?.url && <RoomMusicPlayer url={room.music.url} title={room.music.title} />}
+      {room.music?.url && <RoomMusicPlayer url={room.music.url} title={room.music.title} start={room.music.start_seconds ?? 0} />}
     </main>
   )
 }

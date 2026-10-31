@@ -13,7 +13,9 @@ const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'episode', 'show', 'artist'
 // Quem dá o play (inclusive no Spotify, que não tem autoplay) é o
 // MusicEmbed, por mensagem.
 // oembed: link usado para descobrir o nome da música (fetchMusicTitle).
-export function toEmbed(rawUrl) {
+// start: segundo em que a música começa; o YouTube já recebe na URL, nos
+// outros o MusicEmbed pula para ele quando o player fica pronto.
+export function toEmbed(rawUrl, start = 0) {
   if (!MUSIC_URL_PATTERN.test(rawUrl?.trim() ?? '')) return null
 
   let url
@@ -34,17 +36,20 @@ export function toEmbed(rawUrl) {
     else if (['shorts', 'embed', 'live'].includes(parts[0])) id = parts[1]
 
     if (id && YOUTUBE_ID.test(id)) {
-      // loop=1 só funciona com playlist=<o próprio vídeo>.
+      // Sem loop=1: ele recomeçaria do 0; o MusicEmbed volta para o início
+      // escolhido quando o vídeo termina.
       return {
         platform: 'youtube',
-        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1${youtubeApi()}`,
+        start,
+        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&start=${start}${youtubeApi()}`,
         oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
       }
     }
     if (parts[0] === 'playlist' && list) {
       return {
         platform: 'youtube',
-        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1${youtubeApi()}`,
+        start,
+        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1&start=${start}${youtubeApi()}`,
         oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${list}`)}`,
       }
     }
@@ -57,6 +62,7 @@ export function toEmbed(rawUrl) {
     if (SPOTIFY_TYPES.includes(type) && /^[A-Za-z0-9]{22}$/.test(id ?? '')) {
       return {
         platform: 'spotify',
+        start,
         src: `https://open.spotify.com/embed/${type}/${id}`,
         oembed: `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${type}/${id}`)}`,
       }
@@ -70,6 +76,7 @@ export function toEmbed(rawUrl) {
     const track = `https://soundcloud.com/${parts.join('/')}`
     return {
       platform: 'soundcloud',
+      start,
       src:
         `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}` +
         '&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false',
@@ -105,4 +112,47 @@ export function validateMusicUrl(rawUrl) {
     return 'Não reconheci esse link. Use o link de uma música, vídeo ou playlist.'
   }
   return null
+}
+
+// ---------------------------------------------------------------- Tempo
+
+export const MAX_START_SECONDS = 43200 // mesmo limite do CHECK room_music_start_seconds_check
+
+// "90", "1:30", "1:02:03", "1m30s", "90s" → segundos; null se não entender.
+export function parseTime(text) {
+  const value = String(text ?? '').trim().toLowerCase()
+  if (!value) return 0
+  let seconds = null
+  if (/^\d+$/.test(value)) seconds = Number(value)
+  else if (/^\d+(:\d{1,2}){1,2}$/.test(value)) {
+    const parts = value.split(':').map(Number)
+    if (parts.slice(1).some((n) => n > 59)) return null
+    seconds = parts.reduce((total, n) => total * 60 + n, 0)
+  } else {
+    const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(value)
+    if (match && match[0]) seconds = Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0)
+  }
+  return seconds !== null && seconds <= MAX_START_SECONDS ? seconds : null
+}
+
+// 90 → "1:30"; 3723 → "1:02:03".
+export function formatTime(total) {
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
+// Início que já vem no link: ?t=90 / ?t=1m30s / ?start=90 (YouTube) e
+// #t=1:30 (SoundCloud). 0 se não houver.
+export function startFromUrl(rawUrl) {
+  try {
+    const url = new URL(String(rawUrl ?? '').trim())
+    const fromQuery = url.searchParams.get('t') ?? url.searchParams.get('start')
+    const fromHash = /(?:^#|&)t=([^&]+)/.exec(url.hash)?.[1]
+    const raw = fromQuery ?? fromHash
+    return raw ? (parseTime(raw) ?? 0) : 0
+  } catch {
+    return 0
+  }
 }

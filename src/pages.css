@@ -1056,3 +1056,32 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Trecho da música (publicar) ---------- */
+
+.start-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.start-picker__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.form input.start-picker__input {
+  width: 110px;
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  text-align: center;
+}
+
+.start-picker__player iframe {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  border-radius: 10px;
+}

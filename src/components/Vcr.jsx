@@ -1,11 +1,9 @@
 const pad = (n) => String(n).padStart(2, '0')
 
 // Videocassete de madeira embaixo da TV, no mesmo acabamento dela: frente
-// de metal escovado com a portinhola da fita, o visor (canal e música) e
-// teclas de piano que trocam de canal e ligam/desligam o som.
-export default function Vcr({ power, channel, total, nowPlaying, soundOn, note, onPrev, onNext, onToggleSound }) {
-  const canZap = power && total > 1
-
+// de metal escovado com a portinhola da fita e o visor (canal e música).
+// Os controles de canal e som ficam só na TV.
+export default function Vcr({ power, channel, total, nowPlaying, soundOn, note }) {
   let track = 'SEM MÚSICA NESTE CANAL'
   if (nowPlaying && !soundOn) track = 'SOM DESLIGADO'
   else if (nowPlaying) track = `♪ ${nowPlaying.title}`
@@ -35,28 +33,6 @@ export default function Vcr({ power, channel, total, nowPlaying, soundOn, note, 
             ) : (
               <span className="vcr__ch">{power ? '--:--' : ''}</span>
             )}
-          </div>
-
-          <div className="vcr__keys">
-            <button className="vcr__key" onClick={onPrev} disabled={!canZap} aria-label="Canal anterior" title="Canal anterior">
-              <span aria-hidden="true">◀◀</span>
-              <small>CH −</small>
-            </button>
-            <button
-              className={`vcr__key sound-control ${soundOn ? 'is-down' : ''}`}
-              onClick={onToggleSound}
-              disabled={!power}
-              aria-pressed={soundOn}
-              aria-label={soundOn ? 'Desligar som' : 'Ligar som'}
-              title={soundOn ? 'Desligar som' : 'Ligar som'}
-            >
-              <span aria-hidden="true">{soundOn ? '▶' : '■'}</span>
-              <small>{soundOn ? 'SOM' : 'MUDO'}</small>
-            </button>
-            <button className="vcr__key" onClick={onNext} disabled={!canZap} aria-label="Próximo canal" title="Próximo canal">
-              <span aria-hidden="true">▶▶</span>
-              <small>CH +</small>
-            </button>
           </div>
         </div>
 

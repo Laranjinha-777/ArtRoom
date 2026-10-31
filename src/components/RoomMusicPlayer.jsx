@@ -15,8 +15,8 @@ const FRAME_SIZE = {
 // som": o clique conta como interação e o player é montado já pedindo o
 // play (inclusive no Spotify) e no volume escolhido na caixa de som da TV.
 // Quem entra sem som pode ligar a música depois pelo botão ♪.
-export default function RoomMusicPlayer({ url, title }) {
-  const embed = useMemo(() => toEmbed(url), [url])
+export default function RoomMusicPlayer({ url, title, start = 0 }) {
+  const embed = useMemo(() => toEmbed(url, start), [url, start])
   const [choice, setChoice] = useState(null) // null | 'sound' | 'muted'
   const [volume] = usePageVolume()
 

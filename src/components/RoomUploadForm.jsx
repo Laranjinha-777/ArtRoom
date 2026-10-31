@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { ART_ACCEPT, MAX_ARTS_PER_ROOM, validateArtFile, validateArtFiles } from '../lib/rules.js'
-import { fetchMusicTitle, toEmbed, validateMusicUrl } from '../lib/music.js'
+import { fetchMusicTitle, formatTime, parseTime, startFromUrl, toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useRoomUpload } from '../hooks/useRoomUpload.js'
+import MusicStartPicker from './MusicStartPicker.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 
 const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
@@ -31,6 +32,9 @@ export default function RoomUploadForm() {
   const [files, setFiles] = useState([])
   const [musicUrl, setMusicUrl] = useState('')
   const [musicTitle, setMusicTitle] = useState('')
+  const [musicStart, setMusicStart] = useState('')
+  // Enquanto o artista não mexer no início, ele vem do link (?t=…).
+  const [startEdited, setStartEdited] = useState(false)
   // Enquanto o artista não mexer no nome, ele vem do link.
   const [titleEdited, setTitleEdited] = useState(false)
   const [lookingUpTitle, setLookingUpTitle] = useState(false)
@@ -55,6 +59,12 @@ export default function RoomUploadForm() {
       setLookingUpTitle(false)
     }
   }, [musicUrl, musicPlatform, titleEdited])
+
+  useEffect(() => {
+    if (startEdited) return
+    const fromLink = startFromUrl(musicUrl)
+    setMusicStart(fromLink > 0 ? formatTime(fromLink) : '')
+  }, [musicUrl, startEdited])
 
   if (!isSupabaseConfigured) {
     return (
@@ -100,8 +110,9 @@ export default function RoomUploadForm() {
   const onSubmit = (e) => {
     e.preventDefault()
     setTouched(true)
-    if (validateArtFiles(files).length || validateMusicUrl(musicUrl) || !title.trim() || !musicTitle.trim()) return
-    submit({ title, description, files, music: { url: musicUrl, title: musicTitle } })
+    const start = parseTime(musicStart)
+    if (validateArtFiles(files).length || validateMusicUrl(musicUrl) || !title.trim() || !musicTitle.trim() || start === null) return
+    submit({ title, description, files, music: { url: musicUrl, title: musicTitle, start } })
   }
 
   const saving = status === 'saving'
@@ -175,6 +186,18 @@ export default function RoomUploadForm() {
           />
           {touched && !musicTitle.trim() && <small className="form__error">Dê um nome para a música.</small>}
         </label>
+
+        {musicPlatform && (
+          <MusicStartPicker
+            url={musicUrl}
+            value={musicStart}
+            onChange={(value) => {
+              setMusicStart(value)
+              setStartEdited(true)
+            }}
+            disabled={saving}
+          />
+        )}
 
         {error && <p className="form__error form__error--block">{error}</p>}
         <button className="form__submit" disabled={saving}>
