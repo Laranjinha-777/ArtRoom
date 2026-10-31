@@ -1,45 +1,52 @@
 import { useCallback, useEffect, useState } from 'react'
-import { USERNAME_PATTERN, getProfile, isUsernameAvailable, signOut, updateProfile } from '../api/auth.js'
+import { USERNAME_PATTERN, getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
 import { useSession } from '../hooks/useSession.js'
 import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
+import AppShell, { Panel } from './AppShell.jsx'
+import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
-
-// /perfil: o próprio artista muda nome e redes sociais e vê (e apaga) as
+// /perfil: o próprio artista muda o @ e as redes sociais e vê (e apaga) as
 // salas que publicou.
 export default function ProfilePage() {
   const session = useSession()
 
-  if (!isSupabaseConfigured) return <Shell><p className="form__error">Supabase não configurado.</p></Shell>
-  if (session === undefined) return <Shell><p className="form__note">Carregando…</p></Shell>
+  if (!isSupabaseConfigured) {
+    return (
+      <AppShell active="perfil" title="Seu perfil">
+        <p className="form__error form__error--block">Supabase não configurado.</p>
+      </AppShell>
+    )
+  }
+  if (session === undefined) {
+    return (
+      <AppShell active="perfil" title="Seu perfil">
+        <p className="form__note">Carregando…</p>
+      </AppShell>
+    )
+  }
   if (!session) {
     return (
-      <Shell>
-        <p className="form__note">Entre na sua conta para ver o seu perfil.</p>
-        <a className="form__submit" href="/entrar?next=/perfil">Entrar</a>
-      </Shell>
+      <AppShell active="perfil" title="Seu perfil" subtitle="Entre na sua conta para ver e editar o seu perfil.">
+        <Panel>
+          <a className="btn" href="/entrar?next=/perfil">Entrar</a>
+        </Panel>
+      </AppShell>
     )
   }
 
   return (
-    <Shell>
+    <AppShell
+      active="perfil"
+      title="Seu perfil"
+      subtitle="Seu @ e suas redes aparecem na TV junto das suas artes."
+      actions={<a className="btn" href="/publicar">＋ Nova sala</a>}
+    >
       <ProfileEditor userId={session.user.id} email={session.user.email} />
       <MyRooms userId={session.user.id} />
-    </Shell>
-  )
-}
-
-function Shell({ children }) {
-  return (
-    <main className="page page--wide profile">
-      <a className="page__back" href="/">← Voltar para a TV</a>
-      <h1 className="page__title">Seu perfil</h1>
-      {children}
-    </main>
+    </AppShell>
   )
 }
 
@@ -49,7 +56,6 @@ function ProfileEditor({ userId, email }) {
   const [profile, setProfile] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [username, setUsername] = useState('')
-  const [displayName, setDisplayName] = useState('')
   const [instagram, setInstagram] = useState('')
   const [pinterest, setPinterest] = useState('')
   const [availability, setAvailability] = useState(null) // null | 'checking' | 'free' | 'taken'
@@ -63,7 +69,6 @@ function ProfileEditor({ userId, email }) {
         if (!p) return setLoadError('Perfil não encontrado.')
         setProfile(p)
         setUsername(p.username)
-        setDisplayName(p.display_name ?? '')
         setInstagram(p.instagram_username ? `@${p.instagram_username}` : '')
         setPinterest(p.pinterest_username ?? '')
       })
@@ -89,7 +94,13 @@ function ProfileEditor({ userId, email }) {
   }, [username, usernameChanged, usernameValid])
 
   if (loadError) return <p className="form__error form__error--block">{loadError}</p>
-  if (!profile) return <p className="form__note">Carregando perfil…</p>
+  if (!profile) {
+    return (
+      <Panel title="Sua conta">
+        <p className="form__note">Carregando perfil…</p>
+      </Panel>
+    )
+  }
 
   const ig = parseSocial('instagram', instagram)
   const pin = parseSocial('pinterest', pinterest)
@@ -106,12 +117,7 @@ function ProfileEditor({ userId, email }) {
     if (usernameProblem || ig.error || pin.error) return setError('Confira os campos marcados.')
     setBusy(true)
     try {
-      const fields = {
-        username,
-        display_name: displayName.trim() || null,
-        instagram_username: ig.username,
-        pinterest_username: pin.username,
-      }
+      const fields = { username, instagram_username: ig.username, pinterest_username: pin.username }
       await updateProfile(userId, fields)
       setProfile({ ...profile, ...fields })
       setSaved(true)
@@ -122,18 +128,17 @@ function ProfileEditor({ userId, email }) {
     }
   }
 
-  const shownName = displayName.trim() || username
   const suspendedUntil = profile.account_status === 'suspended' ? new Date(profile.suspended_until) : null
   const restricted = profile.account_status === 'banned' || (suspendedUntil && suspendedUntil > new Date())
 
   return (
-    <section className="profile__card">
-      <header className="profile__head">
-        <span className="profile__avatar" aria-hidden="true">{shownName.charAt(0).toUpperCase()}</span>
-        <div className="profile__who">
-          <strong>{shownName}</strong>
-          <span>@{profile.username} · {email}</span>
-          <div className="profile__socials">
+    <Panel title="Sua conta" description="Como você aparece no ArtRoom.">
+      <div className="identity">
+        <span className="identity__avatar" aria-hidden="true">{profile.username.charAt(0).toUpperCase()}</span>
+        <div className="identity__text">
+          <strong>@{profile.username}</strong>
+          <span>{email}</span>
+          <div className="identity__socials">
             {profile.instagram_username && (
               <a href={socialUrl('instagram', profile.instagram_username)} target="_blank" rel="noreferrer">
                 <SocialIcon network="instagram" /> @{profile.instagram_username}
@@ -144,12 +149,10 @@ function ProfileEditor({ userId, email }) {
                 <SocialIcon network="pinterest" /> {profile.pinterest_username}
               </a>
             )}
+            {profile.role === 'admin' && <span className="badge badge--ok">admin</span>}
           </div>
         </div>
-        <button className="profile__signout" onClick={() => signOut().then(() => window.location.assign('/'))}>
-          Sair
-        </button>
-      </header>
+      </div>
 
       {restricted && (
         <p className="form__error form__error--block">
@@ -159,39 +162,36 @@ function ProfileEditor({ userId, email }) {
         </p>
       )}
 
-      <form className="form profile__form" onSubmit={onSubmit} noValidate>
-        <div className="profile__row">
-          <label className="form__field">
-            <span>Nome de usuário</span>
+      <form className="form" onSubmit={onSubmit} noValidate>
+        <label className="form__field">
+          <span>Nome de usuário</span>
+          <span className="input-prefix">
+            <span aria-hidden="true">@</span>
             <input
               value={username}
               maxLength={30}
               autoComplete="username"
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, '_'))}
             />
-            {usernameProblem && <small className="form__error">{usernameProblem}</small>}
-            {!usernameProblem && usernameChanged && availability === 'checking' && <small className="form__note">Conferindo…</small>}
-            {!usernameProblem && usernameChanged && availability === 'free' && <small className="form__ok">@{username} está livre.</small>}
-          </label>
+          </span>
+          {usernameProblem && <small className="form__error">{usernameProblem}</small>}
+          {!usernameProblem && usernameChanged && availability === 'checking' && <small className="form__note">Conferindo…</small>}
+          {!usernameProblem && usernameChanged && availability === 'free' && <small className="form__ok">@{username} está livre.</small>}
+          {!usernameChanged && <small className="form__note">É o nome que aparece na TV, em "por @…".</small>}
+        </label>
 
-          <label className="form__field">
-            <span>Nome de exibição</span>
-            <input value={displayName} maxLength={60} placeholder={username} onChange={(e) => setDisplayName(e.target.value)} />
-            <small className="form__note">É o nome que aparece na TV, em "por …".</small>
-          </label>
-        </div>
-
-        <div className="profile__row">
+        <div className="form__row">
           <SocialField network="instagram" value={instagram} onChange={setInstagram} parsed={ig} placeholder="@seuperfil" />
           <SocialField network="pinterest" value={pinterest} onChange={setPinterest} parsed={pin} placeholder="seuperfil" />
         </div>
-        <small className="form__note">Os links do Instagram e do Pinterest aparecem na TV junto das suas artes.</small>
 
         {error && <p className="form__error form__error--block">{error}</p>}
-        {saved && <p className="form__ok">Perfil salvo.</p>}
-        <button className="form__submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar perfil'}</button>
+        <div className="form__footer">
+          {saved && <span className="form__ok">✓ Perfil salvo.</span>}
+          <button className="btn" disabled={busy}>{busy ? 'Salvando…' : 'Salvar alterações'}</button>
+        </div>
       </form>
-    </section>
+    </Panel>
   )
 }
 
@@ -199,14 +199,14 @@ function SocialField({ network, value, onChange, parsed, placeholder }) {
   const { name } = SOCIALS[network]
   return (
     <label className="form__field">
-      <span className="profile__label">
+      <span className="form__label-icon">
         <SocialIcon network={network} /> {name} <em>(opcional)</em>
       </span>
       <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
       {parsed.error && <small className="form__error">{parsed.error}</small>}
       {!parsed.error && parsed.username && (
-        <small className="form__ok">
-          Link: <a href={socialUrl(network, parsed.username)} target="_blank" rel="noreferrer">{socialUrl(network, parsed.username)}</a>
+        <small className="form__ok form__link-line">
+          <a href={socialUrl(network, parsed.username)} target="_blank" rel="noreferrer">{socialUrl(network, parsed.username)}</a>
         </small>
       )}
     </label>
@@ -246,52 +246,51 @@ function MyRooms({ userId }) {
     }
   }
 
-  return (
-    <section className="profile__rooms">
-      <div className="profile__rooms-head">
-        <h2>Minhas publicações</h2>
-        <a className="admin__btn" href="/publicar">+ Nova sala</a>
-      </div>
+  const count = rooms?.length ?? 0
 
+  return (
+    <Panel
+      title="Minhas publicações"
+      description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : undefined}
+    >
       {error && <p className="form__error form__error--block">{error}</p>}
       {!rooms && !error && <p className="form__note">Carregando suas salas…</p>}
       {rooms?.length === 0 && (
-        <p className="form__note">Você ainda não publicou nenhuma sala. <a className="form__link" href="/publicar">Publicar a primeira</a></p>
+        <div className="empty">
+          <p>Você ainda não publicou nenhuma sala.</p>
+          <a className="btn" href="/publicar">Publicar a primeira</a>
+        </div>
       )}
 
       {rooms?.length > 0 && (
-        <ul className="admin__grid">
+        <ul className="room-grid">
           {rooms.map((room) => {
             const live = room.publication_status === 'published' && room.moderation_status === 'active'
             return (
-              <li key={room.id} className="admin__card">
-                <div className="admin__cover">
-                  {room.coverUrl ? <img src={room.coverUrl} alt="" loading="lazy" /> : <span>{room.artworks.length ? 'MODELO 3D' : 'SEM ARTE'}</span>}
-                </div>
-                <div className="admin__card-body">
-                  <strong className="admin__card-title">{room.title}</strong>
-                  <span className="admin__muted">{formatDate(room.published_at ?? room.created_at)}</span>
-                  <span className="admin__muted">
-                    {room.artworks.length} arte(s) · {room.likes_count} like(s){room.music ? ` · ♪ ${room.music.title}` : ''}
-                  </span>
-                  <div className="admin__badges">
+              <RoomCard
+                key={room.id}
+                room={room}
+                badges={
+                  <>
                     {live && <span className="badge badge--ok">no ar</span>}
                     {room.publication_status === 'draft' && <span className="badge">rascunho</span>}
-                    {room.moderation_status === 'banned' && <span className="badge badge--danger">removida pela moderação</span>}
-                  </div>
-                </div>
-                <div className="admin__actions">
-                  {live && <a className="admin__btn" href={`/tv/${room.slug}`}>Ver na TV</a>}
-                  <a className="admin__btn" href={`/r/${room.slug}`}>Página</a>
-                  <button className="admin__btn admin__btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
-                    {busyId === room.id ? 'Apagando…' : 'Apagar'}
-                  </button>
-                </div>
-              </li>
+                    {room.moderation_status === 'banned' && <span className="badge badge--danger">removida</span>}
+                  </>
+                }
+                actions={
+                  <>
+                    {live && <a className="btn btn--sm" href={`/tv/${room.slug}`}>Ver na TV</a>}
+                    <a className="btn btn--sm btn--ghost" href={`/r/${room.slug}`}>Página</a>
+                    <button className="btn btn--sm btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
+                      {busyId === room.id ? 'Apagando…' : 'Apagar'}
+                    </button>
+                  </>
+                }
+              />
             )
           })}
         </ul>
       )}
-    </section>
+    </Panel>
   )
 }

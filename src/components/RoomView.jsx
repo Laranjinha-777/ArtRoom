@@ -36,7 +36,7 @@ export default function RoomView({ slug }) {
   }
 
   const { room } = state
-  const artist = room.artist?.display_name || room.artist?.username
+  const artist = room.artist?.username && `@${room.artist.username}`
 
   return (
     <main className="page page--room">

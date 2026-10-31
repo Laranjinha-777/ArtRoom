@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getProfile } from '../api/auth.js'
 import { isRejectedSession, recoverSession } from '../lib/supabase.js'
 
-// Perfil (username, display_name, role, account_status, suspended_until)
+// Perfil (username, role, account_status, suspended_until, redes sociais)
 // do usuário logado; null sem login. Se o Supabase recusar o login salvo,
 // tenta renová-lo e, se não der, sai da conta neste navegador.
 export function useProfile(session) {

@@ -3,18 +3,17 @@ import { deleteRoom, listAllRooms, listUsers, setAccountStatus } from '../api/ad
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
+import AppShell, { Panel } from './AppShell.jsx'
+import RoomCard, { formatDate } from './RoomCard.jsx'
 
 const SUSPENSION_DAYS = [1, 7, 30]
 const ROOM_FILTERS = {
   all: 'Todas',
-  published: 'Publicadas',
+  published: 'No ar',
   draft: 'Rascunhos',
   banned: 'Banidas',
   inactive: 'De contas suspensas/banidas',
 }
-
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
 // Suspensão vencida vale como conta ativa (o banco pensa igual).
 function effectiveStatus(account) {
@@ -22,42 +21,34 @@ function effectiveStatus(account) {
   return account?.account_status ?? 'active'
 }
 
+const isLive = (room) =>
+  room.publication_status === 'published' && room.moderation_status === 'active' && effectiveStatus(room.artist) === 'active'
+
 export default function AdminPage() {
   const session = useSession()
   const profile = useProfile(session)
-  const [tab, setTab] = useState('rooms')
 
-  if (!isSupabaseConfigured) return <Shell><p className="form__error">Supabase não configurado.</p></Shell>
-  if (session === undefined || (session && !profile)) return <Shell><p className="form__note">Carregando…</p></Shell>
+  const gate = (subtitle, body) => (
+    <AppShell active="admin" title="Painel admin" subtitle={subtitle}>
+      {body}
+    </AppShell>
+  )
+
+  if (!isSupabaseConfigured) return gate(null, <p className="form__error form__error--block">Supabase não configurado.</p>)
+  if (session === undefined || (session && !profile)) return gate(null, <p className="form__note">Carregando…</p>)
   if (!session) {
-    return (
-      <Shell>
-        <p className="form__note">Entre com uma conta de administrador.</p>
-        <a className="form__submit" href="/entrar?next=/admin">Entrar</a>
-      </Shell>
+    return gate(
+      'Entre com uma conta de administrador.',
+      <Panel>
+        <a className="btn" href="/entrar?next=/admin">Entrar</a>
+      </Panel>,
     )
   }
-  if (profile.role !== 'admin') return <Shell><p className="form__error">Esta área é só para administradores.</p></Shell>
+  if (profile.role !== 'admin') {
+    return gate('Esta área é só para administradores.', null)
+  }
 
-  return (
-    <Shell wide>
-      <div className="auth__tabs admin__tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>Canais</button>
-        <button role="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}>Contas</button>
-      </div>
-      {tab === 'rooms' ? <RoomsPanel /> : <UsersPanel myId={session.user.id} />}
-    </Shell>
-  )
-}
-
-function Shell({ wide = false, children }) {
-  return (
-    <main className={`page ${wide ? 'page--wide' : ''}`}>
-      <a className="page__back" href="/">← Voltar para a TV</a>
-      <h1 className="page__title">Painel admin</h1>
-      {children}
-    </main>
-  )
+  return <AdminDashboard myId={session.user.id} />
 }
 
 function useAsyncList(load) {
@@ -75,10 +66,42 @@ function useAsyncList(load) {
   return { items, error, reload }
 }
 
+function AdminDashboard({ myId }) {
+  const [tab, setTab] = useState('rooms')
+  const rooms = useAsyncList(listAllRooms)
+  const users = useAsyncList(listUsers)
+
+  const stats = [
+    { label: 'Canais no ar', value: rooms.items?.filter(isLive).length },
+    { label: 'Salas no total', value: rooms.items?.length },
+    { label: 'Contas', value: users.items?.length },
+    { label: 'Suspensas ou banidas', value: users.items?.filter((u) => effectiveStatus(u) !== 'active').length, warn: true },
+  ]
+
+  return (
+    <AppShell active="admin" title="Painel admin" subtitle="Canais publicados e contas do ArtRoom.">
+      <div className="stats">
+        {stats.map((stat) => (
+          <div key={stat.label} className={`stat ${stat.warn && stat.value ? 'stat--warn' : ''}`}>
+            <span className="stat__value">{stat.value ?? '…'}</span>
+            <span className="stat__label">{stat.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="auth__tabs auth__switch shell__tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>Canais</button>
+        <button role="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}>Contas</button>
+      </div>
+
+      {tab === 'rooms' ? <RoomsPanel {...rooms} /> : <UsersPanel {...users} myId={myId} />}
+    </AppShell>
+  )
+}
+
 // ---------------------------------------------------------------- Canais
 
-function RoomsPanel() {
-  const { items: rooms, error, reload } = useAsyncList(listAllRooms)
+function RoomsPanel({ items: rooms, error, reload }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [busyId, setBusyId] = useState(null)
@@ -86,14 +109,13 @@ function RoomsPanel() {
 
   const visible = useMemo(() => {
     if (!rooms) return []
-    const q = query.trim().toLowerCase()
+    const q = query.trim().toLowerCase().replace(/^@/, '')
     return rooms.filter((room) => {
-      const artist = room.artist ?? {}
-      if (q && ![room.title, artist.username, artist.display_name].some((v) => v?.toLowerCase().includes(q))) return false
-      if (filter === 'published') return room.publication_status === 'published' && room.moderation_status === 'active'
+      if (q && ![room.title, room.artist?.username].some((v) => v?.toLowerCase().includes(q))) return false
+      if (filter === 'published') return isLive(room)
       if (filter === 'draft') return room.publication_status === 'draft'
       if (filter === 'banned') return room.moderation_status === 'banned'
-      if (filter === 'inactive') return effectiveStatus(artist) !== 'active'
+      if (filter === 'inactive') return effectiveStatus(room.artist) !== 'active'
       return true
     })
   }, [rooms, query, filter])
@@ -112,106 +134,107 @@ function RoomsPanel() {
     }
   }
 
-  if (error) return <p className="form__error form__error--block">{error}</p>
-  if (!rooms) return <p className="form__note">Carregando canais…</p>
-
   return (
-    <section className="admin__section">
-      <div className="admin__toolbar">
-        <input
-          type="search"
-          placeholder="Buscar por título ou artista"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Buscar canais"
-        />
-        <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar canais">
-          {Object.entries(ROOM_FILTERS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-        <span className="admin__count">{visible.length} de {rooms.length}</span>
-      </div>
-      {actionError && <p className="form__error form__error--block">{actionError}</p>}
+    <Panel
+      title="Canais"
+      description={rooms ? `${visible.length} de ${rooms.length} salas` : undefined}
+      aside={
+        <div className="toolbar">
+          <input
+            type="search"
+            placeholder="Buscar por título ou @artista"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Buscar canais"
+          />
+          <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar canais">
+            {Object.entries(ROOM_FILTERS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+      }
+    >
+      {(error || actionError) && <p className="form__error form__error--block">{error || actionError}</p>}
+      {!rooms && !error && <p className="form__note">Carregando canais…</p>}
+      {rooms && visible.length === 0 && <div className="empty"><p>Nenhum canal encontrado.</p></div>}
 
-      {visible.length === 0 ? (
-        <p className="form__note">Nenhum canal encontrado.</p>
-      ) : (
-        <ul className="admin__grid">
-          {visible.map((room) => (
-            <li key={room.id} className="admin__card">
-              <div className="admin__cover">
-                {room.coverUrl ? (
-                  <img src={room.coverUrl} alt="" loading="lazy" />
-                ) : (
-                  <span>{room.artworks.length ? 'MODELO 3D' : 'SEM ARTE'}</span>
-                )}
-              </div>
-              <div className="admin__card-body">
-                <strong className="admin__card-title">{room.title}</strong>
-                <span className="admin__muted">
-                  @{room.artist?.username ?? '?'} · {formatDate(room.published_at ?? room.created_at)}
-                </span>
-                <span className="admin__muted">
-                  {room.artworks.length} arte(s) · {room.likes_count} like(s){room.music ? ` · ♪ ${room.music.title}` : ''}
-                </span>
-                <div className="admin__badges">
-                  {room.publication_status === 'draft' && <span className="badge">rascunho</span>}
-                  {room.moderation_status === 'banned' && <span className="badge badge--danger">sala banida</span>}
-                  {effectiveStatus(room.artist) !== 'active' && <span className="badge badge--warn">conta {effectiveStatus(room.artist) === 'banned' ? 'banida' : 'suspensa'}</span>}
-                  {room.publication_status === 'published' && room.moderation_status === 'active' && effectiveStatus(room.artist) === 'active' && (
-                    <span className="badge badge--ok">no ar</span>
-                  )}
-                </div>
-              </div>
-              <div className="admin__actions">
-                <a className="admin__btn" href={`/r/${room.slug}`} target="_blank" rel="noreferrer">Abrir</a>
-                <button className="admin__btn admin__btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
-                  {busyId === room.id ? 'Apagando…' : 'Apagar'}
-                </button>
-              </div>
-            </li>
-          ))}
+      {visible.length > 0 && (
+        <ul className="room-grid">
+          {visible.map((room) => {
+            const status = effectiveStatus(room.artist)
+            return (
+              <RoomCard
+                key={room.id}
+                room={room}
+                byline={`@${room.artist?.username ?? '?'}`}
+                badges={
+                  <>
+                    {isLive(room) && <span className="badge badge--ok">no ar</span>}
+                    {room.publication_status === 'draft' && <span className="badge">rascunho</span>}
+                    {room.moderation_status === 'banned' && <span className="badge badge--danger">sala banida</span>}
+                    {status !== 'active' && (
+                      <span className="badge badge--warn">conta {status === 'banned' ? 'banida' : 'suspensa'}</span>
+                    )}
+                  </>
+                }
+                actions={
+                  <>
+                    <a className="btn btn--sm btn--ghost" href={`/r/${room.slug}`} target="_blank" rel="noreferrer">Abrir</a>
+                    <button className="btn btn--sm btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
+                      {busyId === room.id ? 'Apagando…' : 'Apagar'}
+                    </button>
+                  </>
+                }
+              />
+            )
+          })}
         </ul>
       )}
-    </section>
+    </Panel>
   )
 }
 
 // ---------------------------------------------------------------- Contas
 
-function UsersPanel({ myId }) {
-  const { items: users, error, reload } = useAsyncList(listUsers)
+function UsersPanel({ items: users, error, reload, myId }) {
   const [query, setQuery] = useState('')
 
   const visible = useMemo(() => {
     if (!users) return []
-    const q = query.trim().toLowerCase()
+    const q = query.trim().toLowerCase().replace(/^@/, '')
     if (!q) return users
-    return users.filter((u) => [u.username, u.display_name, u.email].some((v) => v?.toLowerCase().includes(q)))
+    return users.filter((u) => [u.username, u.email].some((v) => v?.toLowerCase().includes(q)))
   }, [users, query])
 
-  if (error) return <p className="form__error form__error--block">{error}</p>
-  if (!users) return <p className="form__note">Carregando contas…</p>
-
   return (
-    <section className="admin__section">
-      <div className="admin__toolbar">
-        <input
-          type="search"
-          placeholder="Buscar por nome, usuário ou e-mail"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Buscar contas"
-        />
-        <span className="admin__count">{visible.length} de {users.length}</span>
-      </div>
-      <ul className="admin__users">
-        {visible.map((user) => (
-          <UserRow key={user.id} user={user} isMe={user.id === myId} onChanged={reload} />
-        ))}
-      </ul>
-    </section>
+    <Panel
+      title="Contas"
+      description={users ? `${visible.length} de ${users.length} contas` : undefined}
+      aside={
+        <div className="toolbar">
+          <input
+            type="search"
+            placeholder="Buscar por @usuário ou e-mail"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Buscar contas"
+          />
+        </div>
+      }
+    >
+      {error && <p className="form__error form__error--block">{error}</p>}
+      {!users && !error && <p className="form__note">Carregando contas…</p>}
+      {users && visible.length === 0 && <div className="empty"><p>Nenhuma conta encontrada.</p></div>}
+
+      {visible.length > 0 && (
+        <ul className="user-list">
+          {visible.map((user) => (
+            <UserRow key={user.id} user={user} isMe={user.id === myId} onChanged={reload} />
+          ))}
+        </ul>
+      )}
+    </Panel>
   )
 }
 
@@ -242,34 +265,34 @@ function UserRow({ user, isMe, onChanged }) {
   const canModerate = user.role !== 'admin' && !isMe
 
   return (
-    <li className="admin__user">
-      <div className="admin__user-info">
-        <strong>{user.display_name || user.username}</strong>
-        <span className="admin__muted">@{user.username} · {user.email}</span>
-        <span className="admin__muted">
+    <li className="user-row">
+      <span className="user-row__avatar" aria-hidden="true">{user.username.charAt(0).toUpperCase()}</span>
+
+      <div className="user-row__info">
+        <div className="user-row__name">
+          <strong>@{user.username}</strong>
+          {user.role === 'admin' && <span className="badge badge--ok">admin</span>}
+          {isMe && <span className="badge">você</span>}
+          {status === 'suspended' && <span className="badge badge--warn">suspensa até {formatDate(user.suspended_until)}</span>}
+          {status === 'banned' && <span className="badge badge--danger">banida</span>}
+        </div>
+        <span className="user-row__meta">{user.email}</span>
+        <span className="user-row__meta">
           {user.rooms} sala(s) · criada em {formatDate(user.created_at)} · último login {formatDate(user.last_sign_in_at)}
         </span>
-        {status !== 'active' && user.moderation_note && <span className="admin__muted">Motivo: {user.moderation_note}</span>}
-      </div>
-
-      <div className="admin__badges">
-        {user.role === 'admin' && <span className="badge badge--ok">admin</span>}
-        {isMe && <span className="badge">você</span>}
-        {status === 'active' && <span className="badge">ativa</span>}
-        {status === 'suspended' && <span className="badge badge--warn">suspensa até {formatDate(user.suspended_until)}</span>}
-        {status === 'banned' && <span className="badge badge--danger">banida</span>}
+        {status !== 'active' && user.moderation_note && <span className="user-row__meta">Motivo: {user.moderation_note}</span>}
       </div>
 
       {canModerate && (
-        <div className="admin__actions">
+        <div className="user-row__actions">
           {status === 'active' && mode === null && (
             <>
-              <button className="admin__btn" onClick={() => setMode('suspended')}>Suspender</button>
-              <button className="admin__btn admin__btn--danger" onClick={() => setMode('banned')}>Banir</button>
+              <button className="btn btn--sm btn--ghost" onClick={() => setMode('suspended')}>Suspender</button>
+              <button className="btn btn--sm btn--danger" onClick={() => setMode('banned')}>Banir</button>
             </>
           )}
           {status !== 'active' && (
-            <button className="admin__btn" onClick={() => apply('active')} disabled={busy}>
+            <button className="btn btn--sm" onClick={() => apply('active')} disabled={busy}>
               {busy ? 'Reativando…' : 'Reativar'}
             </button>
           )}
@@ -277,37 +300,37 @@ function UserRow({ user, isMe, onChanged }) {
       )}
 
       {mode && (
-        <div className="admin__confirm">
+        <div className="user-row__confirm form">
           <p className="form__note">
             {mode === 'suspended'
               ? 'Durante a suspensão a conta não entra, não publica e as salas dela saem da TV.'
               : 'A conta banida não entra mais e as salas dela saem da TV até ser reativada.'}
           </p>
-          {mode === 'suspended' && (
-            <label className="admin__inline">
-              Por
-              <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
-                {SUSPENSION_DAYS.map((d) => (
-                  <option key={d} value={d}>{d} dia{d > 1 ? 's' : ''}</option>
-                ))}
-              </select>
+          <div className="user-row__confirm-fields">
+            {mode === 'suspended' && (
+              <label className="form__field">
+                <span>Duração</span>
+                <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
+                  {SUSPENSION_DAYS.map((d) => (
+                    <option key={d} value={d}>{d} dia{d > 1 ? 's' : ''}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="form__field">
+              <span>Motivo <em>(só admins veem)</em></span>
+              <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
             </label>
-          )}
-          <input
-            placeholder="Motivo (só admins veem)"
-            value={note}
-            maxLength={500}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <div className="admin__actions">
-            <button className="admin__btn admin__btn--danger" onClick={() => apply(mode)} disabled={busy}>
+          </div>
+          <div className="user-row__confirm-actions">
+            <button className="btn btn--sm btn--ghost" onClick={() => setMode(null)} disabled={busy}>Cancelar</button>
+            <button className="btn btn--sm btn--danger" onClick={() => apply(mode)} disabled={busy}>
               {busy ? 'Aplicando…' : mode === 'suspended' ? 'Confirmar suspensão' : 'Confirmar banimento'}
             </button>
-            <button className="admin__btn" onClick={() => setMode(null)} disabled={busy}>Cancelar</button>
           </div>
         </div>
       )}
-      {error && <p className="form__error">{error}</p>}
+      {error && <p className="form__error user-row__error">{error}</p>}
     </li>
   )
 }

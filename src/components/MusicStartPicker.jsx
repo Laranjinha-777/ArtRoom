@@ -43,15 +43,15 @@ export default function MusicStartPicker({ url, value, onChange, disabled }) {
             disabled={disabled}
             aria-describedby="start-picker-help"
           />
-          <button type="button" className="admin__btn" onClick={listen} disabled={!canPreview}>
+          <button type="button" className="btn btn--sm btn--ghost" onClick={listen} disabled={!canPreview}>
             ▶ Ouvir daqui
           </button>
           {previewing && (
             <>
-              <button type="button" className="admin__btn" onClick={markHere} disabled={position === null}>
+              <button type="button" className="btn btn--sm btn--ghost" onClick={markHere} disabled={position === null}>
                 ⏺ Marcar {position === null ? 'ponto atual' : formatTime(position)}
               </button>
-              <button type="button" className="admin__btn" onClick={() => setPreviewing(false)}>
+              <button type="button" className="btn btn--sm btn--ghost" onClick={() => setPreviewing(false)}>
                 Fechar
               </button>
             </>

@@ -98,7 +98,7 @@ export async function getRoomBySlug(slug) {
     .from('rooms')
     .select(
       `id, slug, title, description, published_at,
-       artist:profiles!artist_id ( username, display_name ),
+       artist:profiles!artist_id ( username ),
        artworks ( id, file_path, file_type, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
@@ -126,7 +126,7 @@ export async function getChannels() {
     .from('rooms')
     .select(
       `slug, title, published_at,
-       artist:profiles!artist_id ( username, display_name, instagram_username, pinterest_username ),
+       artist:profiles!artist_id ( username, instagram_username, pinterest_username ),
        artworks ( id, file_path, file_type, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
@@ -144,7 +144,7 @@ export async function getChannels() {
       .map((art) => ({
         id: art.id,
         title: art.title || room.title,
-        author: room.artist?.display_name || room.artist?.username || 'anônimo',
+        author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         src: artworkPublicUrl(art.file_path),
         fileType: art.file_type,
         slug: room.slug,
@@ -163,7 +163,7 @@ export async function listRooms({ artistId } = {}) {
     .from('rooms')
     .select(
       `id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count,
-       artist:profiles!artist_id ( id, username, display_name, account_status, suspended_until ),
+       artist:profiles!artist_id ( id, username, account_status, suspended_until ),
        artworks ( file_path, file_type, slot ),
        room_music ( title, file_path )`,
     )

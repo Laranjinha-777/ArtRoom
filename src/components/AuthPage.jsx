@@ -210,7 +210,6 @@ function SignInForm({ onForgot }) {
 
 function SignUpForm({ onDone }) {
   const [username, setUsername] = useState('')
-  const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -259,7 +258,6 @@ function SignUpForm({ onDone }) {
       email: email.trim(),
       password,
       username,
-      displayName: displayName.trim(),
     })
     if (needsConfirmation) setSentTo(email.trim())
     else window.location.assign(nextPath())
@@ -292,11 +290,6 @@ function SignUpForm({ onDone }) {
         {problems.username && <small className="form__error">{problems.username}</small>}
         {!problems.username && availability === 'checking' && <small className="form__note">Conferindo…</small>}
         {!problems.username && availability === 'free' && <small className="form__ok">@{username} está livre.</small>}
-      </label>
-
-      <label className="form__field">
-        <span>Nome de exibição <em>(opcional)</em></span>
-        <input maxLength={60} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
       </label>
 
       <label className="form__field">

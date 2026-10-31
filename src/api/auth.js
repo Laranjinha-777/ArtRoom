@@ -50,14 +50,14 @@ export async function isUsernameAvailable(username) {
   return !data
 }
 
-// username e display_name vão nos metadados; o trigger handle_new_user
+// O username vai nos metadados; o trigger handle_new_user
 // cria o perfil com eles (migration 20261029225011_signup_username.sql).
-export async function signUp({ email, password, username, displayName }) {
+export async function signUp({ email, password, username }) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { username, display_name: displayName || null },
+      data: { username },
       emailRedirectTo: redirectTo('/entrar'),
     },
   })
@@ -95,7 +95,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, display_name, role, account_status, suspended_until, instagram_username, pinterest_username')
+    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
@@ -103,7 +103,7 @@ export async function getProfile(userId) {
 }
 
 // Atualiza o próprio perfil (o RLS só deixa mexer na própria linha e os
-// GRANTs só nestas colunas: username, display_name, instagram e pinterest).
+// GRANTs só nestas colunas: username, instagram e pinterest).
 export async function updateProfile(userId, fields) {
   const { data, error } = await supabase.from('profiles').update(fields).eq('id', userId).select('username').maybeSingle()
   if (error) throw friendlyAuthError(error)
