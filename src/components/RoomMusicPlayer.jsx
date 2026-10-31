@@ -3,17 +3,16 @@ import { toEmbed } from '../lib/music.js'
 import { usePageVolume } from '../hooks/usePageVolume.js'
 import MusicEmbed from './MusicEmbed.jsx'
 
-const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
+const PLATFORM_NAMES = { youtube: 'YouTube', soundcloud: 'SoundCloud' }
 const FRAME_SIZE = {
   youtube: { width: 280, height: 158 },
-  spotify: { width: 300, height: 152 },
   soundcloud: { width: 300, height: 166 },
 }
 
 // Navegadores bloqueiam áudio automático até o visitante interagir com a
 // página. Por isso, ao abrir a sala, mostramos um aviso com "Entrar com
 // som": o clique conta como interação e o player é montado já pedindo o
-// play (inclusive no Spotify) e no volume escolhido na caixa de som da TV.
+// play e no volume escolhido na TV.
 // Quem entra sem som pode ligar a música depois pelo botão ♪.
 export default function RoomMusicPlayer({ url, title, start = 0 }) {
   const embed = useMemo(() => toEmbed(url, start), [url, start])

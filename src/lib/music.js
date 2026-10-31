@@ -4,8 +4,6 @@ const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 // enablejsapi + origin deixam o site mandar play e volume por postMessage.
 const youtubeApi = () => `&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
 
-const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'episode', 'show', 'artist']
-
 // Converte o link colado pelo artista na URL de embed da plataforma.
 // Retorna null quando o domínio é aceito mas o link não aponta para
 // algo tocável (ex.: página inicial do YouTube).
@@ -56,20 +54,6 @@ export function toEmbed(rawUrl, start = 0) {
     return null
   }
 
-  if (host === 'open.spotify.com') {
-    // Links compartilhados podem vir como /intl-pt/track/<id>.
-    const [type, id] = parts[0]?.startsWith('intl-') ? parts.slice(1) : parts
-    if (SPOTIFY_TYPES.includes(type) && /^[A-Za-z0-9]{22}$/.test(id ?? '')) {
-      return {
-        platform: 'spotify',
-        start,
-        src: `https://open.spotify.com/embed/${type}/${id}`,
-        oembed: `https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${type}/${id}`)}`,
-      }
-    }
-    return null
-  }
-
   if (host === 'soundcloud.com') {
     // Precisa de pelo menos /artista/faixa (ou /artista/sets/playlist).
     if (parts.length < 2) return null
@@ -106,7 +90,7 @@ export function validateMusicUrl(rawUrl) {
   const value = rawUrl?.trim() ?? ''
   if (!value) return 'Cole o link da música.'
   if (!MUSIC_URL_PATTERN.test(value)) {
-    return 'O link precisa ser https e do YouTube, Spotify ou SoundCloud.'
+    return 'O link precisa ser https e do YouTube ou do SoundCloud.'
   }
   if (!toEmbed(value)) {
     return 'Não reconheci esse link. Use o link de uma música, vídeo ou playlist.'

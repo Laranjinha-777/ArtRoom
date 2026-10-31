@@ -32,4 +32,36 @@ function createSingleton() {
 
 export const supabase = createSingleton()
 
+// Cliente sem login, para o que é público (os canais da TV). Assim um
+// login salvo que o Supabase recusa (token vencido ou assinado com chave
+// antiga) não derruba a TV para quem está logado. Não guarda nem lê sessão.
+function createPublicSingleton() {
+  if (!isSupabaseConfigured) return null
+  globalThis.__artroomPublicSupabase ??= createClient(url, anonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'artroom-public',
+    },
+  })
+  return globalThis.__artroomPublicSupabase
+}
+
+export const publicSupabase = createPublicSingleton()
+
+// Erros de "esse login não vale mais" vindos do PostgREST/Auth.
+export function isRejectedSession(error) {
+  const text = `${error?.code ?? ''} ${error?.message ?? ''}`
+  return /PGRST30[123]|JWT|No suitable key|wrong key type|invalid claim|bad_jwt|session_not_found/i.test(text)
+}
+
+// Tenta renovar o login; se não der, sai só neste navegador, para o site
+// voltar a funcionar como visitante (é só entrar de novo).
+export async function recoverSession() {
+  const { error } = await supabase.auth.refreshSession()
+  if (error) await supabase.auth.signOut({ scope: 'local' })
+  return !error
+}
+
 export const ARTWORKS_BUCKET = 'artworks'

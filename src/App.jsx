@@ -151,9 +151,7 @@ export default function App({ initialSlug = null }) {
       imageCache.current.set(art.src, img)
     }
   }, [arts, count, tunedTarget])
-  let soundNote = null
-  if (IS_IOS) soundNote = 'No iPhone/iPad o volume é o dos botões do aparelho.'
-  else if (embed?.platform === 'spotify') soundNote = 'O Spotify não deixa o site mudar o volume: use o do computador.'
+  const soundNote = IS_IOS ? 'No iPhone/iPad o volume é o dos botões do aparelho.' : null
 
   useEffect(() => {
     if (slugApplied || status === 'loading') return

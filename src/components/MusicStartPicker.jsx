@@ -4,7 +4,6 @@ import MusicEmbed from './MusicEmbed.jsx'
 
 const FRAME_SIZE = {
   youtube: { width: 320, height: 180 },
-  spotify: { width: 320, height: 152 },
   soundcloud: { width: 320, height: 166 },
 }
 

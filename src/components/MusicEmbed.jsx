@@ -8,12 +8,9 @@ import { useEffect, useRef, useState } from 'react'
 //   player é corrigido sempre que relata volume diferente do pedido.
 // - SoundCloud (Widget API): avisa "ready"; aceita play, pause, seekTo (ms)
 //   e setVolume (0–100).
-// - Spotify (embed): avisa "ready"; aceita resume, pause e seek, mas não
-//   tem volume. Volume 0 pausa; qualquer outro valor toca no volume dele.
 //
 // active: só o player ativo toca. Os inativos ficam carregados e calados
-// (a TV deixa prontos os canais vizinhos); o YouTube e o SoundCloud ainda
-// "aquecem": tocam mudos um instante e pausam, para o buffer já estar
+// (a TV deixa prontos os canais vizinhos) e ainda "aquecem": tocam mudos um instante e pausam, para o buffer já estar
 // cheio. Na primeira vez que ativa, começa no início escolhido
 // (embed.start, em segundos); se desativar e ativar de novo, continua de
 // onde parou, como um canal ao vivo. Quando a música acaba, volta para o
@@ -35,14 +32,12 @@ function parse(data) {
 function isReady(platform, message) {
   if (!message) return false
   if (platform === 'youtube') return ['onReady', 'initialDelivery', 'infoDelivery'].includes(message.event)
-  if (platform === 'soundcloud') return message.method === 'ready'
-  return message.type === 'ready'
+  return message.method === 'ready'
 }
 
 function isPlaying(platform, message) {
   if (platform === 'youtube') return message?.info?.playerState === 1
-  if (platform === 'soundcloud') return message?.method === 'playProgress'
-  return message?.type === 'playback_update' && message.payload?.isPaused === false
+  return message?.method === 'playProgress'
 }
 
 function send(frame, platform, command, value) {
@@ -58,14 +53,10 @@ function send(frame, platform, command, value) {
     } else {
       post(command === 'play' ? 'playVideo' : 'pauseVideo')
     }
-  } else if (platform === 'soundcloud') {
+  } else {
     const method = { play: 'play', pause: 'pause', volume: 'setVolume', seek: 'seekTo', listen: 'addEventListener' }[command]
     const payload = command === 'seek' ? value * 1000 : value
     target.postMessage(JSON.stringify({ method, value: payload }), 'https://w.soundcloud.com')
-  } else if (command === 'seek') {
-    target.postMessage({ command: 'seek', timestamp: value }, 'https://open.spotify.com')
-  } else if (command !== 'volume' && command !== 'listen') {
-    target.postMessage({ command: command === 'play' ? 'resume' : 'pause' }, 'https://open.spotify.com')
   }
 }
 
@@ -117,7 +108,6 @@ export default function MusicEmbed({
         let seconds = null
         if (platform === 'youtube' && typeof message?.info?.currentTime === 'number') seconds = message.info.currentTime
         if (platform === 'soundcloud' && message?.method === 'playProgress') seconds = message.value.currentPosition / 1000
-        if (platform === 'spotify' && message?.type === 'playback_update') seconds = message.payload.position / 1000
         if (seconds !== null) progressRef.current(Math.floor(seconds))
       }
 
@@ -154,8 +144,7 @@ export default function MusicEmbed({
   }, [ready, platform])
 
   // Três momentos, cada um uma vez:
-  // - pronto e ainda não é a vez dele: aquece mudo (o Spotify não tem
-  //   mudo, então só espera);
+  // - pronto e ainda não é a vez dele: aquece mudo;
   // - primeira ativação: pula para o início escolhido (o volume e o play
   //   vêm no efeito de baixo);
   // - desativado depois de tocar: pausa e fica mudo, sem mexer na posição.
@@ -170,8 +159,8 @@ export default function MusicEmbed({
       send(frame, platform, 'seek', start)
     } else if (!active && before === true) {
       send(frame, platform, 'pause')
-      if (platform !== 'spotify') send(frame, platform, 'volume', 0)
-    } else if (!active && before === null && platform !== 'spotify') {
+      send(frame, platform, 'volume', 0)
+    } else if (!active && before === null) {
       warmth.current = 'warming'
       send(frame, platform, 'volume', 0)
       send(frame, platform, 'play')

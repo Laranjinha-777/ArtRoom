@@ -1,4 +1,4 @@
-import { ARTWORKS_BUCKET, supabase } from '../lib/supabase.js'
+import { ARTWORKS_BUCKET, publicSupabase, supabase } from '../lib/supabase.js'
 import { contentTypeFor, getExtension, validateArtFiles } from '../lib/rules.js'
 import { validateMusicUrl } from '../lib/music.js'
 
@@ -9,7 +9,7 @@ function friendlyError(error) {
     return new Error('Tipo de arquivo não permitido. Envie apenas .png ou .fbx.')
   }
   if (message.includes('room_music_url_check')) {
-    return new Error('O link da música precisa ser do YouTube, Spotify ou SoundCloud.')
+    return new Error('O link da música precisa ser do YouTube ou do SoundCloud.')
   }
   if (/row-level security|permission denied/i.test(message)) {
     return new Error('Você não tem permissão para alterar esta sala.')
@@ -119,10 +119,10 @@ export async function getRoomBySlug(slug) {
 }
 
 // Canais da TV: cada arte de cada sala publicada vira um canal, das salas
-// mais novas para as mais antigas. O filtro de status é explícito porque o
-// RLS também mostra ao artista os próprios rascunhos.
+// mais novas para as mais antigas. Usa o cliente sem login: os canais são
+// públicos, e um login salvo com problema não pode deixar a TV sem sinal.
 export async function getChannels() {
-  const { data, error } = await supabase
+  const { data, error } = await publicSupabase
     .from('rooms')
     .select(
       `slug, title, published_at,

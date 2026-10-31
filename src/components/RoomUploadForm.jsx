@@ -8,7 +8,7 @@ import { useRoomUpload } from '../hooks/useRoomUpload.js'
 import MusicStartPicker from './MusicStartPicker.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 
-const PLATFORM_NAMES = { youtube: 'YouTube', spotify: 'Spotify', soundcloud: 'SoundCloud' }
+const PLATFORM_NAMES = { youtube: 'YouTube', soundcloud: 'SoundCloud' }
 
 function SignInPrompt() {
   return (
@@ -159,10 +159,10 @@ export default function RoomUploadForm() {
         {touched && files.length === 0 && <small className="form__error">Escolha pelo menos uma arte.</small>}
 
         <label className="form__field">
-          <span>Link da música (YouTube, Spotify ou SoundCloud)</span>
+          <span>Link da música (YouTube ou SoundCloud)</span>
           <input
             type="url"
-            placeholder="https://open.spotify.com/track/…"
+            placeholder="https://www.youtube.com/watch?v=…"
             value={musicUrl}
             onChange={(e) => setMusicUrl(e.target.value)}
             disabled={saving}
