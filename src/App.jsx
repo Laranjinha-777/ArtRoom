@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
 import ShareLinkButton, { channelUrl } from './components/ShareLinkButton.jsx'
-import Speaker from './components/Speaker.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
@@ -10,6 +9,10 @@ import { toEmbed } from './lib/music.js'
 
 const STATIC_MS = 450
 const OSD_MS = 2500
+
+// No iPhone/iPad nenhum site muda o volume de áudio: vale o do aparelho.
+const IS_IOS =
+  /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
 // initialSlug: sala pedida pelo link /tv/<slug>; a TV abre nela.
 export default function App({ initialSlug = null }) {
@@ -24,7 +27,7 @@ export default function App({ initialSlug = null }) {
   const [volume, setVolume] = usePageVolume()
   // O navegador só deixa tocar som depois de uma interação com a página;
   // o primeiro clique ou tecla liga o som, a menos que o visitante tenha
-  // desligado na caixa de som.
+  // desligado o som (ou mexido num controle de som, que decide sozinho).
   const [soundOn, setSoundOn] = useState(false)
   const mutedByUser = useRef(false)
 
@@ -51,6 +54,7 @@ export default function App({ initialSlug = null }) {
   const count = arts.length
   const next = useCallback(() => count > 1 && tuneTo((channel + 1) % count), [channel, count, tuneTo])
   const prev = useCallback(() => count > 1 && tuneTo((channel - 1 + count) % count), [channel, count, tuneTo])
+  const select = useCallback((i) => i !== channel && tuneTo(i), [channel, tuneTo])
 
   const togglePower = useCallback(() => {
     if (power) clearTimers()
@@ -68,7 +72,7 @@ export default function App({ initialSlug = null }) {
 
   useEffect(() => {
     const onFirstGesture = (e) => {
-      if (e.target instanceof Element && e.target.closest('.speaker')) return
+      if (e.target instanceof Element && e.target.closest('.sound-control')) return
       if (!mutedByUser.current) setSoundOn(true)
       window.removeEventListener('pointerdown', onFirstGesture)
       window.removeEventListener('keydown', onFirstGesture)
@@ -100,6 +104,9 @@ export default function App({ initialSlug = null }) {
   const musicUrl = current?.music?.url
   const embed = useMemo(() => (musicUrl ? toEmbed(musicUrl) : null), [musicUrl])
   const nowPlaying = embed && power ? { title: current.music.title, platform: embed.platform } : null
+  let soundNote = null
+  if (IS_IOS) soundNote = 'No iPhone/iPad o volume é o dos botões do aparelho.'
+  else if (embed?.platform === 'spotify') soundNote = 'O Spotify não deixa o site mudar o volume: use o do computador.'
 
   useEffect(() => {
     if (slugApplied || status === 'loading') return
@@ -122,6 +129,7 @@ export default function App({ initialSlug = null }) {
   // Atalhos: setas trocam de canal, P liga/desliga.
   useEffect(() => {
     const onKey = (e) => {
+      if (e.target instanceof Element && e.target.closest('input, textarea, [role="slider"]')) return
       if (e.key.toLowerCase() === 'p') return togglePower()
       if (!power) return
       if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next()
@@ -146,16 +154,15 @@ export default function App({ initialSlug = null }) {
           showOsd={showOsd}
           onNext={next}
           onPrev={prev}
+          onSelect={select}
           onTogglePower={togglePower}
-          speaker={
-            <Speaker
-              volume={volume}
-              onVolume={changeVolume}
-              soundOn={soundOn}
-              onToggleSound={toggleSound}
-              nowPlaying={nowPlaying}
-            />
-          }
+          volume={volume}
+          onVolume={changeVolume}
+          volumeLocked={IS_IOS}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+          nowPlaying={nowPlaying}
+          soundNote={soundNote}
         />
         <aside className="ad-slot ad-slot--right" aria-hidden="true" />
       </div>

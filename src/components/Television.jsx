@@ -1,7 +1,13 @@
+import Knob from './Knob.jsx'
 import Static from './Static.jsx'
+import Vcr from './Vcr.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
+const SLATS = 4
 
+// TV de madeira com a tela à esquerda e a coluna de controles à direita
+// (canal, volume, liga/desliga e o alto-falante), em cima de um
+// videocassete que mostra o canal e a música.
 export default function Television({
   arts,
   channel,
@@ -9,23 +15,26 @@ export default function Television({
   switching,
   showOsd,
   status,
-  speaker,
   onNext,
   onPrev,
+  onSelect,
   onTogglePower,
+  volume,
+  onVolume,
+  volumeLocked,
+  soundOn,
+  onToggleSound,
+  nowPlaying,
+  soundNote,
 }) {
   const art = arts[channel]
+  const total = arts.length
+  const playing = power && soundOn && volume > 0 && Boolean(nowPlaying)
   const noSignal =
     status === 'loading' ? 'SINTONIZANDO…' : status === 'error' ? 'SEM SINAL' : 'NENHUMA ARTE PUBLICADA'
 
   return (
     <div className="tv">
-      <div className="tv__antenna" aria-hidden="true">
-        <span className="tv__rod tv__rod--left" />
-        <span className="tv__rod tv__rod--right" />
-        <span className="tv__antenna-base" />
-      </div>
-
       <div className="tv__cabinet">
         <div className="tv__bezel">
           <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`}>
@@ -66,23 +75,52 @@ export default function Television({
           </div>
         </div>
 
-        <div className="tv__panel">
-          {speaker}
+        <div className="tv__side">
+          <Knob
+            label="CANAL"
+            size="lg"
+            value={channel}
+            min={0}
+            max={Math.max(total - 1, 1)}
+            valueText={total ? `canal ${channel + 1} de ${total}` : 'sem canais'}
+            onChange={onSelect}
+            onClick={onNext}
+            disabled={!power || total < 2}
+          />
+          <Knob
+            label="VOLUME"
+            className="sound-control"
+            value={volume}
+            step={5}
+            valueText={volumeLocked ? 'controlado pelo aparelho' : `${volume}%`}
+            onChange={onVolume}
+            disabled={!power || volumeLocked}
+          />
 
-          <div className="tv__controls">
-            <button className="tv__knob" onClick={onPrev} disabled={!power || arts.length < 2} aria-label="Canal anterior">
-              <span>CH −</span>
-            </button>
-            <button className="tv__knob" onClick={onNext} disabled={!power || arts.length < 2} aria-label="Próximo canal">
-              <span>CH +</span>
-            </button>
-            <div className="tv__power">
+          <div className="tv__power">
+            <button className="tv__power-btn" onClick={onTogglePower} aria-label={power ? 'Desligar a TV' : 'Ligar a TV'}>
               <span className={`tv__led ${power ? 'is-on' : ''}`} />
-              <button className="tv__btn tv__btn--power" onClick={onTogglePower} aria-label="Ligar ou desligar">
-                ⏻
-              </button>
-            </div>
+            </button>
+            <span className="knob__label" aria-hidden="true">LIGA</span>
           </div>
+
+          <button
+            className={`tv__speaker sound-control ${playing ? 'is-playing' : ''}`}
+            onClick={onToggleSound}
+            disabled={!power}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? 'Desligar som' : 'Ligar som'}
+            title={soundOn ? 'Desligar som' : 'Ligar som'}
+          >
+            {Array.from({ length: SLATS }, (_, i) => (
+              <span key={i} className="tv__slat" />
+            ))}
+            <span className="tv__waves" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
         </div>
       </div>
 
@@ -90,6 +128,18 @@ export default function Television({
         <span />
         <span />
       </div>
+
+      <Vcr
+        power={power}
+        channel={channel}
+        total={total}
+        nowPlaying={nowPlaying}
+        soundOn={soundOn}
+        note={power && nowPlaying ? soundNote : null}
+        onPrev={onPrev}
+        onNext={onNext}
+        onToggleSound={onToggleSound}
+      />
     </div>
   )
 }
