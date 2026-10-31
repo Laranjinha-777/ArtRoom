@@ -7,12 +7,11 @@ import { useChannels } from './hooks/useChannels.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
 import { toEmbed } from './lib/music.js'
 
-// Chiado entre canais. A música do canal novo começa no clique e, como
-// já está carregada (ver musicSrcs), toca junto com a arte ao fim dele.
+// Chiado entre canais. A música do canal novo começa no clique e, se já
+// estava carregada (ver preloadEmbeds), toca junto com a arte ao fim dele.
 const STATIC_MS = 280
 const OSD_MS = 2500
-// Canais vizinhos deixados prontos (música carregada e imagem decodificada).
-const PRELOAD_AROUND = 1
+// Imagens de canais próximos baixadas e decodificadas de antemão.
 const IMAGE_PRELOAD_AROUND = 2
 
 // No iPhone/iPad nenhum site muda o volume de áudio: vale o do aparelho.
@@ -119,23 +118,35 @@ export default function App({ initialSlug = null }) {
   const embed = useMemo(() => embedFor(playing), [playing])
   const nowPlaying = embed && power ? { title: playing.music.title, platform: embed.platform } : null
 
-  // Players montados: o canal pedido e os vizinhos, carregados e calados,
-  // para a troca de canal tocar na hora. A chave é o src, então o mesmo
-  // player continua montado quando o canal vira vizinho e vice-versa.
+  // Players montados: o do canal pedido e o do próximo (carregado e calado,
+  // para "canal +" tocar na hora). Só dois: com três ou mais players do
+  // YouTube na página, os novos travavam em "carregando" e os canais
+  // ficavam sem música (testado). Quem sai do conjunto é desmontado e libera
+  // a conexão. A chave é o src, então o próximo vira o atual sem recarregar.
   const preloadEmbeds = useMemo(() => {
     if (!count) return []
     const seen = new Map()
-    for (let d = -PRELOAD_AROUND; d <= PRELOAD_AROUND; d++) {
-      for (const base of [tunedTarget, tuned]) {
-        const art = arts[(base + d + count) % count]
-        const e = embedFor(art)
-        if (e && !seen.has(e.src)) seen.set(e.src, { embed: e, title: art.music.title })
-      }
+    for (const index of [tunedTarget, (tunedTarget + 1) % count]) {
+      const art = arts[index]
+      const e = embedFor(art)
+      if (e && !seen.has(e.src)) seen.set(e.src, { embed: e, title: art.music.title })
     }
     // Ordem fixa (pelo src): o navegador recarrega um iframe que muda de
     // lugar na página, e aí a música perderia o que já tinha carregado.
     return [...seen.values()].sort((a, b) => (a.embed.src < b.embed.src ? -1 : 1))
-  }, [arts, count, tuned, tunedTarget])
+  }, [arts, count, tunedTarget])
+
+  // Um player que tocou com som e saiu de cena é recriado do zero (nova
+  // chave) em vez de ficar pausado montado: deixado assim, ele travava os
+  // outros players do YouTube em "carregando".
+  const activeSrc = power && soundOn ? (embed?.src ?? null) : null
+  const [generations, setGenerations] = useState({})
+  const previousActive = useRef(null)
+  useEffect(() => {
+    const before = previousActive.current
+    previousActive.current = activeSrc
+    if (before && before !== activeSrc) setGenerations((g) => ({ ...g, [before]: (g[before] ?? 0) + 1 }))
+  }, [activeSrc])
 
   // Imagens dos canais próximos já baixadas e decodificadas.
   const imageCache = useRef(new Map())
@@ -211,17 +222,18 @@ export default function App({ initialSlug = null }) {
           onToggleSound={toggleSound}
           nowPlaying={nowPlaying}
           soundNote={soundNote}
+          askForSound={!soundOn && !mutedByUser.current && Boolean(embed)}
         />
         <aside className="stage__side" aria-hidden="true" />
       </div>
       {power &&
         preloadEmbeds.map(({ embed: e, title }) => (
           <MusicEmbed
-            key={e.src}
+            key={`${e.src}#${generations[e.src] ?? 0}`}
             embed={e}
             title={title}
             volume={volume}
-            active={soundOn && e.src === embed?.src}
+            active={e.src === activeSrc}
             width={200}
             height={200}
             hidden

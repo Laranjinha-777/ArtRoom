@@ -4,9 +4,11 @@ const SWEEP = 270 // graus entre o mínimo e o máximo
 const CLICK_TOLERANCE = 4
 const BUBBLE_MS = 900
 
-// Botão giratório de TV antiga. Gira seguindo o ângulo do dedo/mouse em
-// volta do centro (como um botão de verdade), com a roda do mouse ou com
-// as setas do teclado. Um clique sem arrastar chama onClick (no canal,
+// Botão giratório de TV antiga. Gira acompanhando o dedo/mouse em volta
+// do centro (como um botão de verdade), com a roda do mouse ou com as
+// setas do teclado. O giro é contado pela diferença entre um movimento e
+// o seguinte, então o valor anda de pouco em pouco (…98, 99, 100) e para
+// nas pontas: nunca pula de 100 para 0 dando a volta. Um clique sem arrastar chama onClick (no canal,
 // pula para o próximo). Enquanto gira, um balão mostra o valor (display).
 export default function Knob({
   label,
@@ -67,13 +69,11 @@ export default function Knob({
   })
 
   // Ângulo do ponteiro em volta do centro: 0° em cima, positivo no
-  // sentido horário. Fora do arco (embaixo) não muda nada.
-  const valueAt = (e) => {
+  // sentido horário; null se estiver em cima do centro (ângulo instável).
+  const angleAt = (e) => {
     const { cx, cy } = drag.current
-    const deg = (Math.atan2(e.clientX - cx, cy - e.clientY) * 180) / Math.PI
-    if (Math.abs(deg) > SWEEP / 2 + 15) return null
-    const clampedDeg = Math.max(-SWEEP / 2, Math.min(SWEEP / 2, deg))
-    return min + ((clampedDeg + SWEEP / 2) / SWEEP) * range
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) < 6) return null
+    return (Math.atan2(e.clientX - cx, cy - e.clientY) * 180) / Math.PI
   }
 
   const onPointerDown = (e) => {
@@ -88,7 +88,10 @@ export default function Knob({
       cx: box.left + box.width / 2,
       cy: box.top + box.height / 2,
       moved: false,
+      amount: value, // valor contínuo, antes de arredondar para o passo
+      lastAngle: null,
     }
+    drag.current.lastAngle = angleAt(e)
   }
   const onPointerMove = (e) => {
     const d = drag.current
@@ -98,8 +101,17 @@ export default function Knob({
       setDragging(true)
     }
     if (!d.moved) return
-    const v = valueAt(e)
-    if (v !== null) emit(v)
+    const angle = angleAt(e)
+    if (angle === null) return
+    if (d.lastAngle !== null) {
+      // Diferença no menor caminho (−180°…180°), para não dar a volta.
+      let delta = angle - d.lastAngle
+      if (delta > 180) delta -= 360
+      if (delta < -180) delta += 360
+      d.amount = Math.min(max, Math.max(min, d.amount + (delta / SWEEP) * range))
+      emit(d.amount)
+    }
+    d.lastAngle = angle
   }
   const onPointerUp = () => {
     const d = drag.current
@@ -113,7 +125,7 @@ export default function Knob({
 
   const onKeyDown = (e) => {
     if (disabled) return
-    const moves = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step }
+    const moves = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: step * 10, PageDown: -step * 10 }
     if (e.key in moves) emit(lastSent.current + moves[e.key])
     else if (e.key === 'Home') emit(min)
     else if (e.key === 'End') emit(max)

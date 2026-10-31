@@ -884,7 +884,36 @@ button:focus-visible {
   }
 }
 
-/* ---------- Crédito do artista na tela ---------- */
+/* ---------- Aviso de som e crédito do artista na tela ---------- */
+
+/* Os navegadores só deixam tocar som depois do primeiro clique na página;
+   até lá a TV avisa. */
+.tv__sound-hint {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  font-family: 'VT323', monospace;
+  font-size: max(16px, calc(var(--tv-w) * 0.022));
+  color: var(--osd);
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.7);
+  pointer-events: none;
+  animation: hint-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes hint-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv__sound-hint {
+    animation: none;
+  }
+}
 
 .tv__credit {
   position: absolute;

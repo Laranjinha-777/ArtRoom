@@ -10,11 +10,10 @@ import { useEffect, useRef, useState } from 'react'
 //   e setVolume (0–100).
 //
 // active: só o player ativo toca. Os inativos ficam carregados e calados
-// (a TV deixa prontos os canais vizinhos) e ainda "aquecem": tocam mudos um instante e pausam, para o buffer já estar
-// cheio. Na primeira vez que ativa, começa no início escolhido
-// (embed.start, em segundos); se desativar e ativar de novo, continua de
-// onde parou, como um canal ao vivo. Quando a música acaba, volta para o
-// início escolhido.
+// (a TV deixa prontos os canais vizinhos) e ainda "aquecem": tocam mudos
+// um instante e pausam, para o buffer já estar cheio. Toda vez que ativa,
+// começa no trecho escolhido (embed.start, em segundos); quando a música
+// acaba, volta para ele.
 //
 // O play com som só vale depois de o visitante interagir com a página
 // (regra de autoplay dos navegadores); quem monta este componente cuida
@@ -81,13 +80,21 @@ export default function MusicEmbed({
   progressRef.current = onProgress
   // 'cold' → 'warming' (tocando mudo) → 'warm' (pausado com buffer).
   const warmth = useRef('cold')
-  const playedOnce = useRef(false)
+  // O que o player contou por último: tocando? em que segundo? (O YouTube
+  // só avisa o estado quando muda; o SoundCloud manda playProgress sem
+  // parar enquanto toca.)
+  const ytPlaying = useRef(false)
+  const playingAt = useRef(0)
+  const position = useRef(null)
   const { platform } = embed
   const start = embed.start ?? 0
 
   useEffect(() => {
     setReady(false)
     warmth.current = 'cold'
+    ytPlaying.current = false
+    playingAt.current = 0
+    position.current = null
     let lastFix = 0
     const frame = () => frameRef.current
 
@@ -95,6 +102,12 @@ export default function MusicEmbed({
       if (event.source !== frameRef.current?.contentWindow) return
       const message = parse(event.data)
       if (isReady(platform, message)) setReady(true)
+
+      const info = platform === 'youtube' ? message?.info : null
+      if (typeof info?.playerState === 'number') ytPlaying.current = info.playerState === 1
+      if (isPlaying(platform, message)) playingAt.current = Date.now()
+      if (typeof info?.currentTime === 'number') position.current = info.currentTime
+      if (platform === 'soundcloud' && message?.method === 'playProgress') position.current = message.value.currentPosition / 1000
 
       // Aquecimento terminou: pausa (mudo) com o buffer cheio, esperando.
       if (warmth.current === 'warming' && isPlaying(platform, message)) {
@@ -104,17 +117,10 @@ export default function MusicEmbed({
 
       if (!activeRef.current) return
 
-      if (progressRef.current) {
-        let seconds = null
-        if (platform === 'youtube' && typeof message?.info?.currentTime === 'number') seconds = message.info.currentTime
-        if (platform === 'soundcloud' && message?.method === 'playProgress') seconds = message.value.currentPosition / 1000
-        if (seconds !== null) progressRef.current(Math.floor(seconds))
-      }
+      if (progressRef.current && position.current !== null) progressRef.current(Math.floor(position.current))
 
       // Acabou: volta para o início escolhido e continua tocando.
-      const ended =
-        (platform === 'youtube' && message?.info?.playerState === 0) ||
-        (platform === 'soundcloud' && message?.method === 'finish')
+      const ended = info?.playerState === 0 || (platform === 'soundcloud' && message?.method === 'finish')
       if (ended && volumeRef.current > 0) {
         send(frame(), platform, 'seek', start)
         send(frame(), platform, 'play')
@@ -122,7 +128,6 @@ export default function MusicEmbed({
 
       // O YouTube relata volume e mudo; se não bater com o pedido (vídeo
       // que começou mudo, loop que reiniciou), manda de novo.
-      const info = platform === 'youtube' ? message?.info : null
       if (!info || (info.volume === undefined && info.muted === undefined)) return
       const wanted = volumeRef.current
       const wrongVolume = info.volume !== undefined && Math.abs(info.volume - wanted) > 1
@@ -143,21 +148,15 @@ export default function MusicEmbed({
     send(frameRef.current, platform, 'listen', 'playProgress')
   }, [ready, platform])
 
-  // Três momentos, cada um uma vez:
-  // - pronto e ainda não é a vez dele: aquece mudo;
-  // - primeira ativação: pula para o início escolhido (o volume e o play
-  //   vêm no efeito de baixo);
-  // - desativado depois de tocar: pausa e fica mudo, sem mexer na posição.
+  // Pronto e ainda não é a vez dele: aquece mudo uma vez. Desativado:
+  // pausa e fica mudo.
   const wasActive = useRef(null)
   useEffect(() => {
     if (!ready) return
     const frame = frameRef.current
     const before = wasActive.current
     wasActive.current = active
-    if (active && !playedOnce.current) {
-      playedOnce.current = true
-      send(frame, platform, 'seek', start)
-    } else if (!active && before === true) {
+    if (!active && before === true) {
       send(frame, platform, 'pause')
       send(frame, platform, 'volume', 0)
     } else if (!active && before === null) {
@@ -165,6 +164,33 @@ export default function MusicEmbed({
       send(frame, platform, 'volume', 0)
       send(frame, platform, 'play')
     }
+  }, [ready, active, platform])
+
+  // Ativado: toda vez começa no trecho escolhido. Se o player já está
+  // parado nele (o aquecimento deixa assim), não pula: pular e tocar logo
+  // em seguida às vezes deixa o YouTube travado em "carregando". Um vigia
+  // confere se começou a tocar e insiste algumas vezes se não.
+  useEffect(() => {
+    if (!ready || !active) return
+    const frame = frameRef.current
+    const at = position.current
+    const nearStart = at !== null && at >= start - 0.5 && at <= start + 2
+    if (!nearStart) send(frame, platform, 'seek', start)
+
+    let tries = 0
+    const watchdog = setInterval(() => {
+      if (!activeRef.current || volumeRef.current === 0) return
+      const playing = platform === 'youtube' ? ytPlaying.current : Date.now() - playingAt.current < 1500
+      if (playing) return
+      tries += 1
+      if (tries > 5) return clearInterval(watchdog)
+      // Destrava: pausa e toca de novo; na terceira tentativa pula outra vez.
+      send(frame, platform, 'pause')
+      if (tries === 3) send(frame, platform, 'seek', start)
+      send(frame, platform, 'volume', volumeRef.current)
+      send(frame, platform, 'play')
+    }, 1200)
+    return () => clearInterval(watchdog)
   }, [ready, active, platform, start])
 
   useEffect(() => {

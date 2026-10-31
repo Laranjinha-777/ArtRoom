@@ -26,6 +26,7 @@ export default function Television({
   onToggleSound,
   nowPlaying,
   soundNote,
+  askForSound,
 }) {
   const art = arts[channel]
   const total = arts.length
@@ -72,6 +73,9 @@ export default function Television({
             )}
             <div className="tv__scanlines" aria-hidden="true" />
             <div className="tv__glass" aria-hidden="true" />
+            {power && askForSound && (
+              <div className="tv__sound-hint" aria-live="polite">🔇 CLIQUE PARA LIGAR O SOM</div>
+            )}
             {power && art && !switching && (
               <div className="tv__credit">
                 <span>por {art.author}</span>
@@ -98,7 +102,7 @@ export default function Television({
             label="VOLUME"
             className="sound-control"
             value={volume}
-            step={5}
+            step={1}
             valueText={volumeLocked ? 'controlado pelo aparelho' : `${volume}%`}
             display={`${volume}`}
             onChange={onVolume}
