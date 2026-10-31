@@ -926,3 +926,133 @@
     margin-top: 20px;
   }
 }
+
+/* ---------- Perfil (/perfil) ---------- */
+
+.profile__card {
+  margin-top: 20px;
+  padding: 24px;
+  border-radius: 14px;
+  background: #1b1a1c;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.profile__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, #a8693a, #5c3519);
+  box-shadow: 0 0 0 3px #2a1608, 0 6px 16px rgba(0, 0, 0, 0.5);
+  font-family: 'VT323', monospace;
+  font-size: 40px;
+  color: var(--osd);
+  text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+}
+
+.profile__who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile__who strong {
+  font-size: 20px;
+  color: #f3ede3;
+}
+
+.profile__who > span {
+  font-size: 13px;
+  color: #a39c92;
+  overflow-wrap: anywhere;
+}
+
+.profile__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.profile__socials a,
+.profile__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--osd);
+  text-decoration: none;
+}
+
+.profile__label {
+  color: inherit;
+}
+
+.profile__label em {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.profile__signout {
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2a272d;
+  color: #e8e2d6;
+  font-size: 14px;
+}
+
+.profile__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.profile__form .form__ok a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.profile__rooms {
+  margin-top: 36px;
+}
+
+.profile__rooms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.profile__rooms-head h2 {
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--osd);
+}
+
+@media (max-width: 640px) {
+  .profile__row {
+    grid-template-columns: 1fr;
+  }
+
+  .profile__head {
+    flex-wrap: wrap;
+  }
+}

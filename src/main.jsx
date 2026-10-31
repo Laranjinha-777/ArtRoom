@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import AdminPage from './components/AdminPage.jsx'
 import AuthPage from './components/AuthPage.jsx'
+import ProfilePage from './components/ProfilePage.jsx'
 import RoomUploadForm from './components/RoomUploadForm.jsx'
 import RoomView from './components/RoomView.jsx'
 import './index.css'
@@ -14,6 +15,7 @@ import './pages.css'
 //   /tv/<slug>  → TV já sintonizada na sala (link de compartilhar)
 //   /publicar   → formulário de nova sala
 //   /admin      → painel admin (canais e contas)
+//   /perfil     → perfil do artista: nome, redes sociais e suas salas
 //   /r/<slug>   → sala publicada
 function pageFor(pathname) {
   const room = /^\/r\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
@@ -23,6 +25,7 @@ function pageFor(pathname) {
   if (/^\/entrar\/?$/.test(pathname)) return <AuthPage />
   if (/^\/publicar\/?$/.test(pathname)) return <RoomUploadForm />
   if (/^\/admin\/?$/.test(pathname)) return <AdminPage />
+  if (/^\/perfil\/?$/.test(pathname)) return <ProfilePage />
   return <App />
 }
 

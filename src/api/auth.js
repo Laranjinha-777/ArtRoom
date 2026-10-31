@@ -21,6 +21,15 @@ function friendlyAuthError(error) {
   if (code === 'weak_password' || /password should be/i.test(message)) {
     return new Error(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
   }
+  if (code === '23505' || /duplicate key|profiles_username_key/i.test(message)) {
+    return new Error('Esse nome de usuário já está em uso.')
+  }
+  if (/profiles_username_check/i.test(message)) {
+    return new Error('Nome de usuário: de 3 a 30 caracteres, só letras minúsculas, números e _.')
+  }
+  if (/profiles_(instagram|pinterest)_username_check/i.test(message)) {
+    return new Error('Confira o usuário do Instagram e do Pinterest.')
+  }
   if (code === 'user_banned' || /user is banned/i.test(message)) {
     return new Error('Esta conta está suspensa ou banida. Fale com a administração do ArtRoom.')
   }
@@ -86,9 +95,17 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, display_name, role, account_status, suspended_until')
+    .select('username, display_name, role, account_status, suspended_until, instagram_username, pinterest_username')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
   return data
+}
+
+// Atualiza o próprio perfil (o RLS só deixa mexer na própria linha e os
+// GRANTs só nestas colunas: username, display_name, instagram e pinterest).
+export async function updateProfile(userId, fields) {
+  const { data, error } = await supabase.from('profiles').update(fields).eq('id', userId).select('username').maybeSingle()
+  if (error) throw friendlyAuthError(error)
+  if (!data) throw new Error('Não foi possível salvar o perfil. Entre de novo e tente outra vez.')
 }

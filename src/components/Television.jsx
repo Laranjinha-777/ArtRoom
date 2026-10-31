@@ -1,4 +1,5 @@
 import Knob from './Knob.jsx'
+import SocialLinks from './SocialLinks.jsx'
 import Static from './Static.jsx'
 import Vcr from './Vcr.jsx'
 
@@ -72,6 +73,12 @@ export default function Television({
             )}
             <div className="tv__scanlines" aria-hidden="true" />
             <div className="tv__glass" aria-hidden="true" />
+            {power && art && !switching && (
+              <div className="tv__credit">
+                <span>por {art.author}</span>
+                <SocialLinks instagram={art.instagram} pinterest={art.pinterest} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -122,11 +129,6 @@ export default function Television({
             </span>
           </button>
         </div>
-      </div>
-
-      <div className="tv__feet" aria-hidden="true">
-        <span />
-        <span />
       </div>
 
       <Vcr

@@ -126,7 +126,7 @@ export async function getChannels() {
     .from('rooms')
     .select(
       `slug, title, published_at,
-       artist:profiles!artist_id ( username, display_name ),
+       artist:profiles!artist_id ( username, display_name, instagram_username, pinterest_username ),
        artworks ( id, file_path, file_type, title, slot ),
        room_music ( url, title )`,
     )
@@ -148,7 +148,58 @@ export async function getChannels() {
         src: artworkPublicUrl(art.file_path),
         fileType: art.file_type,
         slug: room.slug,
+        instagram: room.artist?.instagram_username ?? null,
+        pinterest: room.artist?.pinterest_username ?? null,
         music: music?.url ? music : null,
       }))
   })
+}
+
+// Salas com capa, artes e música, das mais novas para as mais antigas.
+// O RLS decide quais aparecem: o admin vê todas; com artistId, só as
+// daquele artista (o dono vê também rascunhos e banidas).
+export async function listRooms({ artistId } = {}) {
+  let query = supabase
+    .from('rooms')
+    .select(
+      `id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count,
+       artist:profiles!artist_id ( id, username, display_name, account_status, suspended_until ),
+       artworks ( file_path, file_type, slot ),
+       room_music ( title, file_path )`,
+    )
+    .order('created_at', { ascending: false })
+  if (artistId) query = query.eq('artist_id', artistId)
+
+  const { data, error } = await query
+  if (error) throw friendlyError(error)
+
+  return data.map((room) => {
+    const arts = [...room.artworks].sort((a, b) => a.slot - b.slot)
+    const cover = arts.find((art) => art.file_type === 'png')
+    const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
+    return {
+      ...room,
+      artworks: arts,
+      music: music ?? null,
+      coverUrl: cover ? artworkPublicUrl(cover.file_path) : null,
+    }
+  })
+}
+
+// Apaga os arquivos e depois a sala (artes e música caem em cascata).
+// Vale para o dono da sala e para o admin.
+export async function deleteRoom(room) {
+  const artPaths = room.artworks.map((art) => art.file_path)
+  if (artPaths.length) {
+    const { error } = await supabase.storage.from(ARTWORKS_BUCKET).remove(artPaths)
+    if (error) throw friendlyError(error)
+  }
+  if (room.music?.file_path) {
+    await supabase.storage.from('music').remove([room.music.file_path])
+  }
+
+  // Sem .select() o Postgres não avisa quando o RLS barra o delete.
+  const { data, error } = await supabase.from('rooms').delete().eq('id', room.id).select('id')
+  if (error) throw friendlyError(error)
+  if (!data.length) throw new Error('A sala não foi apagada: você não tem permissão para isso.')
 }
