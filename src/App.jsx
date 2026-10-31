@@ -143,8 +143,9 @@ export default function App({ initialSlug = null }) {
     <main className="room">
       <AccountBar />
       <div className="stage">
-        {/* Laterais reservadas para anúncios. */}
-        <aside className="ad-slot ad-slot--left" aria-hidden="true" />
+        {/* Laterais reservadas para anúncios. O nome não tem "ad" de
+            propósito: bloqueadores de anúncio escondem essas classes. */}
+        <aside className="stage__side" aria-hidden="true" />
         <Television
           arts={arts}
           status={status}
@@ -164,7 +165,7 @@ export default function App({ initialSlug = null }) {
           nowPlaying={nowPlaying}
           soundNote={soundNote}
         />
-        <aside className="ad-slot ad-slot--right" aria-hidden="true" />
+        <aside className="stage__side" aria-hidden="true" />
       </div>
       {embed && power && soundOn && (
         <MusicEmbed key={embed.src} embed={embed} title={current.music.title} volume={volume} width={200} height={200} hidden />

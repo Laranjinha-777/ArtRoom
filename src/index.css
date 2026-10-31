@@ -94,9 +94,14 @@ button:focus-visible {
   gap: var(--stage-gap);
 }
 
-.ad-slot {
+.stage__side {
   align-self: stretch;
   min-height: 1px;
+}
+
+/* A TV fica sempre na coluna do meio, mesmo se as laterais sumirem. */
+.stage > .tv {
+  grid-column: 2;
 }
 
 /* ---------- TV de madeira ---------- */
@@ -632,22 +637,6 @@ button:focus-visible {
   color: #ece6dc;
 }
 
-.vcr__model {
-  margin-top: 4px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: max(11px, calc(var(--tv-w) * 0.015));
-  font-style: italic;
-  color: #e3c48f;
-  letter-spacing: 0.02em;
-}
-
-.vcr__sub {
-  font-size: max(7px, calc(var(--tv-w) * 0.0075));
-  letter-spacing: 0.14em;
-  color: #8f8a83;
-  white-space: nowrap;
-}
-
 /* Portinhola da fita: moldura prateada e acrílico fumê. */
 .vcr__door {
   height: max(22px, calc(var(--tv-w) * 0.042));
@@ -866,8 +855,12 @@ button:focus-visible {
     grid-template-columns: var(--tv-w);
   }
 
-  .ad-slot {
+  .stage__side {
     display: none;
+  }
+
+  .stage > .tv {
+    grid-column: 1;
   }
 }
 

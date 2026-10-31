@@ -15,8 +15,6 @@ export default function Vcr({ power, channel, total, nowPlaying, soundOn, note, 
       <div className="vcr__face">
         <div className="vcr__brand" aria-hidden="true">
           <span className="vcr__logo">VHS</span>
-          <span className="vcr__model">ArtRoom</span>
-          <span className="vcr__sub">VIDEO CASSETTE RECORDER</span>
         </div>
 
         <div className="vcr__door" aria-hidden="true">
