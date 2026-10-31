@@ -10,8 +10,8 @@ const SPOTIFY_TYPES = ['track', 'album', 'playlist', 'episode', 'show', 'artist'
 // Retorna null quando o domínio é aceito mas o link não aponta para
 // algo tocável (ex.: página inicial do YouTube).
 //
-// Quem dá o play (inclusive no Spotify, que não tem autoplay) é o
-// MusicEmbed, por mensagem.
+// Nenhum embed toca sozinho (autoplay desligado): quem dá o play é o
+// MusicEmbed, por mensagem, para a TV poder deixar canais prontos e calados.
 // oembed: link usado para descobrir o nome da música (fetchMusicTitle).
 // start: segundo em que a música começa; o YouTube já recebe na URL, nos
 // outros o MusicEmbed pula para ele quando o player fica pronto.
@@ -41,7 +41,7 @@ export function toEmbed(rawUrl, start = 0) {
       return {
         platform: 'youtube',
         start,
-        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&start=${start}${youtubeApi()}`,
+        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&playsinline=1&start=${start}${youtubeApi()}`,
         oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`,
       }
     }
@@ -49,7 +49,7 @@ export function toEmbed(rawUrl, start = 0) {
       return {
         platform: 'youtube',
         start,
-        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1&start=${start}${youtubeApi()}`,
+        src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=0&loop=1&start=${start}${youtubeApi()}`,
         oembed: `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${list}`)}`,
       }
     }
@@ -79,7 +79,7 @@ export function toEmbed(rawUrl, start = 0) {
       start,
       src:
         `https://w.soundcloud.com/player/?url=${encodeURIComponent(track)}` +
-        '&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false',
+        '&auto_play=false&visual=false&hide_related=true&show_comments=false&show_reposts=false',
       oembed: `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(track)}`,
     }
   }

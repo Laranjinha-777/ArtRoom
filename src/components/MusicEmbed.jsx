@@ -3,19 +3,25 @@ import { useEffect, useRef, useState } from 'react'
 // Player embutido que o site controla por postMessage, sem carregar as
 // bibliotecas de cada plataforma:
 // - YouTube (IFrame API): pede eventos com "listening"; aceita playVideo,
-//   setVolume (0–100) e mute/unMute. Alguns navegadores (Safari) começam
-//   o vídeo mudo, e aí setVolume sozinho não faz som: por isso o unMute, e
-//   o player é corrigido sempre que relata volume diferente do pedido.
-// - SoundCloud (Widget API): avisa "ready"; aceita play e setVolume (0–100).
-// - Spotify (embed): avisa "ready"; aceita resume e pause, mas não tem
-//   volume. Volume 0 pausa; qualquer outro valor toca no volume dele.
+//   pauseVideo, seekTo, setVolume (0–100) e mute/unMute. Alguns
+//   navegadores (Safari) começam o vídeo mudo: por isso o unMute, e o
+//   player é corrigido sempre que relata volume diferente do pedido.
+// - SoundCloud (Widget API): avisa "ready"; aceita play, pause, seekTo (ms)
+//   e setVolume (0–100).
+// - Spotify (embed): avisa "ready"; aceita resume, pause e seek, mas não
+//   tem volume. Volume 0 pausa; qualquer outro valor toca no volume dele.
 //
-// Início escolhido (embed.start, em segundos): o YouTube recebe na URL; o
-// SoundCloud (seekTo, em ms) e o Spotify (seek) pulam para ele quando
-// ficam prontos. Quando a música acaba, volta para esse ponto e continua.
+// active: só o player ativo toca. Os inativos ficam carregados e calados
+// (a TV deixa prontos os canais vizinhos); o YouTube e o SoundCloud ainda
+// "aquecem": tocam mudos um instante e pausam, para o buffer já estar
+// cheio. Na primeira vez que ativa, começa no início escolhido
+// (embed.start, em segundos); se desativar e ativar de novo, continua de
+// onde parou, como um canal ao vivo. Quando a música acaba, volta para o
+// início escolhido.
 //
-// O play só vale depois de o visitante interagir com a página (regra de
-// autoplay dos navegadores); quem monta este componente cuida disso.
+// O play com som só vale depois de o visitante interagir com a página
+// (regra de autoplay dos navegadores); quem monta este componente cuida
+// disso.
 
 function parse(data) {
   if (typeof data !== 'string') return data
@@ -31,6 +37,12 @@ function isReady(platform, message) {
   if (platform === 'youtube') return ['onReady', 'initialDelivery', 'infoDelivery'].includes(message.event)
   if (platform === 'soundcloud') return message.method === 'ready'
   return message.type === 'ready'
+}
+
+function isPlaying(platform, message) {
+  if (platform === 'youtube') return message?.info?.playerState === 1
+  if (platform === 'soundcloud') return message?.method === 'playProgress'
+  return message?.type === 'playback_update' && message.payload?.isPaused === false
 }
 
 function send(frame, platform, command, value) {
@@ -58,23 +70,48 @@ function send(frame, platform, command, value) {
 }
 
 // onProgress(segundos): opcional, recebe a posição atual enquanto toca.
-export default function MusicEmbed({ embed, title, volume = 100, width, height, hidden = false, onProgress }) {
+export default function MusicEmbed({
+  embed,
+  title,
+  volume = 100,
+  active = true,
+  width,
+  height,
+  hidden = false,
+  onProgress,
+}) {
   const frameRef = useRef(null)
   const [ready, setReady] = useState(false)
   const volumeRef = useRef(volume)
   volumeRef.current = volume
+  const activeRef = useRef(active)
+  activeRef.current = active
   const progressRef = useRef(onProgress)
   progressRef.current = onProgress
+  // 'cold' → 'warming' (tocando mudo) → 'warm' (pausado com buffer).
+  const warmth = useRef('cold')
+  const playedOnce = useRef(false)
   const { platform } = embed
   const start = embed.start ?? 0
 
   useEffect(() => {
     setReady(false)
+    warmth.current = 'cold'
     let lastFix = 0
+    const frame = () => frameRef.current
+
     const onMessage = (event) => {
       if (event.source !== frameRef.current?.contentWindow) return
       const message = parse(event.data)
       if (isReady(platform, message)) setReady(true)
+
+      // Aquecimento terminou: pausa (mudo) com o buffer cheio, esperando.
+      if (warmth.current === 'warming' && isPlaying(platform, message)) {
+        warmth.current = 'warm'
+        if (!activeRef.current) send(frame(), platform, 'pause')
+      }
+
+      if (!activeRef.current) return
 
       if (progressRef.current) {
         let seconds = null
@@ -89,8 +126,8 @@ export default function MusicEmbed({ embed, title, volume = 100, width, height, 
         (platform === 'youtube' && message?.info?.playerState === 0) ||
         (platform === 'soundcloud' && message?.method === 'finish')
       if (ended && volumeRef.current > 0) {
-        send(frameRef.current, platform, 'seek', start)
-        send(frameRef.current, platform, 'play')
+        send(frame(), platform, 'seek', start)
+        send(frame(), platform, 'play')
       }
 
       // O YouTube relata volume e mudo; se não bater com o pedido (vídeo
@@ -102,31 +139,51 @@ export default function MusicEmbed({ embed, title, volume = 100, width, height, 
       const wrongMute = info.muted !== undefined && info.muted !== (wanted === 0)
       if ((wrongVolume || wrongMute) && Date.now() - lastFix > 800) {
         lastFix = Date.now()
-        send(frameRef.current, platform, 'volume', wanted)
+        send(frame(), platform, 'volume', wanted)
       }
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
   }, [embed.src, platform, start])
 
-  // Uma vez, quando o player fica pronto: pula para o início escolhido
-  // (o YouTube já começa nele pela URL) e pede o aviso de fim no SoundCloud.
+  // Quando fica pronto, pede os avisos do SoundCloud.
+  useEffect(() => {
+    if (!ready || platform !== 'soundcloud') return
+    send(frameRef.current, platform, 'listen', 'finish')
+    send(frameRef.current, platform, 'listen', 'playProgress')
+  }, [ready, platform])
+
+  // Três momentos, cada um uma vez:
+  // - pronto e ainda não é a vez dele: aquece mudo (o Spotify não tem
+  //   mudo, então só espera);
+  // - primeira ativação: pula para o início escolhido (o volume e o play
+  //   vêm no efeito de baixo);
+  // - desativado depois de tocar: pausa e fica mudo, sem mexer na posição.
+  const wasActive = useRef(null)
   useEffect(() => {
     if (!ready) return
     const frame = frameRef.current
-    if (platform === 'soundcloud') {
-      send(frame, platform, 'listen', 'finish')
-      send(frame, platform, 'listen', 'playProgress')
+    const before = wasActive.current
+    wasActive.current = active
+    if (active && !playedOnce.current) {
+      playedOnce.current = true
+      send(frame, platform, 'seek', start)
+    } else if (!active && before === true) {
+      send(frame, platform, 'pause')
+      if (platform !== 'spotify') send(frame, platform, 'volume', 0)
+    } else if (!active && before === null && platform !== 'spotify') {
+      warmth.current = 'warming'
+      send(frame, platform, 'volume', 0)
+      send(frame, platform, 'play')
     }
-    if (start > 0 && platform !== 'youtube') send(frame, platform, 'seek', start)
-  }, [ready, platform, start])
+  }, [ready, active, platform, start])
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || !active) return
     const frame = frameRef.current
     send(frame, platform, 'volume', volume)
     send(frame, platform, volume > 0 ? 'play' : 'pause')
-  }, [ready, volume, platform])
+  }, [ready, active, volume, platform])
 
   const onLoad = () => {
     if (platform === 'youtube') {
