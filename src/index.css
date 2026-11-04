@@ -85,7 +85,7 @@ button:focus-visible {
   --stage-gap: 20px;
   --tv-w: min(
     calc(100vw - 2 * var(--ad-w) - 4 * var(--stage-gap)),
-    calc((100dvh - 72px) * 1.24)
+    calc((100dvh - 16px) * 1.1)
   );
 
   display: grid;
@@ -112,6 +112,129 @@ button:focus-visible {
 
   position: relative;
   width: var(--tv-w);
+}
+
+/* Fitas VHS deitadas em cima da TV (entrar e registrar). Ficam fora do
+   fluxo, no espaço livre acima dela, para o conjunto TV + videocassete
+   continuar no centro da tela, com ou sem as fitas. */
+.tapes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--tv-w) * 0.02);
+}
+
+.tape {
+  --tape-w: max(150px, calc(var(--tv-w) * 0.27));
+
+  position: relative;
+  display: block;
+  width: var(--tape-w);
+  text-decoration: none;
+  transition: transform 0.16s ease-out;
+}
+
+.tape:hover {
+  transform: translateY(-4px);
+}
+
+.tape:active {
+  transform: translateY(0);
+}
+
+.tape:focus-visible {
+  outline: 2px solid var(--osd);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Sombra da fita sobre a madeira; abre quando a fita levanta. */
+.tape::after {
+  content: '';
+  position: absolute;
+  left: 1%;
+  right: 1%;
+  bottom: -6px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  filter: blur(3px);
+  transition: opacity 0.16s, filter 0.16s;
+}
+
+.tape:hover::after {
+  opacity: 0.55;
+  filter: blur(6px);
+}
+
+/* Face de cima, em perspectiva, com a área rebaixada da etiqueta. */
+.tape__top {
+  position: relative;
+  display: block;
+  height: calc(var(--tape-w) * 0.065);
+  background:
+    linear-gradient(90deg, transparent 10%, rgba(0, 0, 0, 0.5) 10% 90%, transparent 90%) center 35% / 100% 42% no-repeat,
+    linear-gradient(180deg, #232225, #3b393d);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+}
+
+/* Lombada: plástico preto com brilho na quina e frisos nas pontas. */
+.tape__spine {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: calc(var(--tape-w) * 0.15);
+  min-height: 24px;
+  padding: 3px 11%;
+  border-radius: 0 0 2px 2px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px) left / 7% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px) right / 7% 100% no-repeat,
+    linear-gradient(180deg, #2c2a2d 0%, #19181a 45%, #0c0b0c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+}
+
+/* Etiqueta de papel escrita à mão, com a faixa colorida de fita gravada. */
+.tape__label {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1px;
+  background:
+    linear-gradient(180deg, var(--tape-tone) 0 16%, transparent 16%),
+    linear-gradient(180deg, #f5eedd, #ddd2b8);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7), inset 0 0 6px rgba(120, 90, 40, 0.28);
+  padding-top: calc(var(--tape-w) * 0.02);
+  font-family: 'Permanent Marker', 'VT323', cursive;
+  font-size: max(13px, calc(var(--tape-w) * 0.068));
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: #1c2340;
+  text-transform: uppercase;
+}
+
+.tape--red {
+  --tape-tone: #b8392b;
+}
+
+.tape--blue {
+  --tape-tone: #2f5c9e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape,
+  .tape::after {
+    transition: none;
+  }
 }
 
 /* Madeira com veios e uma moldura interna, como nas TVs dos anos 70. */
@@ -798,7 +921,7 @@ button:focus-visible {
   .stage {
     --ad-w: 0px;
     --stage-gap: 0px;
-    --tv-w: min(calc(100vw - 32px), calc((100dvh - 72px) * 1.24));
+    --tv-w: min(calc(100vw - 32px), calc((100dvh - 16px) * 1.1));
     grid-template-columns: var(--tv-w);
   }
 

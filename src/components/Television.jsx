@@ -2,6 +2,7 @@ import Knob from './Knob.jsx'
 import SocialLinks from './SocialLinks.jsx'
 import Static from './Static.jsx'
 import Vcr from './Vcr.jsx'
+import VhsTapes from './VhsTapes.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const SLATS = 4
@@ -36,6 +37,7 @@ export default function Television({
 
   return (
     <div className="tv">
+      <VhsTapes />
       <div className="tv__cabinet">
         <div className="tv__bezel">
           <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`}>
