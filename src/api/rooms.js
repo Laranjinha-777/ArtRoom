@@ -1,5 +1,6 @@
 import { ARTWORKS_BUCKET, publicSupabase, supabase } from '../lib/supabase.js'
 import { contentTypeFor, getExtension, validateArtFiles } from '../lib/rules.js'
+import { orderRooms } from '../lib/channelOrder.js'
 import { validateMusicUrl } from '../lib/music.js'
 
 // Traduz erros do Postgres/Storage para mensagens que o artista entende.
@@ -118,8 +119,8 @@ export async function getRoomBySlug(slug) {
   }
 }
 
-// Canais da TV: cada arte de cada sala publicada vira um canal, das salas
-// mais novas para as mais antigas. Usa o cliente sem login: os canais são
+// Canais da TV: cada arte de cada sala publicada vira um canal, com as salas
+// em ordem aleatória e sem repetir (ver channelOrder.js). Usa o cliente sem login: os canais são
 // públicos, e um login salvo com problema não pode deixar a TV sem sinal.
 export async function getChannels() {
   const { data, error } = await publicSupabase
@@ -137,7 +138,7 @@ export async function getChannels() {
 
   if (error) throw friendlyError(error)
 
-  return data.flatMap((room) => {
+  return orderRooms(data).flatMap((room) => {
     const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
     return [...room.artworks]
       .sort((a, b) => a.slot - b.slot)

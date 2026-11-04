@@ -4,6 +4,7 @@ import MusicEmbed from './components/MusicEmbed.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
+import { markRoomSeen } from './lib/channelOrder.js'
 import { toEmbed } from './lib/music.js'
 
 // Chiado entre canais. A música do canal novo começa no clique e, se já
@@ -181,6 +182,7 @@ export default function App({ initialSlug = null }) {
     if (!currentSlug) return
     const path = `/tv/${currentSlug}`
     if (window.location.pathname !== path) window.history.replaceState(null, '', path)
+    markRoomSeen(currentSlug)
     document.title = `${current.title} · ArtRoom`
   }, [currentSlug, current?.title])
 
