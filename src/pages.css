@@ -1162,6 +1162,142 @@
   margin: 0;
 }
 
+.avatar-picker {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar-picker:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.avatar-picker:focus-visible {
+  outline: 2px solid var(--osd);
+  outline-offset: 3px;
+}
+
+.avatar-picker__plus {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--osd);
+  box-shadow: 0 0 0 2px #121014;
+  color: #121014;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.avatar-picker:hover:not(:disabled) .avatar-picker__plus {
+  transform: scale(1.12);
+}
+
+.avatar-cropper {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  max-width: none; /* o navegador limita a largura de dialog e cortaria a área */
+  padding: 18px;
+  border: 0;
+  border-radius: 16px;
+  background: #1a181c;
+  box-shadow: inset 0 0 0 1px #2f2c33, 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: #e8e2d6;
+}
+
+/* Telas muito estreitas: a área de corte tem 280px e precisa caber inteira. */
+@media (max-width: 360px) {
+  .avatar-cropper {
+    width: calc(100vw - 16px);
+    padding: 14px 6px;
+  }
+}
+
+.avatar-cropper::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.avatar-cropper__title {
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: #f3ede3;
+}
+
+/* touch-action: none deixa o arraste e a pinça com a foto, não com a página. */
+.avatar-cropper__stage {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.avatar-cropper__stage:active {
+  cursor: grabbing;
+}
+
+.avatar-cropper__stage:focus-visible {
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
+}
+
+.avatar-cropper__image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.avatar-cropper__mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.avatar-cropper__zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 18px;
+  color: #a39c92;
+}
+
+.avatar-cropper__zoom input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--osd);
+}
+
+.avatar-cropper .form__note {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+.avatar-cropper__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 /* Números do painel admin. */
 .stats {
   display: grid;
