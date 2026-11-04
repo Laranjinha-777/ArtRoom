@@ -148,7 +148,7 @@ export default function Television({
             <button className="tv__power-btn" onClick={onTogglePower} aria-label={power ? 'Desligar a TV' : 'Ligar a TV'}>
               <span className={`tv__led ${power ? 'is-on' : ''}`} />
             </button>
-            <span className="knob__label" aria-hidden="true">LIGA</span>
+            <span className="knob__label" aria-hidden="true">LIGAR</span>
           </div>
 
           <button

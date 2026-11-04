@@ -1144,7 +1144,7 @@ button:focus-visible {
   transform: translateY(-50%);
 }
 
-/* Coração verde que pisca no meio da tela ao curtir (300ms). */
+/* Coração verde que pisca no meio da tela ao curtir (500ms). */
 .tv__like-burst {
   position: absolute;
   top: 50%;
@@ -1156,7 +1156,7 @@ button:focus-visible {
   filter: drop-shadow(0 0 14px rgba(125, 255, 138, 0.85));
   opacity: 0;
   pointer-events: none;
-  animation: like-burst 300ms ease-out forwards;
+  animation: like-burst 500ms ease-out forwards;
 }
 
 @keyframes like-burst {
