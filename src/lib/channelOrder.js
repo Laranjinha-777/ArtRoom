@@ -4,7 +4,6 @@
 // rodada sorteada.
 
 const KEY = 'artroom:seen-rooms'
-const MAX_SEEN = 1000
 
 function readSeen() {
   try {
@@ -17,7 +16,7 @@ function readSeen() {
 
 function writeSeen(slugs) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(slugs.slice(-MAX_SEEN)))
+    localStorage.setItem(KEY, JSON.stringify(slugs))
   } catch {
     // Sem storage (aba anônima etc.): a ordem só não repete durante a visita.
   }

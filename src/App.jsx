@@ -13,6 +13,8 @@ const STATIC_MS = 280
 const OSD_MS = 2500
 // Imagens de canais próximos baixadas e decodificadas de antemão.
 const IMAGE_PRELOAD_AROUND = 2
+// Faltando estes canais para o fim do que já veio, busca o próximo lote.
+const LOAD_AHEAD = 3
 
 // No iPhone/iPad nenhum site muda o volume de áudio: vale o do aparelho.
 const IS_IOS =
@@ -22,7 +24,7 @@ const embedFor = (art) => (art?.music?.url ? toEmbed(art.music.url, art.music.st
 
 // initialSlug: sala pedida pelo link /tv/<slug>; a TV abre nela.
 export default function App({ initialSlug = null }) {
-  const { channels: arts, status } = useChannels()
+  const { channels: arts, status, hasMore, loadMore } = useChannels(initialSlug)
   const [channel, setChannel] = useState(0)
   // Canal pedido: muda no clique; channel (o que está na tela) muda depois
   // do chiado.
@@ -62,7 +64,13 @@ export default function App({ initialSlug = null }) {
   }, [])
 
   const count = arts.length
-  const next = useCallback(() => count > 1 && tuneTo((target + 1) % count), [target, count, tuneTo])
+  // No fim dos canais carregados, busca mais antes de voltar ao primeiro.
+  const next = useCallback(async () => {
+    if (target + 1 < count) return tuneTo(target + 1)
+    const added = hasMore ? await loadMore().catch(() => 0) : 0
+    if (added) tuneTo(target + 1)
+    else if (count > 1) tuneTo(0)
+  }, [target, count, hasMore, loadMore, tuneTo])
   const prev = useCallback(() => count > 1 && tuneTo((target - 1 + count) % count), [target, count, tuneTo])
   const select = useCallback((i) => i !== target && tuneTo(i), [target, tuneTo])
 
@@ -147,6 +155,11 @@ export default function App({ initialSlug = null }) {
     previousActive.current = activeSrc
     if (before && before !== activeSrc) setGenerations((g) => ({ ...g, [before]: (g[before] ?? 0) + 1 }))
   }, [activeSrc])
+
+  // Perto do fim dos canais carregados, já traz as próximas salas.
+  useEffect(() => {
+    if (hasMore && count - tunedTarget <= LOAD_AHEAD) loadMore().catch(() => {})
+  }, [hasMore, count, tunedTarget, loadMore])
 
   // Imagens dos canais próximos já baixadas e decodificadas.
   const imageCache = useRef(new Map())

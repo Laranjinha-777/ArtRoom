@@ -1,6 +1,5 @@
 import { ARTWORKS_BUCKET, publicSupabase, supabase } from '../lib/supabase.js'
 import { contentTypeFor, getExtension, validateArtFiles } from '../lib/rules.js'
-import { orderRooms } from '../lib/channelOrder.js'
 import { validateMusicUrl } from '../lib/music.js'
 
 // Traduz erros do Postgres/Storage para mensagens que o artista entende.
@@ -119,10 +118,29 @@ export async function getRoomBySlug(slug) {
   }
 }
 
-// Canais da TV: cada arte de cada sala publicada vira um canal, com as salas
-// em ordem aleatória e sem repetir (ver channelOrder.js). Usa o cliente sem login: os canais são
-// públicos, e um login salvo com problema não pode deixar a TV sem sinal.
-export async function getChannels() {
+// Todas as salas publicadas, só com o slug. Vem em páginas porque o Supabase
+// devolve no máximo 1000 linhas por pedido. Usa o cliente sem login: os canais
+// são públicos, e um login salvo com problema não pode deixar a TV sem sinal.
+const ROOMS_PAGE_SIZE = 1000
+
+export async function listPublishedRooms(pageSize = ROOMS_PAGE_SIZE) {
+  const rooms = []
+  for (;;) {
+    const { data, error } = await publicSupabase
+      .from('rooms')
+      .select('slug')
+      .eq('publication_status', 'published')
+      .eq('moderation_status', 'active')
+      .order('id')
+      .range(rooms.length, rooms.length + pageSize - 1)
+    if (error) throw friendlyError(error)
+    rooms.push(...data)
+    if (data.length < pageSize) return rooms
+  }
+}
+
+// Canais da TV para as salas pedidas, na ordem pedida: cada arte vira um canal.
+export async function getChannelsForRooms(slugs) {
   const { data, error } = await publicSupabase
     .from('rooms')
     .select(
@@ -131,14 +149,16 @@ export async function getChannels() {
        artworks ( id, file_path, file_type, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
+    .in('slug', slugs)
     .eq('publication_status', 'published')
     .eq('moderation_status', 'active')
-    .order('published_at', { ascending: false })
-    .limit(200)
 
   if (error) throw friendlyError(error)
 
-  return orderRooms(data).flatMap((room) => {
+  const bySlug = new Map(data.map((room) => [room.slug, room]))
+  return slugs.flatMap((slug) => {
+    const room = bySlug.get(slug)
+    if (!room) return []
     const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
     return [...room.artworks]
       .sort((a, b) => a.slot - b.slot)
