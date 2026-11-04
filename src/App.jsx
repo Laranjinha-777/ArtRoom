@@ -167,7 +167,7 @@ export default function App({ initialSlug = null }) {
     if (!count) return
     for (let d = -IMAGE_PRELOAD_AROUND; d <= IMAGE_PRELOAD_AROUND; d++) {
       const art = arts[(tunedTarget + d + count) % count]
-      if (!art || art.fileType === 'fbx' || imageCache.current.has(art.src)) continue
+      if (!art || imageCache.current.has(art.src)) continue
       const img = new Image()
       img.decoding = 'async'
       img.src = art.src

@@ -246,29 +246,6 @@
   border-radius: 8px;
 }
 
-.room__model {
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1px dashed #4a464d;
-  border-radius: 8px;
-  background: #000;
-  color: inherit;
-  text-decoration: none;
-}
-
-.room__model-icon {
-  font-size: 40px;
-  color: var(--osd);
-}
-
-.room__model small {
-  opacity: 0.6;
-}
-
 /* ---------- Música ---------- */
 
 .music-gate {

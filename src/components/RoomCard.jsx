@@ -10,7 +10,7 @@ export default function RoomCard({ room, byline, badges, actions }) {
         {room.coverUrl ? (
           <img src={room.coverUrl} alt="" loading="lazy" />
         ) : (
-          <span>{room.artworks.length ? 'MODELO 3D' : 'SEM ARTE'}</span>
+          <span>SEM ARTE</span>
         )}
         {badges && <div className="room-card__badges">{badges}</div>}
       </div>

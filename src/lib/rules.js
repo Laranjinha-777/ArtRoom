@@ -1,10 +1,11 @@
 // Regras de validação do cliente. Espelham as migrations
 // supabase/migrations/20261029224958_art_files_and_music_links.sql e
-// 20261031022246_music_without_spotify.sql;
+// 20261031022246_music_without_spotify.sql e
+// 20261104134835_artworks_png_only.sql;
 // se mudar uma, mude a outra.
 
-export const ART_EXTENSIONS = ['png', 'fbx']
-export const ART_ACCEPT = '.png,.fbx'
+export const ART_EXTENSIONS = ['png']
+export const ART_ACCEPT = '.png'
 export const MAX_ART_BYTES = 50 * 1024 * 1024 // file_size_limit do bucket
 export const MAX_ARTS_PER_ROOM = 20
 
@@ -17,16 +18,10 @@ export function getExtension(fileName) {
   return match ? match[1].toLowerCase() : ''
 }
 
-// FBX não tem MIME oficial; o bucket aceita octet-stream e a política de
-// storage confere a extensão.
-export function contentTypeFor(extension) {
-  return extension === 'png' ? 'image/png' : 'application/octet-stream'
-}
-
 export function validateArtFile(file) {
   const ext = getExtension(file.name)
   if (!ART_EXTENSIONS.includes(ext)) {
-    return `"${file.name}" não é aceito. Envie apenas arquivos .png ou .fbx.`
+    return `"${file.name}" não é aceito. Envie apenas arquivos .png.`
   }
   if (file.size === 0) return `"${file.name}" está vazio.`
   if (file.size > MAX_ART_BYTES) return `"${file.name}" passa de 50 MB.`

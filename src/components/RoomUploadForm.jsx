@@ -144,7 +144,7 @@ export default function RoomUploadForm() {
         </div>
 
         <label className="form__field">
-          <span>Artes (.png ou .fbx, até 50 MB cada)</span>
+          <span>Artes (.png, até 50 MB cada)</span>
           <input
             type="file"
             accept={ART_ACCEPT}

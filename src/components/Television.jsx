@@ -50,20 +50,13 @@ export default function Television({
             )}
             {power && art && (
               <>
-                {art.fileType === 'fbx' ? (
-                  <a key={art.id} className="tv__art tv__model" href={`/r/${art.slug}`}>
-                    <span>MODELO 3D</span>
-                    <small>abrir sala ›</small>
-                  </a>
-                ) : (
-                  <img
-                    key={art.id}
-                    className="tv__art"
-                    src={art.src}
-                    alt={`${art.title}, por ${art.author}`}
-                    draggable="false"
-                  />
-                )}
+                <img
+                  key={art.id}
+                  className="tv__art"
+                  src={art.src}
+                  alt={`${art.title}, por ${art.author}`}
+                  draggable="false"
+                />
                 {switching && <Static />}
                 {showOsd && !switching && (
                   <div className="tv__osd">

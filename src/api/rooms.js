@@ -1,12 +1,12 @@
 import { ARTWORKS_BUCKET, publicSupabase, supabase } from '../lib/supabase.js'
-import { contentTypeFor, getExtension, validateArtFiles } from '../lib/rules.js'
+import { getExtension, validateArtFiles } from '../lib/rules.js'
 import { validateMusicUrl } from '../lib/music.js'
 
 // Traduz erros do Postgres/Storage para mensagens que o artista entende.
 function friendlyError(error) {
   const message = error?.message ?? String(error)
   if (message.includes('artworks_file_type_check') || /mime type|extension/i.test(message)) {
-    return new Error('Tipo de arquivo não permitido. Envie apenas .png ou .fbx.')
+    return new Error('Tipo de arquivo não permitido. Envie apenas .png.')
   }
   if (message.includes('room_music_url_check')) {
     return new Error('O link da música precisa ser do YouTube ou do SoundCloud.')
@@ -57,7 +57,7 @@ export async function publishRoom({ title, description, files, music }, onProgre
 
       const { error: uploadError } = await supabase.storage
         .from(ARTWORKS_BUCKET)
-        .upload(path, file, { contentType: contentTypeFor(ext), upsert: false })
+        .upload(path, file, { contentType: 'image/png', upsert: false })
       if (uploadError) throw uploadError
       uploaded.push(path)
 
@@ -99,7 +99,7 @@ export async function getRoomBySlug(slug) {
     .select(
       `id, slug, title, description, published_at,
        artist:profiles!artist_id ( username ),
-       artworks ( id, file_path, file_type, title, slot ),
+       artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
     .eq('slug', slug)
@@ -146,7 +146,7 @@ export async function getChannelsForRooms(slugs) {
     .select(
       `slug, title, published_at,
        artist:profiles!artist_id ( username, instagram_username, pinterest_username ),
-       artworks ( id, file_path, file_type, title, slot ),
+       artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
     .in('slug', slugs)
@@ -167,7 +167,6 @@ export async function getChannelsForRooms(slugs) {
         title: art.title || room.title,
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         src: artworkPublicUrl(art.file_path),
-        fileType: art.file_type,
         slug: room.slug,
         instagram: room.artist?.instagram_username ?? null,
         pinterest: room.artist?.pinterest_username ?? null,
@@ -185,7 +184,7 @@ export async function listRooms({ artistId } = {}) {
     .select(
       `id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count,
        artist:profiles!artist_id ( id, username, account_status, suspended_until ),
-       artworks ( file_path, file_type, slot ),
+       artworks ( file_path, slot ),
        room_music ( title, file_path )`,
     )
     .order('created_at', { ascending: false })
@@ -196,7 +195,7 @@ export async function listRooms({ artistId } = {}) {
 
   return data.map((room) => {
     const arts = [...room.artworks].sort((a, b) => a.slot - b.slot)
-    const cover = arts.find((art) => art.file_type === 'png')
+    const cover = arts[0]
     const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
     return {
       ...room,
