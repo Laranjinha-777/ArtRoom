@@ -171,18 +171,8 @@ button:focus-visible {
   filter: blur(6px);
 }
 
-/* Face de cima, em perspectiva, com a área rebaixada da etiqueta. */
-.tape__top {
-  position: relative;
-  display: block;
-  height: calc(var(--tape-w) * 0.065);
-  background:
-    linear-gradient(90deg, transparent 10%, rgba(0, 0, 0, 0.5) 10% 90%, transparent 90%) center 35% / 100% 42% no-repeat,
-    linear-gradient(180deg, #232225, #3b393d);
-  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
-}
-
-/* Lombada: plástico preto com brilho na quina e frisos nas pontas. */
+/* Lombada vista de frente, plana como a TV: plástico preto com brilho na
+   quina e frisos nas pontas. */
 .tape__spine {
   position: relative;
   z-index: 1;
@@ -191,7 +181,7 @@ button:focus-visible {
   height: calc(var(--tape-w) * 0.15);
   min-height: 24px;
   padding: 3px 11%;
-  border-radius: 0 0 2px 2px;
+  border-radius: 2px;
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px) left / 7% 100% no-repeat,
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px) right / 7% 100% no-repeat,

@@ -16,7 +16,6 @@ export default function VhsTapes() {
     <nav className="tapes" aria-label="Sua conta">
       {TAPES.map(({ href, label, tone }) => (
         <a key={href} className={`tape tape--${tone}`} href={href}>
-          <span className="tape__top" aria-hidden="true" />
           <span className="tape__spine">
             <span className="tape__label">{label}</span>
           </span>
