@@ -53,20 +53,24 @@ function TopList({ title, description, days }) {
         <ol className="top-list">
           {rooms.map((room, index) => (
             <li key={room.room_id}>
-              <a className="top-row" href={`/tv/${room.slug}`}>
+              {/* Um link não pode ficar dentro de outro: o da sala se estica por
+                  CSS para cobrir a linha, e o do @ fica por cima dele. */}
+              <div className="top-row">
                 <span className="top-row__rank">{index + 1}</span>
                 <span className="top-row__cover">
                   {room.coverUrl && <img src={room.coverUrl} alt="" loading="lazy" />}
                 </span>
                 <span className="top-row__info">
-                  <strong title={room.title}>{room.title}</strong>
-                  <small>@{room.artist_username}</small>
+                  <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
+                  <a className="top-row__artist" href={`/u/${room.artist_username}`} title="Ver perfil">
+                    @{room.artist_username}
+                  </a>
                 </span>
                 <span className="top-row__likes" aria-label={`${room.likes} curtidas`}>
                   <HeartIcon filled className="top-row__heart" />
                   {room.likes}
                 </span>
-              </a>
+              </div>
             </li>
           ))}
         </ol>

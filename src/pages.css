@@ -1605,6 +1605,7 @@
 }
 
 .top-row {
+  position: relative;
   display: grid;
   grid-template-columns: 34px 84px minmax(0, 1fr) auto;
   align-items: center;
@@ -1613,8 +1614,6 @@
   border-radius: 12px;
   background: #121014;
   box-shadow: inset 0 0 0 1px #24212a;
-  color: inherit;
-  text-decoration: none;
   transition: box-shadow 0.15s, transform 0.15s;
 }
 
@@ -1654,19 +1653,49 @@
   min-width: 0;
 }
 
-.top-row__info strong {
+.top-row__room {
   overflow: hidden;
   color: #f3ede3;
+  font-weight: 700;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.top-row__info small {
+/* A linha inteira é clicável e leva à sala. */
+.top-row__room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.top-row__room:focus-visible {
+  outline: none;
+}
+
+.top-row__room:focus-visible::after {
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
+}
+
+/* Fica acima do link da sala para receber o clique. */
+.top-row__artist {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  max-width: 100%;
   overflow: hidden;
-  color: #8f887e;
+  padding: 4px 0;
+  color: var(--osd);
   font-size: 12px;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.top-row__artist:hover {
+  text-decoration: underline;
 }
 
 .top-row__likes {
