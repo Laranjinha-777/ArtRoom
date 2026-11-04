@@ -13,6 +13,7 @@ export default function AppShell({ active, title, subtitle, actions, children })
 
   const links = [
     { id: 'tv', href: '/', icon: '📺', label: 'TV' },
+    { id: 'destaques', href: '/destaques', icon: '★', label: 'Destaques' },
     { id: 'perfil', href: '/perfil', icon: '👤', label: 'Perfil', needsLogin: true },
     { id: 'publicar', href: '/publicar', icon: '＋', label: 'Publicar sala', needsLogin: true },
     { id: 'admin', href: '/admin', icon: '🛡', label: 'Admin', adminOnly: true },

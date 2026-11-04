@@ -124,8 +124,20 @@ button:focus-visible {
   bottom: calc(100% - 1px);
   z-index: 1;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* As duas de baixo ficam lado a lado; Destaques por cima, no meio delas. */
+.tapes__row {
+  display: flex;
   justify-content: center;
   gap: calc(var(--tv-w) * 0.02);
+}
+
+.tapes > .tape {
+  z-index: 1;
+  margin-bottom: -1px;
 }
 
 .tape {
@@ -218,6 +230,10 @@ button:focus-visible {
 
 .tape--blue {
   --tape-tone: #2f5c9e;
+}
+
+.tape--gold {
+  --tape-tone: #c9962b;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1045,11 +1061,17 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Compartilhar: só o ícone, no canto oposto ao crédito. */
-.tv__share {
+/* Curtir e compartilhar: ícones no canto oposto ao crédito. */
+.tv__actions {
   position: absolute;
   right: 6%;
   bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tv__action {
   display: grid;
   place-items: center;
   width: max(34px, calc(var(--tv-w) * 0.036));
@@ -1063,12 +1085,13 @@ button:focus-visible {
   transition: opacity 0.2s;
 }
 
-.tv__share:hover,
-.tv__share:focus-visible {
+.tv__action:hover,
+.tv__action:focus-visible,
+.tv__like.is-liked {
   opacity: 1;
 }
 
-.tv__share svg {
+.tv__action svg {
   width: 58%;
   height: 58%;
   fill: none;
@@ -1078,7 +1101,7 @@ button:focus-visible {
   filter: drop-shadow(0 0 3px rgba(125, 255, 138, 0.6));
 }
 
-/* Aviso de "link copiado", acima do ícone, sem cobrir o crédito. */
+/* Aviso de "link copiado", acima dos ícones, sem cobrir o crédito. */
 .share-feedback {
   position: absolute;
   right: 0;
@@ -1094,6 +1117,87 @@ button:focus-visible {
 
 .share-feedback:empty {
   display: none;
+}
+
+/* Tela: dois toques curtem, sem selecionar texto nem dar zoom no celular. */
+.tv__screen {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tv__like {
+  position: relative;
+}
+
+/* Número de curtidas, à esquerda do coração. */
+.tv__like-count {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  font-family: 'VT323', monospace;
+  font-size: max(15px, calc(var(--tv-w) * 0.019));
+  line-height: 1.2;
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  transform: translateY(-50%);
+}
+
+/* Coração verde que pisca no meio da tela ao curtir (300ms). */
+.tv__like-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  margin: -13% 0 0 -13%;
+  color: var(--osd);
+  filter: drop-shadow(0 0 14px rgba(125, 255, 138, 0.85));
+  opacity: 0;
+  pointer-events: none;
+  animation: like-burst 300ms ease-out forwards;
+}
+
+@keyframes like-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv__like-burst {
+    animation: none;
+  }
+}
+
+.tv__like-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.82);
+  font-family: 'VT323', monospace;
+  font-size: max(15px, calc(var(--tv-w) * 0.021));
+  color: var(--osd);
+  text-decoration: none;
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.7);
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
 .social-links {

@@ -3,6 +3,8 @@ import AccountBar from './components/AccountBar.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
+import { useRoomLike } from './hooks/useRoomLike.js'
+import { useSession } from './hooks/useSession.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
 import { markRoomSeen } from './lib/channelOrder.js'
 import { toEmbed } from './lib/music.js'
@@ -25,6 +27,7 @@ const embedFor = (art) => (art?.music?.url ? toEmbed(art.music.url, art.music.st
 // initialSlug: sala pedida pelo link /tv/<slug>; a TV abre nela.
 export default function App({ initialSlug = null }) {
   const { channels: arts, status, hasMore, loadMore } = useChannels(initialSlug)
+  const session = useSession()
   const [channel, setChannel] = useState(0)
   // Canal pedido: muda no clique; channel (o que está na tela) muda depois
   // do chiado.
@@ -120,6 +123,7 @@ export default function App({ initialSlug = null }) {
   const clampIndex = (i) => Math.min(i, Math.max(count - 1, 0))
   const tuned = clampIndex(channel)
   const current = arts[tuned]
+  const roomLike = useRoomLike(current, session)
   // A música segue o canal pedido, não o da tela: começa já no clique.
   const tunedTarget = clampIndex(target)
   const playing = arts[tunedTarget]
@@ -237,6 +241,14 @@ export default function App({ initialSlug = null }) {
           nowPlaying={nowPlaying}
           soundNote={soundNote}
           askForSound={!soundOn && !mutedByUser.current && Boolean(embed)}
+          like={{
+            liked: roomLike.liked,
+            count: roomLike.count,
+            burst: roomLike.burst,
+            notice: roomLike.notice,
+            onLike: roomLike.like,
+            onToggle: roomLike.toggle,
+          }}
         />
         <aside className="stage__side" aria-hidden="true" />
       </div>

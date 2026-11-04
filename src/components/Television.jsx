@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import HeartIcon from './HeartIcon.jsx'
 import Knob from './Knob.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 import { ArtistCredit } from './SocialLinks.jsx'
@@ -7,6 +9,9 @@ import VhsTapes from './VhsTapes.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const SLATS = 4
+// Dois toques na tela contam como curtida dentro deste tempo e distância.
+const DOUBLE_TAP_MS = 300
+const DOUBLE_TAP_PX = 30
 
 // TV de madeira com a tela à esquerda e a coluna de controles à direita
 // (canal, volume, liga/desliga e o alto-falante), em cima de um
@@ -29,9 +34,23 @@ export default function Television({
   nowPlaying,
   soundNote,
   askForSound,
+  like,
 }) {
   const art = arts[channel]
   const total = arts.length
+  const lastTap = useRef(null)
+
+  const onScreenTap = (e) => {
+    // Toques nos links e botões da tela não contam.
+    if (!power || !art || switching || e.target.closest('a, button')) return
+    const previous = lastTap.current
+    const isDouble =
+      previous &&
+      e.timeStamp - previous.time < DOUBLE_TAP_MS &&
+      Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < DOUBLE_TAP_PX
+    lastTap.current = isDouble ? null : { time: e.timeStamp, x: e.clientX, y: e.clientY }
+    if (isDouble) like.onLike()
+  }
   const playing = power && soundOn && volume > 0 && Boolean(nowPlaying)
   const noSignal =
     status === 'loading' ? 'SINTONIZANDO…' : status === 'error' ? 'SEM SINAL' : 'NENHUMA ARTE PUBLICADA'
@@ -41,7 +60,7 @@ export default function Television({
       <VhsTapes />
       <div className="tv__cabinet">
         <div className="tv__bezel">
-          <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`}>
+          <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`} onPointerUp={onScreenTap}>
             {power && !art && (
               <>
                 <Static />
@@ -67,6 +86,7 @@ export default function Television({
                 )}
               </>
             )}
+            {power && like.burst > 0 && <HeartIcon key={like.burst} filled className="tv__like-burst" />}
             <div className="tv__scanlines" aria-hidden="true" />
             <div className="tv__glass" aria-hidden="true" />
             {power && askForSound && (
@@ -76,7 +96,26 @@ export default function Television({
               <ArtistCredit author={art.author} instagram={art.instagram} pinterest={art.pinterest} />
             )}
             {power && art && !switching && (
-              <ShareLinkButton className="tv__share" url={channelUrl(art.slug)} title={art.title} iconOnly />
+              <div className="tv__actions">
+                <button
+                  type="button"
+                  className={`tv__action tv__like ${like.liked ? 'is-liked' : ''}`}
+                  onClick={like.onToggle}
+                  aria-pressed={like.liked}
+                  aria-label={like.liked ? 'Descurtir sala' : 'Curtir sala'}
+                  title={like.liked ? 'Descurtir' : 'Curtir'}
+                >
+                  <HeartIcon filled={like.liked} />
+                  {like.count > 0 && <span className="tv__like-count">{like.count}</span>}
+                </button>
+                <ShareLinkButton className="tv__action" url={channelUrl(art.slug)} title={art.title} iconOnly />
+              </div>
+            )}
+            {power && art && like.notice === 'login' && (
+              <a className="tv__like-notice" href={`/entrar?next=/tv/${art.slug}`}>ENTRE PARA CURTIR ›</a>
+            )}
+            {power && art && like.notice === 'error' && (
+              <div className="tv__like-notice" role="alert">NÃO FOI POSSÍVEL CURTIR</div>
             )}
           </div>
         </div>

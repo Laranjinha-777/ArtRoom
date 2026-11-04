@@ -11,21 +11,33 @@ const MEMBER_TAPES = [
   { href: '/publicar', label: 'Publicar sala', tone: 'blue' },
 ]
 
+const HIGHLIGHTS_TAPE = { href: '/destaques', label: 'Destaques', tone: 'gold' }
+
+function Tape({ href, label, tone }) {
+  return (
+    <a className={`tape tape--${tone}`} href={href}>
+      <span className="tape__spine">
+        <span className="tape__label">{label}</span>
+      </span>
+    </a>
+  )
+}
+
 // Fitas VHS deitadas em cima da TV. Visitante: entrar e registrar. Logado:
-// as mesmas fitas viram perfil e publicar sala.
+// as mesmas fitas viram perfil e publicar sala. Destaques fica por cima das
+// duas, para todos.
 export default function VhsTapes() {
   const session = useSession()
   if (!isSupabaseConfigured || session === undefined) return null
 
   return (
     <nav className="tapes" aria-label="Sua conta">
-      {(session ? MEMBER_TAPES : GUEST_TAPES).map(({ href, label, tone }) => (
-        <a key={href} className={`tape tape--${tone}`} href={href}>
-          <span className="tape__spine">
-            <span className="tape__label">{label}</span>
-          </span>
-        </a>
-      ))}
+      <Tape {...HIGHLIGHTS_TAPE} />
+      <div className="tapes__row">
+        {(session ? MEMBER_TAPES : GUEST_TAPES).map((tape) => (
+          <Tape key={tape.href} {...tape} />
+        ))}
+      </div>
     </nav>
   )
 }
