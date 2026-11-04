@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { deleteRoom, listAllRooms, listUsers, setAccountStatus } from '../api/admin.js'
+import { deleteAccount, deleteRoom, listAllRooms, listUsers, setAccountStatus } from '../api/admin.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
@@ -94,7 +94,11 @@ function AdminDashboard({ myId }) {
         <button role="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}>Contas</button>
       </div>
 
-      {tab === 'rooms' ? <RoomsPanel {...rooms} /> : <UsersPanel {...users} myId={myId} />}
+      {tab === 'rooms' ? (
+        <RoomsPanel {...rooms} />
+      ) : (
+        <UsersPanel {...users} myId={myId} onDeleted={rooms.reload} />
+      )}
     </AppShell>
   )
 }
@@ -205,7 +209,7 @@ function RoomsPanel({ items: rooms, error, reload }) {
 
 // ---------------------------------------------------------------- Contas
 
-function UsersPanel({ items: users, error, reload, myId }) {
+function UsersPanel({ items: users, error, reload, myId, onDeleted }) {
   const [query, setQuery] = useState('')
 
   const visible = useMemo(() => {
@@ -238,7 +242,13 @@ function UsersPanel({ items: users, error, reload, myId }) {
       {visible.length > 0 && (
         <ul className="user-list">
           {visible.map((user) => (
-            <UserRow key={user.id} user={user} isMe={user.id === myId} onChanged={reload} />
+            <UserRow
+              key={user.id}
+              user={user}
+              isMe={user.id === myId}
+              onChanged={reload}
+              onDeleted={() => Promise.all([reload(), onDeleted()])}
+            />
           ))}
         </ul>
       )}
@@ -246,9 +256,10 @@ function UsersPanel({ items: users, error, reload, myId }) {
   )
 }
 
-function UserRow({ user, isMe, onChanged }) {
+function UserRow({ user, isMe, onChanged, onDeleted }) {
   const status = effectiveStatus(user)
-  const [mode, setMode] = useState(null) // null | 'suspended' | 'banned'
+  const [mode, setMode] = useState(null) // null | 'suspended' | 'banned' | 'delete'
+  const [typedName, setTypedName] = useState('')
   const [days, setDays] = useState(SUSPENSION_DAYS[1])
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -268,6 +279,23 @@ function UserRow({ user, isMe, onChanged }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  const removeAccount = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      await deleteAccount(user.id)
+      await onDeleted()
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  const cancel = () => {
+    setMode(null)
+    setTypedName('')
   }
 
   const canModerate = user.role !== 'admin' && !isMe
@@ -306,10 +334,41 @@ function UserRow({ user, isMe, onChanged }) {
               {busy ? 'Reativando…' : 'Reativar'}
             </button>
           )}
+          {mode === null && (
+            <button className="btn btn--sm btn--danger" onClick={() => setMode('delete')}>Excluir</button>
+          )}
         </div>
       )}
 
-      {mode && (
+      {mode === 'delete' && (
+        <div className="user-row__confirm form">
+          <p className="form__note">
+            Isto apaga para sempre a conta, as salas, as artes, a foto e as curtidas de @{user.username}. Não dá para
+            desfazer, e o e-mail e o @ ficam livres para um novo cadastro.
+          </p>
+          <label className="form__field">
+            <span>Para confirmar, digite {user.username}</span>
+            <input
+              value={typedName}
+              autoComplete="off"
+              disabled={busy}
+              onChange={(e) => setTypedName(e.target.value)}
+            />
+          </label>
+          <div className="user-row__confirm-actions">
+            <button className="btn btn--sm btn--ghost" onClick={cancel} disabled={busy}>Cancelar</button>
+            <button
+              className="btn btn--sm btn--danger"
+              onClick={removeAccount}
+              disabled={busy || typedName.trim().replace(/^@/, '') !== user.username}
+            >
+              {busy ? 'Excluindo…' : 'Excluir para sempre'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mode && mode !== 'delete' && (
         <div className="user-row__confirm form">
           <p className="form__note">
             {mode === 'suspended'

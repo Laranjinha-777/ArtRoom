@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { setProfileTags } from '../api/admin.js'
+import { setProfileAccess } from '../api/admin.js'
 import { getPublicProfile } from '../api/profiles.js'
 import { listArtistPublishedRooms, listRooms } from '../api/rooms.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -7,6 +7,7 @@ import { useSession } from '../hooks/useSession.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
+import { accountAccess } from './ProfileTags.jsx'
 import ProfileTagsEditor from './ProfileTagsEditor.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
@@ -90,10 +91,12 @@ export default function PublicProfilePage({ username }) {
               <ProfileTagsEditor
                 role={profile.role}
                 tags={profile.tags}
-                canEdit={viewer?.role === 'admin'}
-                onSave={async (tags) => {
-                  await setProfileTags(profile.id, tags)
-                  setProfile((current) => ({ ...current, tags }))
+                viewer={accountAccess(viewer)}
+                isSelf={isOwner}
+                targetActive={profile.active}
+                onSave={async ({ admin, tags }) => {
+                  await setProfileAccess(profile.id, { admin, tags })
+                  setProfile((current) => ({ ...current, role: admin ? 'admin' : 'artist', tags }))
                 }}
               />
             </div>

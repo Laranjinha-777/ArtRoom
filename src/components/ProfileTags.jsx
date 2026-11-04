@@ -1,5 +1,11 @@
-// Etiquetas que um admin pode dar ou tirar. A de Admin não entra aqui: ela vem
-// do cargo da conta, e mudar uma etiqueta nunca muda permissão.
+// O que a conta pode fazer com as tags dos outros. Dev é a conta mestre e é
+// sempre também admin. Quem garante essas regras de verdade é o banco.
+export const accountAccess = (profile) => ({
+  isAdmin: profile?.role === 'admin',
+  isDev: profile?.role === 'admin' && Boolean(profile?.tags?.includes('dev')),
+})
+
+// Tags guardadas na conta. A de Admin não entra aqui: ela é o próprio cargo.
 export const EDITABLE_TAGS = {
   beta_tester: { label: 'Beta tester', className: 'profile-tag--beta' },
   dev: { label: 'Dev', className: 'profile-tag--dev' },

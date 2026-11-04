@@ -36,8 +36,29 @@ export async function listUsers() {
   return data
 }
 
-export async function setProfileTags(userId, tags) {
-  const { error } = await supabase.rpc('admin_set_profile_tags', { p_user: userId, p_tags: tags })
+// Cargo e tags juntos: o banco confere o que quem chama pode mudar.
+export async function setProfileAccess(userId, { admin, tags }) {
+  const { error } = await supabase.rpc('admin_set_profile_access', { p_user: userId, p_admin: admin, p_tags: tags })
+  if (error) throw adminError(error)
+}
+
+// O banco não apaga arquivos do Storage: eles saem primeiro, e a exclusão recusa
+// se sobrar algum. Se falhar no meio, é só tentar de novo.
+const REMOVE_BATCH = 500
+
+export async function deleteAccount(userId) {
+  const { data: files, error: listError } = await supabase.rpc('admin_list_account_files', { p_user: userId })
+  if (listError) throw adminError(listError)
+
+  for (const bucket of new Set(files.map((file) => file.bucket))) {
+    const paths = files.filter((file) => file.bucket === bucket).map((file) => file.path)
+    for (let i = 0; i < paths.length; i += REMOVE_BATCH) {
+      const { error } = await supabase.storage.from(bucket).remove(paths.slice(i, i + REMOVE_BATCH))
+      if (error) throw adminError(error)
+    }
+  }
+
+  const { error } = await supabase.rpc('admin_delete_account', { p_user: userId })
   if (error) throw adminError(error)
 }
 
