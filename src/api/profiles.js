@@ -1,5 +1,6 @@
 import { updateProfile } from './auth.js'
 import { publicSupabase, supabase } from '../lib/supabase.js'
+import { usernameKey } from '../lib/username.js'
 
 const AVATARS_BUCKET = 'avatars'
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024
@@ -54,7 +55,7 @@ export async function getPublicProfile(username) {
   const { data, error } = await publicSupabase
     .from('profiles')
     .select('id, username, role, tags, hidden_tags, avatar_path, instagram_username, pinterest_username, account_status, suspended_until')
-    .eq('username', username)
+    .eq('username_key', usernameKey(username))
     .maybeSingle()
   if (error) throw new Error('Não foi possível carregar o perfil.')
   if (!data) return null

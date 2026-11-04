@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase.js'
+import { USERNAME_HINT, usernameKey } from '../lib/username.js'
 
-// Mesmo padrão do CHECK de profiles.username.
-export const USERNAME_PATTERN = /^[a-z0-9_]{3,30}$/
 // Mínimo padrão do Supabase Auth (Authentication → Providers → Email).
 // Se aumentar lá, aumente aqui.
 export const MIN_PASSWORD_LENGTH = 6
@@ -26,7 +25,7 @@ function friendlyAuthError(error) {
     return new Error('Esse nome de usuário já está em uso.')
   }
   if (/profiles_username_check/i.test(message)) {
-    return new Error('Nome de usuário: de 3 a 30 caracteres, só letras minúsculas, números e _.')
+    return new Error(`Nome de usuário: ${USERNAME_HINT}`)
   }
   if (/profiles_(instagram|pinterest)_username_check/i.test(message)) {
     return new Error('Confira o usuário do Instagram e do Pinterest.')
@@ -46,7 +45,7 @@ function friendlyAuthError(error) {
 const redirectTo = (path) => `${window.location.origin}${path}`
 
 export async function isUsernameAvailable(username) {
-  const { data, error } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle()
+  const { data, error } = await supabase.from('profiles').select('id').eq('username_key', usernameKey(username)).maybeSingle()
   if (error) throw friendlyAuthError(error)
   return !data
 }

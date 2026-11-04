@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import {
   MIN_PASSWORD_LENGTH,
-  USERNAME_PATTERN,
   isUsernameAvailable,
   sendPasswordReset,
   signIn,
@@ -11,6 +10,7 @@ import {
   updatePassword,
 } from '../api/auth.js'
 import { useSession } from '../hooks/useSession.js'
+import { USERNAME_HINT, cleanUsernameInput, isValidUsername } from '../lib/username.js'
 import Static from './Static.jsx'
 import { useProfile } from '../hooks/useProfile.js'
 
@@ -216,7 +216,7 @@ function SignUpForm({ onDone }) {
   const [availability, setAvailability] = useState(null) // null | 'checking' | 'free' | 'taken'
   const [sentTo, setSentTo] = useState(null)
 
-  const usernameValid = USERNAME_PATTERN.test(username)
+  const usernameValid = isValidUsername(username)
 
   // Confere se o nome está livre, com uma pausa para não consultar a
   // cada tecla.
@@ -238,7 +238,7 @@ function SignUpForm({ onDone }) {
   const problems = {
     username:
       username && !usernameValid
-        ? 'De 3 a 30 caracteres: letras minúsculas, números e _.'
+        ? USERNAME_HINT
         : availability === 'taken'
           ? 'Esse nome já está em uso.'
           : null,
@@ -284,8 +284,8 @@ function SignUpForm({ onDone }) {
           required
           maxLength={30}
           value={username}
-          onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, '_'))}
-          placeholder="ex.: laranjinha_777"
+          onChange={(e) => setUsername(cleanUsernameInput(e.target.value))}
+          placeholder="ex.: Laranjinha_777"
         />
         {problems.username && <small className="form__error">{problems.username}</small>}
         {!problems.username && availability === 'checking' && <small className="form__note">Conferindo…</small>}

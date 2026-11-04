@@ -1,4 +1,5 @@
 import { socialUrl } from '../lib/social.js'
+import { profileUrl } from '../lib/username.js'
 
 // Ícones simples (traço), no tamanho do texto ao redor.
 export function SocialIcon({ network }) {
@@ -46,7 +47,7 @@ export function ArtistCredit({ author, username, instagram, pinterest }) {
   return (
     <div className="tv__credit">
       {username ? (
-        <a className="tv__credit-name" href={`/u/${username}`} target="_blank" title="Ver perfil">
+        <a className="tv__credit-name" href={profileUrl(username)} target="_blank" title="Ver perfil">
           por {author}
         </a>
       ) : (

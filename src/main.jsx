@@ -21,11 +21,20 @@ import './pages.css'
 //   /perfil     → perfil do artista: nome, redes sociais e suas salas
 //   /u/<nome>   → perfil de um artista, só para ver
 //   /r/<slug>   → sala publicada
+// Um link digitado errado, com % solto, cai em "Perfil não encontrado".
+function decodePathPart(part) {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+
 function pageFor(pathname) {
   const room = /^\/r\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (room) return <RoomView slug={room[1]} />
-  const artist = /^\/u\/([a-z0-9_]{3,30})\/?$/.exec(pathname)
-  if (artist) return <PublicProfilePage username={artist[1]} />
+  const artist = /^\/u\/([^/]+)\/?$/.exec(pathname)
+  if (artist) return <PublicProfilePage username={decodePathPart(artist[1])} />
   const tv = /^\/tv\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (tv) {
     // A barra de endereço acompanha o canal, então recarregar a página cairia

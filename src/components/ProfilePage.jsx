@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { USERNAME_PATTERN, getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
+import { getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
 import { removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
 import { useSession } from '../hooks/useSession.js'
 import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
+import { USERNAME_HINT, cleanUsernameInput, isValidUsername, profileUrl, usernameKey } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
 import ProfileTagsVisibility from './ProfileTagsVisibility.jsx'
@@ -81,10 +82,12 @@ function ProfileEditor({ userId, email }) {
   }, [userId])
 
   const usernameChanged = profile && username !== profile.username
-  const usernameValid = USERNAME_PATTERN.test(username)
+  const usernameValid = isValidUsername(username)
+  // Trocar só maiúsculas e minúsculas continua sendo o mesmo nome, que já é da pessoa.
+  const usernameKeyChanged = profile && usernameKey(username) !== usernameKey(profile.username)
 
   useEffect(() => {
-    if (!usernameChanged || !usernameValid) return setAvailability(null)
+    if (!usernameKeyChanged || !usernameValid) return setAvailability(null)
     setAvailability('checking')
     let active = true
     const timer = setTimeout(() => {
@@ -96,7 +99,7 @@ function ProfileEditor({ userId, email }) {
       active = false
       clearTimeout(timer)
     }
-  }, [username, usernameChanged, usernameValid])
+  }, [username, usernameKeyChanged, usernameValid])
 
   if (loadError) return <p className="form__error form__error--block">{loadError}</p>
   if (!profile) {
@@ -110,7 +113,7 @@ function ProfileEditor({ userId, email }) {
   const ig = parseSocial('instagram', instagram)
   const pin = parseSocial('pinterest', pinterest)
   const usernameProblem = !usernameValid
-    ? 'De 3 a 30 caracteres: letras minúsculas, números e _.'
+    ? USERNAME_HINT
     : availability === 'taken'
       ? 'Esse nome já está em uso.'
       : null
@@ -202,7 +205,7 @@ function ProfileEditor({ userId, email }) {
             {avatarBusy === 'remove' ? 'Removendo…' : 'Remover foto'}
           </button>
         )}
-        <a className="btn btn--sm btn--ghost" href={`/u/${profile.username}`}>Ver meu perfil público</a>
+        <a className="btn btn--sm btn--ghost" href={profileUrl(profile.username)}>Ver meu perfil público</a>
         <small className="form__note">
           {avatarBusy === 'upload' ? 'Enviando a foto…' : 'Clique no + para colocar ou trocar a foto (PNG, JPG ou WEBP).'}
         </small>
@@ -226,12 +229,13 @@ function ProfileEditor({ userId, email }) {
               value={username}
               maxLength={30}
               autoComplete="username"
-              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, '_'))}
+              onChange={(e) => setUsername(cleanUsernameInput(e.target.value))}
             />
           </span>
           {usernameProblem && <small className="form__error">{usernameProblem}</small>}
-          {!usernameProblem && usernameChanged && availability === 'checking' && <small className="form__note">Conferindo…</small>}
-          {!usernameProblem && usernameChanged && availability === 'free' && <small className="form__ok">@{username} está livre.</small>}
+          {!usernameProblem && usernameKeyChanged && availability === 'checking' && <small className="form__note">Conferindo…</small>}
+          {!usernameProblem && usernameKeyChanged && availability === 'free' && <small className="form__ok">@{username} está livre.</small>}
+          {!usernameProblem && usernameChanged && !usernameKeyChanged && <small className="form__ok">Muda só as maiúsculas e minúsculas do seu nome.</small>}
           {!usernameChanged && <small className="form__note">É o nome que aparece na TV, em "por @…".</small>}
         </label>
 

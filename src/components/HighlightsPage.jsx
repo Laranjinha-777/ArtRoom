@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getTopRooms } from '../api/likes.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
+import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
 import HeartIcon from './HeartIcon.jsx'
@@ -64,7 +65,7 @@ function TopList({ title, description, days }) {
                 </span>
                 <span className="top-row__info">
                   <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
-                  <a className="top-row__artist" href={`/u/${room.artist_username}`} title="Ver perfil">
+                  <a className="top-row__artist" href={profileUrl(room.artist_username)} title="Ver perfil">
                     <Avatar className="top-row__avatar" username={room.artist_username} path={room.artist_avatar_path} />
                     <span className="top-row__artist-name">@{room.artist_username}</span>
                     <ProfileTags role={room.artist_role} tags={room.artist_tags} hidden={room.artist_hidden_tags} />

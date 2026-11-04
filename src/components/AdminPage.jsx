@@ -3,6 +3,7 @@ import { deleteAccount, deleteRoom, listAllRooms, listUsers, setAccountStatus } 
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
+import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
 
@@ -173,7 +174,7 @@ function RoomsPanel({ items: rooms, error, reload }) {
                 room={room}
                 byline={
                   room.artist?.username ? (
-                    <a className="user-row__link" href={`/u/${room.artist.username}`} target="_blank" rel="noreferrer" title="Ver perfil">
+                    <a className="user-row__link" href={profileUrl(room.artist.username)} target="_blank" rel="noreferrer" title="Ver perfil">
                       @{room.artist.username}
                     </a>
                   ) : (
@@ -306,7 +307,7 @@ function UserRow({ user, isMe, onChanged, onDeleted }) {
 
       <div className="user-row__info">
         <div className="user-row__name">
-          <a className="user-row__link" href={`/u/${user.username}`} target="_blank" rel="noreferrer" title="Ver perfil">
+          <a className="user-row__link" href={profileUrl(user.username)} target="_blank" rel="noreferrer" title="Ver perfil">
             <strong>@{user.username}</strong>
           </a>
           {user.role === 'admin' && <span className="badge badge--ok">admin</span>}
