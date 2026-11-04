@@ -5,6 +5,7 @@ import { useSession } from '../hooks/useSession.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
+import ProfileTag from './ProfileTag.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
@@ -68,7 +69,10 @@ export default function PublicProfilePage({ username }) {
         <div className="identity">
           <Avatar className="identity__avatar" username={profile.username} path={profile.avatar_path} />
           <div className="identity__text">
-            <strong>@{profile.username}</strong>
+            <div className="identity__name">
+              <strong>@{profile.username}</strong>
+              <ProfileTag role={profile.role} />
+            </div>
             <div className="identity__socials">
               {profile.instagram_username && (
                 <a href={socialUrl('instagram', profile.instagram_username)} target="_blank" rel="noreferrer">

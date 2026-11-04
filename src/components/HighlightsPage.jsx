@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { getTopRooms } from '../api/likes.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
+import Avatar from './Avatar.jsx'
 import HeartIcon from './HeartIcon.jsx'
+import ProfileTag from './ProfileTag.jsx'
 
 const SECTIONS = {
   semanal: { label: 'Top semanal', title: 'Top semanal', description: 'Curtidas dos últimos 7 dias', days: 7 },
@@ -63,7 +65,9 @@ function TopList({ title, description, days }) {
                 <span className="top-row__info">
                   <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
                   <a className="top-row__artist" href={`/u/${room.artist_username}`} title="Ver perfil">
-                    @{room.artist_username}
+                    <Avatar className="top-row__avatar" username={room.artist_username} path={room.artist_avatar_path} />
+                    <span className="top-row__artist-name">@{room.artist_username}</span>
+                    <ProfileTag role={room.artist_role} />
                   </a>
                 </span>
                 <span className="top-row__likes" aria-label={`${room.likes} curtidas`}>

@@ -7,6 +7,7 @@ import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
+import ProfileTag from './ProfileTag.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
@@ -160,7 +161,10 @@ function ProfileEditor({ userId, email }) {
           onError={setAvatarError}
         />
         <div className="identity__text">
-          <strong>@{profile.username}</strong>
+          <div className="identity__name">
+            <strong>@{profile.username}</strong>
+            <ProfileTag role={profile.role} />
+          </div>
           <span>{email}</span>
           <div className="identity__socials">
             {profile.instagram_username && (
@@ -173,7 +177,6 @@ function ProfileEditor({ userId, email }) {
                 <SocialIcon network="pinterest" /> {profile.pinterest_username}
               </a>
             )}
-            {profile.role === 'admin' && <span className="badge badge--ok">admin</span>}
           </div>
         </div>
       </div>

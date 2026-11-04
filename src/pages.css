@@ -810,6 +810,7 @@
 
 .shell__avatar,
 .identity__avatar,
+.top-row__avatar,
 .user-row__avatar {
   display: grid;
   place-items: center;
@@ -1120,7 +1121,32 @@
   min-width: 0;
 }
 
+.identity__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+/* Etiqueta no estilo do letreiro verde da TV. */
+.profile-tag {
+  flex: none;
+  padding: 1px 7px 0;
+  border-radius: 4px;
+  background: rgba(20, 60, 28, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(125, 255, 138, 0.45);
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  color: var(--osd);
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-transform: uppercase;
+}
+
 .identity__text strong {
+  overflow-wrap: anywhere;
   font-size: 19px;
   color: #f3ede3;
 }
@@ -1819,19 +1845,39 @@
 .top-row__artist {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
+  gap: 8px;
   max-width: 100%;
-  overflow: hidden;
-  padding: 4px 0;
-  color: var(--osd);
-  font-size: 12px;
+  padding: 4px 0 2px 2px;
+  color: #cfc8bc;
+  font-size: 13px;
   text-decoration: none;
+}
+
+.top-row__avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+}
+
+.top-row__artist-name {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.top-row__artist:hover {
+.top-row__artist:hover .top-row__artist-name {
+  color: var(--osd);
   text-decoration: underline;
+}
+
+.top-row__artist:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
 }
 
 .top-row__likes {
@@ -1850,7 +1896,29 @@
 
 @media (max-width: 420px) {
   .top-row {
-    grid-template-columns: 26px 60px minmax(0, 1fr) auto;
+    grid-template-columns: 22px 52px minmax(0, 1fr) auto;
     gap: 8px;
+  }
+}
+
+/* No celular a etiqueta desce para baixo do @, que assim aparece inteiro. */
+@media (max-width: 520px) {
+  .top-row__artist {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 8px;
+    font-size: 12px;
+  }
+
+  .top-row__avatar {
+    grid-row: span 2;
+  }
+
+  .top-row__artist-name {
+    align-self: end;
+  }
+
+  .top-row__artist .profile-tag {
+    justify-self: start;
   }
 }
