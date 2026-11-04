@@ -167,7 +167,15 @@ function RoomsPanel({ items: rooms, error, reload }) {
               <RoomCard
                 key={room.id}
                 room={room}
-                byline={`@${room.artist?.username ?? '?'}`}
+                byline={
+                  room.artist?.username ? (
+                    <a className="user-row__link" href={`/u/${room.artist.username}`} target="_blank" rel="noreferrer" title="Ver perfil">
+                      @{room.artist.username}
+                    </a>
+                  ) : (
+                    '@?'
+                  )
+                }
                 badges={
                   <>
                     {isLive(room) && <span className="badge badge--ok">no ar</span>}
@@ -270,7 +278,9 @@ function UserRow({ user, isMe, onChanged }) {
 
       <div className="user-row__info">
         <div className="user-row__name">
-          <strong>@{user.username}</strong>
+          <a className="user-row__link" href={`/u/${user.username}`} target="_blank" rel="noreferrer" title="Ver perfil">
+            <strong>@{user.username}</strong>
+          </a>
           {user.role === 'admin' && <span className="badge badge--ok">admin</span>}
           {isMe && <span className="badge">você</span>}
           {status === 'suspended' && <span className="badge badge--warn">suspensa até {formatDate(user.suspended_until)}</span>}

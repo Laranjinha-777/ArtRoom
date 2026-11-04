@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { setProfileTags } from '../api/admin.js'
 import { getPublicProfile } from '../api/profiles.js'
-import { listArtistPublishedRooms } from '../api/rooms.js'
+import { listArtistPublishedRooms, listRooms } from '../api/rooms.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
 import ProfileTagsEditor from './ProfileTagsEditor.jsx'
-import RoomCard from './RoomCard.jsx'
+import RoomCard, { formatDate } from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
 // /u/<username>: perfil de um artista, só para ver. Não tem campos de edição; quem
@@ -20,21 +20,32 @@ export default function PublicProfilePage({ username }) {
   const [rooms, setRooms] = useState(null)
   const [error, setError] = useState('')
 
+  const viewerIsAdmin = viewer?.role === 'admin'
+  const profileId = profile?.id
+  const profileActive = profile?.active
+
   useEffect(() => {
     let active = true
     getPublicProfile(username)
-      .then(async (found) => {
-        if (!active) return
-        setProfile(found)
-        if (!found) return
-        const list = await listArtistPublishedRooms(found.id)
-        if (active) setRooms(list)
-      })
+      .then((found) => active && setProfile(found))
       .catch((e) => active && setError(e.message))
     return () => {
       active = false
     }
   }, [username])
+
+  // As salas de conta suspensa ou banida não são públicas: só o login de admin as lê.
+  useEffect(() => {
+    if (!profileId || (!profileActive && !viewerIsAdmin)) return
+    let active = true
+    const load = profileActive
+      ? listArtistPublishedRooms(profileId)
+      : listRooms({ artistId: profileId }).then((list) => list.filter((room) => room.publication_status === 'published'))
+    load.then((list) => active && setRooms(list)).catch((e) => active && setError(e.message))
+    return () => {
+      active = false
+    }
+  }, [profileId, profileActive, viewerIsAdmin])
 
   if (error && profile === undefined) {
     return (
@@ -43,14 +54,16 @@ export default function PublicProfilePage({ username }) {
       </AppShell>
     )
   }
-  if (profile === undefined) {
+  // Conta suspensa ou banida: espera saber quem está vendo antes de decidir.
+  const checkingViewer = profile?.active === false && (session === undefined || (session && !viewer))
+  if (profile === undefined || checkingViewer) {
     return (
       <AppShell title={`@${username}`}>
         <p className="form__note">Carregando…</p>
       </AppShell>
     )
   }
-  if (!profile) {
+  if (!profile || (!profile.active && !viewerIsAdmin)) {
     return (
       <AppShell title="Perfil não encontrado" subtitle="Esse perfil não existe ou não está disponível.">
         <Panel>
@@ -98,6 +111,14 @@ export default function PublicProfilePage({ username }) {
             </div>
           </div>
         </div>
+        {!profile.active && (
+          <p className="form__error form__error--block">
+            {profile.account_status === 'banned'
+              ? 'Conta banida'
+              : `Conta suspensa até ${formatDate(profile.suspended_until)}`}
+            : só administradores veem este perfil.
+          </p>
+        )}
       </Panel>
 
       <Panel title="Publicações" description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : undefined}>
@@ -116,7 +137,7 @@ export default function PublicProfilePage({ username }) {
                 room={room}
                 actions={
                   <>
-                    <a className="btn btn--sm" href={`/tv/${room.slug}`}>Ver na TV</a>
+                    {profile.active && <a className="btn btn--sm" href={`/tv/${room.slug}`}>Ver na TV</a>}
                     <a className="btn btn--sm btn--ghost" href={`/r/${room.slug}`}>Página</a>
                   </>
                 }

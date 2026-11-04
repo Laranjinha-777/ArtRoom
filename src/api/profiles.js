@@ -47,8 +47,9 @@ export async function removeAvatar(userId, path) {
   await supabase.storage.from(AVATARS_BUCKET).remove([path])
 }
 
-// Perfil que qualquer pessoa pode ver. Conta suspensa ou banida conta como não
-// encontrada, igual às salas dela, que somem do público.
+// Dados públicos do perfil. active: false é conta suspensa ou banida, que só
+// um admin deve ver; para o resto do público ela conta como não encontrada,
+// igual às salas dela, que somem da TV.
 export async function getPublicProfile(username) {
   const { data, error } = await publicSupabase
     .from('profiles')
@@ -61,5 +62,5 @@ export async function getPublicProfile(username) {
   const active =
     data.account_status === 'active' ||
     (data.account_status === 'suspended' && new Date(data.suspended_until) <= new Date())
-  return active ? data : null
+  return { ...data, active }
 }
