@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { USERNAME_PATTERN, getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
+import { AVATAR_ACCEPT, removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
 import { useSession } from '../hooks/useSession.js'
 import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
+import Avatar from './Avatar.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
-// /perfil: o próprio artista muda o @ e as redes sociais e vê (e apaga) as
+// /perfil: o próprio artista muda a foto, o @ e as redes sociais e vê (e apaga) as
 // salas que publicou.
 export default function ProfilePage() {
   const session = useSession()
@@ -134,7 +136,7 @@ function ProfileEditor({ userId, email }) {
   return (
     <Panel title="Sua conta" description="Como você aparece no ArtRoom.">
       <div className="identity">
-        <span className="identity__avatar" aria-hidden="true">{profile.username.charAt(0).toUpperCase()}</span>
+        <Avatar className="identity__avatar" username={profile.username} path={profile.avatar_path} />
         <div className="identity__text">
           <strong>@{profile.username}</strong>
           <span>{email}</span>
@@ -153,6 +155,13 @@ function ProfileEditor({ userId, email }) {
           </div>
         </div>
       </div>
+
+      <AvatarControls
+        userId={userId}
+        username={profile.username}
+        path={profile.avatar_path}
+        onChange={(avatar_path) => setProfile((current) => ({ ...current, avatar_path }))}
+      />
 
       {restricted && (
         <p className="form__error form__error--block">
@@ -192,6 +201,50 @@ function ProfileEditor({ userId, email }) {
         </div>
       </form>
     </Panel>
+  )
+}
+
+// A foto é salva assim que é escolhida, sem depender de "Salvar alterações".
+function AvatarControls({ userId, username, path, onChange }) {
+  const input = useRef(null)
+  const [busy, setBusy] = useState(null) // null | 'upload' | 'remove'
+  const [error, setError] = useState('')
+
+  const run = async (kind, action) => {
+    setBusy(kind)
+    setError('')
+    try {
+      onChange(await action())
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const onPick = (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (file) run('upload', () => uploadAvatar(userId, file, path))
+  }
+
+  const onRemove = () => run('remove', () => removeAvatar(userId, path).then(() => null))
+
+  return (
+    <div className="avatar-controls">
+      <input ref={input} type="file" accept={AVATAR_ACCEPT} hidden onChange={onPick} />
+      <button type="button" className="btn btn--sm" disabled={Boolean(busy)} onClick={() => input.current.click()}>
+        {busy === 'upload' ? 'Enviando…' : path ? 'Trocar foto' : 'Colocar foto'}
+      </button>
+      {path && (
+        <button type="button" className="btn btn--sm btn--ghost" disabled={Boolean(busy)} onClick={onRemove}>
+          {busy === 'remove' ? 'Removendo…' : 'Remover foto'}
+        </button>
+      )}
+      <a className="btn btn--sm btn--ghost" href={`/u/${username}`}>Ver meu perfil público</a>
+      <small className="form__note">PNG, JPG ou WEBP. A foto é cortada em quadrado, pelo centro.</small>
+      {error && <p className="form__error form__error--block">{error}</p>}
+    </div>
   )
 }
 

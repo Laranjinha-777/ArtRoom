@@ -5,6 +5,7 @@ export const USERNAME_PATTERN = /^[a-z0-9_]{3,30}$/
 // Mínimo padrão do Supabase Auth (Authentication → Providers → Email).
 // Se aumentar lá, aumente aqui.
 export const MIN_PASSWORD_LENGTH = 6
+export const PROFILE_UPDATED_EVENT = 'artroom:profile-updated'
 
 function friendlyAuthError(error) {
   const message = error?.message ?? String(error)
@@ -95,7 +96,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username')
+    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username, avatar_path')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
@@ -103,9 +104,11 @@ export async function getProfile(userId) {
 }
 
 // Atualiza o próprio perfil (o RLS só deixa mexer na própria linha e os
-// GRANTs só nestas colunas: username, instagram e pinterest).
+// GRANTs só nestas colunas: username, instagram, pinterest e foto). Avisa a
+// página para a moldura mostrar logo o nome e a foto novos.
 export async function updateProfile(userId, fields) {
   const { data, error } = await supabase.from('profiles').update(fields).eq('id', userId).select('username').maybeSingle()
   if (error) throw friendlyAuthError(error)
   if (!data) throw new Error('Não foi possível salvar o perfil. Entre de novo e tente outra vez.')
+  window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
 }

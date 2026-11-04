@@ -93,7 +93,7 @@ export default function Television({
               <div className="tv__sound-hint" aria-live="polite">🔇 CLIQUE PARA LIGAR O SOM</div>
             )}
             {power && art && !switching && (
-              <ArtistCredit author={art.author} instagram={art.instagram} pinterest={art.pinterest} />
+              <ArtistCredit author={art.author} username={art.username} instagram={art.instagram} pinterest={art.pinterest} />
             )}
             {power && art && !switching && (
               <div className="tv__actions">

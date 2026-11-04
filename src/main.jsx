@@ -5,6 +5,7 @@ import AdminPage from './components/AdminPage.jsx'
 import AuthPage from './components/AuthPage.jsx'
 import HighlightsPage from './components/HighlightsPage.jsx'
 import ProfilePage from './components/ProfilePage.jsx'
+import PublicProfilePage from './components/PublicProfilePage.jsx'
 import RoomUploadForm from './components/RoomUploadForm.jsx'
 import RoomView from './components/RoomView.jsx'
 import './index.css'
@@ -18,10 +19,13 @@ import './pages.css'
 //   /admin      → painel admin (canais e contas)
 //   /destaques  → salas mais curtidas da semana e do mês
 //   /perfil     → perfil do artista: nome, redes sociais e suas salas
+//   /u/<nome>   → perfil de um artista, só para ver
 //   /r/<slug>   → sala publicada
 function pageFor(pathname) {
   const room = /^\/r\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (room) return <RoomView slug={room[1]} />
+  const artist = /^\/u\/([a-z0-9_]{3,30})\/?$/.exec(pathname)
+  if (artist) return <PublicProfilePage username={artist[1]} />
   const tv = /^\/tv\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (tv) {
     // A barra de endereço acompanha o canal, então recarregar a página cairia

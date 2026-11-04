@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getProfile } from '../api/auth.js'
+import { PROFILE_UPDATED_EVENT, getProfile } from '../api/auth.js'
 import { isRejectedSession, recoverSession } from '../lib/supabase.js'
 
 // Perfil (username, role, account_status, suspended_until, redes sociais)
@@ -12,14 +12,18 @@ export function useProfile(session) {
   useEffect(() => {
     if (!userId) return setProfile(null)
     let active = true
-    getProfile(userId)
-      .then((p) => active && setProfile(p))
-      .catch((error) => {
-        if (active) setProfile(null)
-        if (isRejectedSession(error)) recoverSession()
-      })
+    const load = () =>
+      getProfile(userId)
+        .then((p) => active && setProfile(p))
+        .catch((error) => {
+          if (active) setProfile(null)
+          if (isRejectedSession(error)) recoverSession()
+        })
+    load()
+    window.addEventListener(PROFILE_UPDATED_EVENT, load)
     return () => {
       active = false
+      window.removeEventListener(PROFILE_UPDATED_EVENT, load)
     }
   }, [userId])
 

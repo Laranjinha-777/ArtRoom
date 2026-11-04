@@ -1,6 +1,7 @@
 import { signOut } from '../api/auth.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
+import Avatar from './Avatar.jsx'
 import Static from './Static.jsx'
 
 // Moldura das páginas da conta (/perfil e /admin), no mesmo estilo do
@@ -46,9 +47,7 @@ export default function AppShell({ active, title, subtitle, actions, children })
 
         {session && (
           <div className="shell__account">
-            <span className="shell__avatar" aria-hidden="true">
-              {(profile?.username ?? '?').charAt(0).toUpperCase()}
-            </span>
+            <Avatar className="shell__avatar" username={profile?.username} path={profile?.avatar_path} />
             <span className="shell__who">
               <strong>@{profile?.username ?? '…'}</strong>
               <small>{isAdmin ? 'Administrador' : 'Artista'}</small>

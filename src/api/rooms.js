@@ -166,6 +166,7 @@ export async function getChannelsForRooms(slugs) {
         id: art.id,
         title: art.title || room.title,
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
+        username: room.artist?.username ?? null,
         src: artworkPublicUrl(art.file_path),
         slug: room.slug,
         roomId: room.id,
@@ -195,17 +196,37 @@ export async function listRooms({ artistId } = {}) {
   const { data, error } = await query
   if (error) throw friendlyError(error)
 
-  return data.map((room) => {
-    const arts = [...room.artworks].sort((a, b) => a.slot - b.slot)
-    const cover = arts[0]
-    const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
-    return {
-      ...room,
-      artworks: arts,
-      music: music ?? null,
-      coverUrl: cover ? artworkPublicUrl(cover.file_path) : null,
-    }
-  })
+  return data.map(toRoomCard)
+}
+
+function toRoomCard(room) {
+  const arts = [...room.artworks].sort((a, b) => a.slot - b.slot)
+  const cover = arts[0]
+  const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
+  return {
+    ...room,
+    artworks: arts,
+    music: music ?? null,
+    coverUrl: cover ? artworkPublicUrl(cover.file_path) : null,
+  }
+}
+
+// Salas que aparecem no perfil público. Usa o cliente sem login para mostrar a
+// todos a mesma coisa: nem o dono nem o admin veem rascunhos aqui.
+export async function listArtistPublishedRooms(artistId) {
+  const { data, error } = await publicSupabase
+    .from('rooms')
+    .select(
+      `id, slug, title, created_at, published_at, likes_count,
+       artworks ( file_path, slot ),
+       room_music ( title )`,
+    )
+    .eq('artist_id', artistId)
+    .eq('publication_status', 'published')
+    .eq('moderation_status', 'active')
+    .order('published_at', { ascending: false })
+  if (error) throw friendlyError(error)
+  return data.map(toRoomCard)
 }
 
 // Apaga os arquivos e depois a sala (artes e música caem em cascata).
