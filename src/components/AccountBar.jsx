@@ -4,7 +4,7 @@ import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
 
 // Canto superior da TV, para quem está logado: "@usuario" (leva ao perfil),
-// "Admin" para admins e Sair. Sem sessão, quem aparece são as fitas VhsTapes.
+// "Admin" para admins e Sair.
 export default function AccountBar() {
   const session = useSession()
   const profile = useProfile(session)

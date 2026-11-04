@@ -243,13 +243,13 @@ export default function App({ initialSlug = null }) {
       <footer className="room__footer">
         {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
         <p className="hint">
-          ← → trocam de canal · P liga/desliga ·{' '}
+          ← → trocam de canal · P liga/desliga
           {currentSlug && (
             <>
-              <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} /> ·{' '}
+              {' · '}
+              <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} />
             </>
           )}
-          <a className="hint--link" href="/publicar">+ Publicar uma sala</a>
         </p>
       </footer>
     </main>
