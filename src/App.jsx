@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
-import ShareLinkButton, { channelUrl } from './components/ShareLinkButton.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
@@ -242,15 +241,7 @@ export default function App({ initialSlug = null }) {
       {/* Rodapé fora do fluxo, para a TV ficar no centro exato da tela. */}
       <footer className="room__footer">
         {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
-        <p className="hint">
-          ← → trocam de canal · P liga/desliga
-          {currentSlug && (
-            <>
-              {' · '}
-              <ShareLinkButton className="hint--link hint--button" url={channelUrl(currentSlug)} title={current.title} />
-            </>
-          )}
-        </p>
+        <p className="hint">← → trocam de canal · P liga/desliga</p>
       </footer>
     </main>
   )

@@ -10,13 +10,6 @@
   opacity: 1;
 }
 
-.hint--button {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-}
-
 .hint--warn {
   color: #ffc440;
   opacity: 0.8;

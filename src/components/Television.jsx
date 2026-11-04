@@ -1,4 +1,5 @@
 import Knob from './Knob.jsx'
+import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 import SocialLinks from './SocialLinks.jsx'
 import Static from './Static.jsx'
 import Vcr from './Vcr.jsx'
@@ -83,6 +84,9 @@ export default function Television({
                 <span>por {art.author}</span>
                 <SocialLinks instagram={art.instagram} pinterest={art.pinterest} />
               </div>
+            )}
+            {power && art && !switching && (
+              <ShareLinkButton className="tv__share" url={channelUrl(art.slug)} title={art.title} iconOnly />
             )}
           </div>
         </div>

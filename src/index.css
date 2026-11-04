@@ -1050,6 +1050,57 @@ button:focus-visible {
   opacity: 1;
 }
 
+/* Compartilhar: só o ícone, no canto oposto ao crédito. */
+.tv__share {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  display: grid;
+  place-items: center;
+  width: max(34px, calc(var(--tv-w) * 0.036));
+  height: max(34px, calc(var(--tv-w) * 0.036));
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--osd);
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.tv__share:hover,
+.tv__share:focus-visible {
+  opacity: 1;
+}
+
+.tv__share svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(125, 255, 138, 0.6));
+}
+
+/* Aviso de "link copiado", acima do ícone, sem cobrir o crédito. */
+.share-feedback {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.82);
+  font-family: 'VT323', monospace;
+  font-size: max(15px, calc(var(--tv-w) * 0.019));
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+}
+
+.share-feedback:empty {
+  display: none;
+}
+
 .social-links {
   display: inline-flex;
   align-items: center;
