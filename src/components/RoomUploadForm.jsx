@@ -8,6 +8,7 @@ import { useRoomUpload } from '../hooks/useRoomUpload.js'
 import MusicStartPicker from './MusicStartPicker.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 
+const ROOM_TEMPLATE_URL = '/modelos/modelo-quarto-artroom.png'
 const PLATFORM_NAMES = { youtube: 'YouTube', soundcloud: 'SoundCloud' }
 
 function SignInPrompt() {
@@ -39,6 +40,7 @@ export default function RoomUploadForm() {
   const [titleEdited, setTitleEdited] = useState(false)
   const [lookingUpTitle, setLookingUpTitle] = useState(false)
   const [touched, setTouched] = useState(false)
+  const [acceptedRules, setAcceptedRules] = useState(false)
 
   const musicError = musicUrl ? validateMusicUrl(musicUrl) : null
   const musicPlatform = !musicError && musicUrl ? toEmbed(musicUrl)?.platform : null
@@ -111,7 +113,7 @@ export default function RoomUploadForm() {
     e.preventDefault()
     setTouched(true)
     const start = parseTime(musicStart)
-    if (validateArtFiles(files).length || validateMusicUrl(musicUrl) || !title.trim() || !musicTitle.trim() || start === null) return
+    if (validateArtFiles(files).length || validateMusicUrl(musicUrl) || !title.trim() || !musicTitle.trim() || start === null || !acceptedRules) return
     submit({ title, description, files, music: { url: musicUrl, title: musicTitle, start } })
   }
 
@@ -130,6 +132,16 @@ export default function RoomUploadForm() {
           <span>Descrição (opcional)</span>
           <textarea value={description} maxLength={2000} rows={3} onChange={(e) => setDescription(e.target.value)} disabled={saving} />
         </label>
+
+        <div className="template-download">
+          <div>
+            <strong>Modelo oficial do quarto</strong>
+            <span>Imagem .png de 1920×1080, para usar como base da sua arte.</span>
+          </div>
+          <a className="btn btn--sm btn--ghost" href={ROOM_TEMPLATE_URL} download="modelo-quarto-artroom.png">
+            Baixar modelo
+          </a>
+        </div>
 
         <label className="form__field">
           <span>Artes (.png ou .fbx, até 50 MB cada)</span>
@@ -198,6 +210,39 @@ export default function RoomUploadForm() {
             disabled={saving}
           />
         )}
+
+        <section className="rules" aria-labelledby="rules-title">
+          <h2 id="rules-title">Regras de publicação</h2>
+          <p>Ao publicar uma sala no ArtRoom, você concorda com as regras abaixo.</p>
+          <dl>
+            <dt>1. Modelo do quarto</dt>
+            <dd>
+              Sua arte deve ser feita a partir do modelo oficial do quarto, disponível para download nesta página. Não são
+              aceitas imagens em outros formatos ou composições.
+            </dd>
+            <dt>2. Liberdade de criação</dt>
+            <dd>Você pode modificar toda a estrutura do quarto, desde que mantenha as medidas do modelo original.</dd>
+            <dt>3. Nudez e conteúdo explícito</dt>
+            <dd>Não é permitido publicar nudez nem qualquer conteúdo explícito.</dd>
+            <dt>4. Temas</dt>
+            <dd>
+              Todos os temas são bem-vindos, desde que tenham propósito artístico. Obras provocativas são aceitas, para
+              qualquer público. Não é permitido conteúdo ofensivo de forma gratuita, sem intenção artística.
+            </dd>
+          </dl>
+          <label className="rules__accept">
+            <input
+              type="checkbox"
+              checked={acceptedRules}
+              onChange={(e) => setAcceptedRules(e.target.checked)}
+              disabled={saving}
+            />
+            <span>Li e concordo com as regras de publicação do ArtRoom.</span>
+          </label>
+          {touched && !acceptedRules && (
+            <small className="form__error">Para publicar, marque que concorda com as regras.</small>
+          )}
+        </section>
 
         {error && <p className="form__error form__error--block">{error}</p>}
         <button className="form__submit" disabled={saving}>
