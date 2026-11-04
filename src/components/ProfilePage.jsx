@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { USERNAME_PATTERN, getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
-import { setProfileAccess } from '../api/admin.js'
 import { removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
 import { useSession } from '../hooks/useSession.js'
@@ -8,8 +7,7 @@ import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
-import { accountAccess } from './ProfileTags.jsx'
-import ProfileTagsEditor from './ProfileTagsEditor.jsx'
+import ProfileTagsVisibility from './ProfileTagsVisibility.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
@@ -165,15 +163,13 @@ function ProfileEditor({ userId, email }) {
         <div className="identity__text">
           <div className="identity__name">
             <strong>@{profile.username}</strong>
-            <ProfileTagsEditor
+            <ProfileTagsVisibility
               role={profile.role}
               tags={profile.tags}
-              viewer={accountAccess(profile)}
-              isSelf
-              targetActive={!restricted}
-              onSave={async ({ admin, tags }) => {
-                await setProfileAccess(userId, { admin, tags })
-                setProfile((current) => ({ ...current, role: admin ? 'admin' : 'artist', tags }))
+              hidden={profile.hidden_tags}
+              onSave={async (hidden_tags) => {
+                await updateProfile(userId, { hidden_tags })
+                setProfile((current) => ({ ...current, hidden_tags }))
               }}
             />
           </div>

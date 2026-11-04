@@ -91,12 +91,14 @@ export default function PublicProfilePage({ username }) {
               <ProfileTagsEditor
                 role={profile.role}
                 tags={profile.tags}
+                hidden={profile.hidden_tags}
                 viewer={accountAccess(viewer)}
                 isSelf={isOwner}
                 targetActive={profile.active}
                 onSave={async ({ admin, tags }) => {
                   await setProfileAccess(profile.id, { admin, tags })
-                  setProfile((current) => ({ ...current, role: admin ? 'admin' : 'artist', tags }))
+                  // O banco volta a mostrar as tags recém-recebidas.
+                  setProfile(await getPublicProfile(username))
                 }}
               />
             </div>

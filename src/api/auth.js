@@ -96,7 +96,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username, avatar_path, tags')
+    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username, avatar_path, tags, hidden_tags')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
@@ -104,7 +104,7 @@ export async function getProfile(userId) {
 }
 
 // Atualiza o próprio perfil (o RLS só deixa mexer na própria linha e os
-// GRANTs só nestas colunas: username, instagram, pinterest e foto). Avisa a
+// GRANTs só nestas colunas: username, instagram, pinterest, foto e tags escondidas). Avisa a
 // página para a moldura mostrar logo o nome e a foto novos.
 export async function updateProfile(userId, fields) {
   const { data, error } = await supabase.from('profiles').update(fields).eq('id', userId).select('username').maybeSingle()

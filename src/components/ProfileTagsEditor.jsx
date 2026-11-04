@@ -1,17 +1,17 @@
 import { useState } from 'react'
-import ProfileTags, { EDITABLE_TAGS, ProfileTag } from './ProfileTags.jsx'
+import ProfileTags, { EDITABLE_TAGS, ProfileTag, heldTags } from './ProfileTags.jsx'
 
 // Tags do perfil com o botão de mudar ao lado. Um admin só consegue promover
 // outra conta a admin; uma conta Dev muda tudo, menos o próprio Dev e Admin.
 // Estas regras só decidem o que aparece: quem garante é o banco.
-export default function ProfileTagsEditor({ role, tags, viewer, isSelf, targetActive, onSave }) {
+export default function ProfileTagsEditor({ role, tags, hidden, viewer, isSelf, targetActive, onSave }) {
   const [draft, setDraft] = useState(null) // null: fechado; { admin, tags }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const isAdmin = role === 'admin'
   const canEdit = viewer.isDev || (viewer.isAdmin && !isAdmin && targetActive)
-  if (!canEdit) return <ProfileTags role={role} tags={tags} />
+  if (!canEdit) return <ProfileTags role={role} tags={tags} hidden={hidden} />
 
   // Conta suspensa ou banida não vira admin, nem por Dev.
   const blockedPromotion = !isAdmin && !targetActive
@@ -41,7 +41,7 @@ export default function ProfileTagsEditor({ role, tags, viewer, isSelf, targetAc
 
   return (
     <>
-      <ProfileTags role={role} tags={tags} />
+      <ProfileTags role={role} tags={tags} hidden={hidden} />
       {!draft && (
         <button
           type="button"
@@ -78,6 +78,11 @@ export default function ProfileTagsEditor({ role, tags, viewer, isSelf, targetAc
               </label>
             ))}
 
+          {heldTags(role, tags).some((tag) => hidden?.includes(tag)) && (
+            <small className="form__note">
+              A pessoa escondeu do perfil alguma tag marcada aqui. Isso não muda as permissões dela.
+            </small>
+          )}
           {draft.admin && !isAdmin && (
             <small className="form__note">
               Esta conta poderá suspender, banir e excluir contas e ver o e-mail de todos.
