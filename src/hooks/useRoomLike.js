@@ -1,37 +1,62 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isRoomLiked, likeRoom, unlikeRoom } from '../api/likes.js'
+import { likeRoom, listLikedRooms, unlikeRoom } from '../api/likes.js'
 
 const NOTICE_MS = 3000
+const cacheKey = (userId) => `artroom:liked-rooms:${userId}`
 
-// Curtida da sala que está na TV. Atualiza a tela na hora e desfaz se o banco
-// recusar. channel: canal atual (roomId, likes); session: sessão do usuário.
+function readCache(userId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(cacheKey(userId)))
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
+function writeCache(userId, likedRooms) {
+  try {
+    localStorage.setItem(cacheKey(userId), JSON.stringify([...likedRooms]))
+  } catch {
+    // Sem storage (aba anônima etc.): o coração só espera a resposta do banco.
+  }
+}
+
+// Curtidas de quem está logado, para a sala que está na TV. A lista completa
+// vem do banco ao abrir o site, e uma cópia no navegador deixa o coração certo
+// já na primeira imagem, ao voltar. Curtir atualiza a tela na hora e desfaz se
+// o banco recusar. channel: canal atual (roomId, likes); session: a sessão.
 export function useRoomLike(channel, session) {
   const userId = session?.user?.id
   const roomId = channel?.roomId
-  const [rooms, setRooms] = useState({}) // roomId → { liked, count }
+  const [likedRooms, setLikedRooms] = useState(() => new Set())
+  const [countChanges, setCountChanges] = useState({}) // roomId → +1 ou -1 desta visita
   const [burst, setBurst] = useState(0)
   const [notice, setNotice] = useState(null) // null | 'login' | 'error'
-  const pending = useRef(new Set())
+  const pending = useRef(new Map()) // roomId → curtida pedida, ainda sem resposta
   const noticeTimer = useRef(null)
 
-  const known = rooms[roomId]
-  const liked = Boolean(userId && known?.liked)
-  const count = known?.count ?? channel?.likes ?? 0
-  const baseCount = channel?.likes ?? 0
+  const liked = Boolean(userId && likedRooms.has(roomId))
+  const count = Math.max(0, (channel?.likes ?? 0) + (countChanges[roomId] ?? 0))
 
   useEffect(() => {
-    if (!userId || !roomId) return
+    setCountChanges({})
+    if (!userId) return setLikedRooms(new Set())
+    setLikedRooms(new Set(readCache(userId)))
     let active = true
-    isRoomLiked(roomId, userId)
-      .then((value) => {
-        if (!active || pending.current.has(roomId)) return
-        setRooms((all) => (all[roomId] ? all : { ...all, [roomId]: { liked: value, count: baseCount } }))
+    listLikedRooms(userId)
+      .then((roomIds) => {
+        if (!active) return
+        // Curtidas ainda a caminho do banco valem mais que a lista.
+        const next = new Set(roomIds)
+        pending.current.forEach((value, id) => (value ? next.add(id) : next.delete(id)))
+        setLikedRooms(next)
+        writeCache(userId, next)
       })
       .catch(() => {})
     return () => {
       active = false
     }
-  }, [roomId, userId, baseCount])
+  }, [userId])
 
   useEffect(() => () => clearTimeout(noticeTimer.current), [])
 
@@ -41,23 +66,33 @@ export function useRoomLike(channel, session) {
     noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS)
   }
 
+  const apply = (id, value, change) => {
+    setLikedRooms((current) => {
+      const next = new Set(current)
+      if (value) next.add(id)
+      else next.delete(id)
+      writeCache(userId, next)
+      return next
+    })
+    setCountChanges((current) => ({ ...current, [id]: (current[id] ?? 0) + change }))
+  }
+
   const setLiked = useCallback(
-    async (next) => {
+    async (value) => {
       if (!roomId || pending.current.has(roomId)) return
-      const before = { liked, count }
-      pending.current.add(roomId)
-      setRooms((all) => ({ ...all, [roomId]: { liked: next, count: Math.max(0, count + (next ? 1 : -1)) } }))
+      pending.current.set(roomId, value)
+      apply(roomId, value, value ? 1 : -1)
       try {
-        if (next) await likeRoom(roomId)
+        if (value) await likeRoom(roomId)
         else await unlikeRoom(roomId, userId)
       } catch {
-        setRooms((all) => ({ ...all, [roomId]: before }))
+        apply(roomId, !value, value ? -1 : 1)
         showNotice('error')
       } finally {
         pending.current.delete(roomId)
       }
     },
-    [roomId, userId, liked, count],
+    [roomId, userId],
   )
 
   // Toque duplo: como no Instagram, só curte (nunca descurte).

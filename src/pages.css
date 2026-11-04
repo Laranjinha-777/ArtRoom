@@ -1573,13 +1573,6 @@
 
 /* ---------- Destaques ---------- */
 
-.top-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
 .top-list {
   display: flex;
   flex-direction: column;
@@ -1666,12 +1659,6 @@
 .top-row__heart {
   width: 15px;
   height: 15px;
-}
-
-@media (max-width: 1000px) {
-  .top-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 420px) {

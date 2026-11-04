@@ -4,14 +4,26 @@ import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import HeartIcon from './HeartIcon.jsx'
 
-// /destaques: salas mais curtidas nos últimos 7 e 30 dias.
+const SECTIONS = {
+  semanal: { label: 'Top semanal', title: 'Top semanal', description: 'Curtidas dos últimos 7 dias', days: 7 },
+  mensal: { label: 'Top mensal', title: 'Top mensal', description: 'Curtidas dos últimos 30 dias', days: 30 },
+}
+
+// /destaques: salas mais curtidas, com a semana e o mês em seções separadas.
 export default function HighlightsPage() {
+  const [section, setSection] = useState('semanal')
+  const current = SECTIONS[section]
+
   return (
     <AppShell active="destaques" title="Destaques" subtitle="As salas mais curtidas do ArtRoom.">
-      <div className="top-grid">
-        <TopList title="Top da semana" description="Curtidas dos últimos 7 dias" days={7} />
-        <TopList title="Top do mês" description="Curtidas dos últimos 30 dias" days={30} />
+      <div className="auth__tabs auth__switch shell__tabs" role="tablist">
+        {Object.entries(SECTIONS).map(([id, { label }]) => (
+          <button key={id} role="tab" aria-selected={section === id} onClick={() => setSection(id)}>
+            {label}
+          </button>
+        ))}
       </div>
+      <TopList key={section} title={current.title} description={current.description} days={current.days} />
     </AppShell>
   )
 }
