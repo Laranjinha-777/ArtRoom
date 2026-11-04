@@ -52,7 +52,7 @@ export async function removeAvatar(userId, path) {
 export async function getPublicProfile(username) {
   const { data, error } = await publicSupabase
     .from('profiles')
-    .select('id, username, role, avatar_path, instagram_username, pinterest_username, account_status, suspended_until')
+    .select('id, username, role, tags, avatar_path, instagram_username, pinterest_username, account_status, suspended_until')
     .eq('username', username)
     .maybeSingle()
   if (error) throw new Error('Não foi possível carregar o perfil.')

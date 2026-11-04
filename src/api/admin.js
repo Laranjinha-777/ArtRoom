@@ -36,6 +36,11 @@ export async function listUsers() {
   return data
 }
 
+export async function setProfileTags(userId, tags) {
+  const { error } = await supabase.rpc('admin_set_profile_tags', { p_user: userId, p_tags: tags })
+  if (error) throw adminError(error)
+}
+
 // status: 'active' | 'suspended' | 'banned'. until só na suspensão.
 export async function setAccountStatus(userId, status, { until = null, note = null } = {}) {
   const { error } = await supabase.rpc('admin_set_account_status', {

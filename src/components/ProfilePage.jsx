@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { USERNAME_PATTERN, getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
+import { setProfileTags } from '../api/admin.js'
 import { removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
 import { useSession } from '../hooks/useSession.js'
@@ -7,7 +8,7 @@ import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
-import ProfileTag from './ProfileTag.jsx'
+import ProfileTagsEditor from './ProfileTagsEditor.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
@@ -163,7 +164,15 @@ function ProfileEditor({ userId, email }) {
         <div className="identity__text">
           <div className="identity__name">
             <strong>@{profile.username}</strong>
-            <ProfileTag role={profile.role} />
+            <ProfileTagsEditor
+              role={profile.role}
+              tags={profile.tags}
+              canEdit={profile.role === 'admin'}
+              onSave={async (tags) => {
+                await setProfileTags(userId, tags)
+                setProfile((current) => ({ ...current, tags }))
+              }}
+            />
           </div>
           <span>{email}</span>
           <div className="identity__socials">

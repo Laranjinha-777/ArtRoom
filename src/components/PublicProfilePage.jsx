@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
+import { setProfileTags } from '../api/admin.js'
 import { getPublicProfile } from '../api/profiles.js'
 import { listArtistPublishedRooms } from '../api/rooms.js'
+import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
-import ProfileTag from './ProfileTag.jsx'
+import ProfileTagsEditor from './ProfileTagsEditor.jsx'
 import RoomCard from './RoomCard.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
-// /u/<username>: perfil de um artista, só para ver. Não tem nenhum campo; quem
-// edita o próprio perfil faz isso em /perfil.
+// /u/<username>: perfil de um artista, só para ver. Não tem campos de edição; quem
+// edita o próprio perfil faz isso em /perfil. A exceção é o admin, que muda as tags.
 export default function PublicProfilePage({ username }) {
   const session = useSession()
+  const viewer = useProfile(session)
   const [profile, setProfile] = useState(undefined) // undefined: carregando; null: não existe
   const [rooms, setRooms] = useState(null)
   const [error, setError] = useState('')
@@ -71,7 +74,15 @@ export default function PublicProfilePage({ username }) {
           <div className="identity__text">
             <div className="identity__name">
               <strong>@{profile.username}</strong>
-              <ProfileTag role={profile.role} />
+              <ProfileTagsEditor
+                role={profile.role}
+                tags={profile.tags}
+                canEdit={viewer?.role === 'admin'}
+                onSave={async (tags) => {
+                  await setProfileTags(profile.id, tags)
+                  setProfile((current) => ({ ...current, tags }))
+                }}
+              />
             </div>
             <div className="identity__socials">
               {profile.instagram_username && (

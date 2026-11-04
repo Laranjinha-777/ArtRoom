@@ -96,7 +96,7 @@ export async function updatePassword(password) {
 export async function getProfile(userId) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username, avatar_path')
+    .select('username, role, account_status, suspended_until, instagram_username, pinterest_username, avatar_path, tags')
     .eq('id', userId)
     .maybeSingle()
   if (error) throw friendlyAuthError(error)
