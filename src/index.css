@@ -1050,6 +1050,20 @@ button:focus-visible {
   opacity: 1;
 }
 
+.tv__credit--link {
+  text-decoration: none;
+}
+
+.tv__credit--link:hover span {
+  text-decoration: underline;
+}
+
+.tv__credit--link:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
+}
+
 /* Compartilhar: só o ícone, no canto oposto ao crédito. */
 .tv__share {
   position: absolute;

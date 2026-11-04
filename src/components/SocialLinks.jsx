@@ -1,4 +1,4 @@
-import { socialUrl } from '../lib/social.js'
+import { SOCIALS, socialUrl } from '../lib/social.js'
 
 // Ícones simples (traço), no tamanho do texto ao redor.
 export function SocialIcon({ network }) {
@@ -37,5 +37,35 @@ export default function SocialLinks({ instagram, pinterest, className = '' }) {
         </a>
       )}
     </span>
+  )
+}
+
+// Crédito do artista na TV. Com uma rede só, o nome e o ícone inteiros levam
+// a ela; com as duas, cada ícone leva à sua rede.
+export function ArtistCredit({ author, instagram, pinterest }) {
+  const only = instagram && !pinterest ? 'instagram' : pinterest && !instagram ? 'pinterest' : null
+
+  if (only) {
+    const name = SOCIALS[only].name
+    return (
+      <a
+        className="tv__credit tv__credit--link"
+        href={socialUrl(only, instagram ?? pinterest)}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Por ${author}: abrir no ${name}`}
+        title={`Abrir no ${name}`}
+      >
+        <span>por {author}</span>
+        <SocialIcon network={only} />
+      </a>
+    )
+  }
+
+  return (
+    <div className="tv__credit">
+      <span>por {author}</span>
+      <SocialLinks instagram={instagram} pinterest={pinterest} />
+    </div>
   )
 }

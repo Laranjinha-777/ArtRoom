@@ -1,6 +1,6 @@
 import Knob from './Knob.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
-import SocialLinks from './SocialLinks.jsx'
+import { ArtistCredit } from './SocialLinks.jsx'
 import Static from './Static.jsx'
 import Vcr from './Vcr.jsx'
 import VhsTapes from './VhsTapes.jsx'
@@ -80,10 +80,7 @@ export default function Television({
               <div className="tv__sound-hint" aria-live="polite">🔇 CLIQUE PARA LIGAR O SOM</div>
             )}
             {power && art && !switching && (
-              <div className="tv__credit">
-                <span>por {art.author}</span>
-                <SocialLinks instagram={art.instagram} pinterest={art.pinterest} />
-              </div>
+              <ArtistCredit author={art.author} instagram={art.instagram} pinterest={art.pinterest} />
             )}
             {power && art && !switching && (
               <ShareLinkButton className="tv__share" url={channelUrl(art.slug)} title={art.title} iconOnly />
