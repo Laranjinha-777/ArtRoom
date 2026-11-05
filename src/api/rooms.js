@@ -65,7 +65,6 @@ export async function publishRoom({ title, description, files, music }, onProgre
         room_id: room.id,
         file_path: path,
         slot,
-        title: file.name.replace(/\.[^.]+$/, '').slice(0, 120),
       })
       if (artError) throw artError
     }
@@ -164,7 +163,7 @@ export async function getChannelsForRooms(slugs) {
       .sort((a, b) => a.slot - b.slot)
       .map((art) => ({
         id: art.id,
-        title: art.title || room.title,
+        title: room.title,
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         username: room.artist?.username ?? null,
         src: artworkPublicUrl(art.file_path),

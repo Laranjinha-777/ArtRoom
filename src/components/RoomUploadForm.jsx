@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabase.js'
-import { ART_ACCEPT, MAX_ARTS_PER_ROOM, validateArtFile, validateArtFiles } from '../lib/rules.js'
+import { ART_ACCEPT, validateArtFile, validateArtFiles } from '../lib/rules.js'
 import { fetchMusicTitle, formatTime, parseTime, startFromUrl, toEmbed, validateMusicUrl } from '../lib/music.js'
 import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -17,8 +17,6 @@ const PLATFORM_NAMES = { youtube: 'YouTube', soundcloud: 'SoundCloud' }
 const TITLE_MAX = 120
 const DESCRIPTION_MAX = 2000
 
-const artName = (file) => file.name.replace(/\.[^.]+$/, '')
-const pad = (n) => String(n).padStart(2, '0')
 
 // Tela só da publicação, sem a estante: a prévia em destaque à esquerda e o
 // formulário colado nela. Sem prévia (login, conta bloqueada), só a coluna.
@@ -57,7 +55,7 @@ function PublishSkeleton() {
           <FieldSkeleton />
           <FieldSkeleton tall />
         </Panel>
-        <Panel title="2 · Artes">
+        <Panel title="2 · Imagem">
           <Skeleton className="skeleton--dropzone" />
         </Panel>
       </SkeletonGroup>
@@ -72,10 +70,10 @@ export default function RoomUploadForm() {
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  // Cada arte escolhida: o arquivo, um id e, se for válida, a imagem local.
-  const [arts, setArts] = useState([])
+  // A imagem da sala: o arquivo e, se for válida, a versão local para a prévia.
+  const [art, setArt] = useState(null)
+  const [tooManyFiles, setTooManyFiles] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const [channel, setChannel] = useState(0)
   const [power, setPower] = useState(true)
   const [musicUrl, setMusicUrl] = useState('')
   const [musicTitle, setMusicTitle] = useState('')
@@ -114,12 +112,12 @@ export default function RoomUploadForm() {
     setMusicStart(fromLink > 0 ? formatTime(fromLink) : '')
   }, [musicUrl, startEdited])
 
-  // Libera as imagens locais ao sair da página.
-  const latestArts = useRef(arts)
-  latestArts.current = arts
+  // Libera a imagem local ao sair da página.
+  const latestArt = useRef(art)
+  latestArt.current = art
   useEffect(
     () => () => {
-      latestArts.current.forEach((art) => art.url && URL.revokeObjectURL(art.url))
+      if (latestArt.current?.url) URL.revokeObjectURL(latestArt.current.url)
     },
     [],
   )
@@ -162,45 +160,36 @@ export default function RoomUploadForm() {
     )
   }
 
-  const files = arts.map((art) => art.file)
-  const validArts = arts.filter((art) => art.url)
-  const tuned = Math.min(channel, Math.max(validArts.length - 1, 0))
+  const files = art ? [art.file] : []
+  const artProblem = art ? validateArtFile(art.file) : null
   const startSeconds = parseTime(musicStart)
   const saving = status === 'saving'
 
-  const addFiles = (picked) => {
-    setArts((current) => {
-      const known = new Set(current.map((art) => art.id))
-      const added = []
-      for (const file of picked) {
-        const id = `${file.name}:${file.size}:${file.lastModified}`
-        if (known.has(id)) continue
-        known.add(id)
-        added.push({ id, file, url: validateArtFile(file) ? null : URL.createObjectURL(file) })
-      }
-      return [...current, ...added]
-    })
+  // Cada sala tem uma imagem só: escolher outra troca a anterior.
+  const chooseFiles = (picked) => {
+    if (!picked.length) return
+    setTooManyFiles(picked.length > 1)
+    if (picked.length > 1) return
+    if (art?.url) URL.revokeObjectURL(art.url)
+    const [file] = picked
+    setArt({ file, url: validateArtFile(file) ? null : URL.createObjectURL(file) })
   }
 
-  const removeArt = (target) => {
-    if (target.url) URL.revokeObjectURL(target.url)
-    setArts((current) => current.filter((art) => art.id !== target.id))
-  }
-
-  const tuneToArt = (art) => {
-    setPower(true)
-    setChannel(validArts.indexOf(art))
+  const removeArt = () => {
+    if (art?.url) URL.revokeObjectURL(art.url)
+    setArt(null)
+    setTooManyFiles(false)
   }
 
   const onDrop = (e) => {
     e.preventDefault()
     setDragging(false)
-    if (!saving) addFiles([...e.dataTransfer.files])
+    if (!saving) chooseFiles([...e.dataTransfer.files])
   }
 
   const checklist = [
     { label: 'Título da sala', done: Boolean(title.trim()) },
-    { label: 'Artes válidas', done: validateArtFiles(files).length === 0 },
+    { label: 'Imagem válida', done: validateArtFiles(files).length === 0 },
     { label: 'Música e trecho', done: Boolean(musicUrl && !musicError && musicTitle.trim() && startSeconds !== null) },
     { label: 'Regras aceitas', done: acceptedRules },
   ]
@@ -225,22 +214,28 @@ export default function RoomUploadForm() {
         <p className="publish__eyebrow">Como vai aparecer na TV</p>
         <Television
           preview
-          arts={validArts.map((art) => ({
-            id: art.id,
-            src: art.url,
-            title: artName(art.file),
-            author: profile?.username ? `@${profile.username}` : 'você',
-            username: null,
-            instagram: profile?.instagram_username ?? null,
-            pinterest: profile?.pinterest_username ?? null,
-          }))}
+          arts={
+            art?.url
+              ? [
+                  {
+                    id: art.url,
+                    src: art.url,
+                    title: title.trim() || 'Sua sala',
+                    author: profile?.username ? `@${profile.username}` : 'você',
+                    username: null,
+                    instagram: profile?.instagram_username ?? null,
+                    pinterest: profile?.pinterest_username ?? null,
+                  },
+                ]
+              : []
+          }
           status="ready"
-          channel={tuned}
+          channel={0}
           power={power}
           switching={false}
           showOsd
-          onNext={() => setChannel((tuned + 1) % Math.max(validArts.length, 1))}
-          onSelect={setChannel}
+          onNext={() => {}}
+          onSelect={() => {}}
           onTogglePower={() => setPower((on) => !on)}
           volume={70}
           onVolume={() => {}}
@@ -259,8 +254,6 @@ export default function RoomUploadForm() {
           </strong>
           {description.trim() && <p className="publish__room-description">{description.trim()}</p>}
           <span className="publish__room-meta">
-            {validArts.length === 1 ? '1 canal' : `${validArts.length} canais`}
-            {' · '}
             {lookingUpTitle ? <Skeleton className="skeleton--small" width="110px" /> : musicTitle.trim() ? `♪ ${musicTitle.trim()}` : 'sem música'}
           </span>
         </div>
@@ -313,8 +306,8 @@ export default function RoomUploadForm() {
         </Panel>
 
         <Panel
-          title="2 · Artes"
-          description="Cada arte vira um canal na TV. Use o modelo oficial do quarto, em .png de 1920×1080."
+          title="2 · Imagem"
+          description="Cada sala tem uma imagem só, e ela vira o canal na TV. Use o modelo oficial do quarto, em .png de 1920×1080."
           aside={
             <a className="btn btn--sm btn--ghost" href={ROOM_TEMPLATE_URL} download="modelo-quarto-artroom.png">
               Baixar modelo
@@ -334,63 +327,48 @@ export default function RoomUploadForm() {
               className="dropzone__input"
               type="file"
               accept={ART_ACCEPT}
-              multiple
               disabled={saving}
               onChange={(e) => {
-                addFiles([...e.target.files])
+                chooseFiles([...e.target.files])
                 e.target.value = ''
               }}
             />
-            <strong>Arraste os arquivos .png para cá</strong>
-            <span>ou clique para escolher · até 50 MB cada · no máximo {MAX_ARTS_PER_ROOM} artes</span>
+            <strong>{art ? 'Arraste outro .png para trocar a imagem' : 'Arraste o arquivo .png para cá'}</strong>
+            <span>ou clique para escolher · uma imagem de até 50 MB</span>
           </label>
 
-          {arts.length > 0 && (
+          {art && (
             <ul className="art-list">
-              {arts.map((art) => {
-                const problem = validateArtFile(art.file)
-                const index = validArts.indexOf(art)
-                return (
-                  <li key={art.id} className={`art-row ${problem ? 'is-invalid' : ''} ${index === tuned && !problem ? 'is-tuned' : ''}`}>
-                    {problem ? (
-                      <span className="art-row__thumb art-row__thumb--empty" aria-hidden="true">✕</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="art-row__thumb"
-                        onClick={() => tuneToArt(art)}
-                        aria-label={`Ver ${artName(art.file)} na TV`}
-                        title="Ver na TV"
-                      >
-                        <LoadingImage src={art.url} />
-                      </button>
-                    )}
-                    <span className="art-row__info">
-                      <strong title={art.file.name}>{art.file.name}</strong>
-                      {problem ? (
-                        <small className="form__error">{problem}</small>
-                      ) : (
-                        <small>CH {pad(index + 1)} · {(art.file.size / 1024 / 1024).toFixed(1)} MB</small>
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn btn--sm btn--ghost"
-                      onClick={() => removeArt(art)}
-                      disabled={saving}
-                      aria-label={`Remover ${art.file.name}`}
-                    >
-                      Remover
-                    </button>
-                  </li>
-                )
-              })}
+              <li className={`art-row ${artProblem ? 'is-invalid' : 'is-tuned'}`}>
+                {artProblem ? (
+                  <span className="art-row__thumb art-row__thumb--empty" aria-hidden="true">✕</span>
+                ) : (
+                  <span className="art-row__thumb">
+                    <LoadingImage src={art.url} />
+                  </span>
+                )}
+                <span className="art-row__info">
+                  <strong title={art.file.name}>{art.file.name}</strong>
+                  {artProblem ? (
+                    <small className="form__error">{artProblem}</small>
+                  ) : (
+                    <small>{(art.file.size / 1024 / 1024).toFixed(1)} MB</small>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--sm btn--ghost"
+                  onClick={removeArt}
+                  disabled={saving}
+                  aria-label={`Remover ${art.file.name}`}
+                >
+                  Remover
+                </button>
+              </li>
             </ul>
           )}
-          {arts.length > MAX_ARTS_PER_ROOM && (
-            <small className="form__error">No máximo {MAX_ARTS_PER_ROOM} artes por sala.</small>
-          )}
-          {touched && arts.length === 0 && <small className="form__error">Escolha pelo menos uma arte.</small>}
+          {tooManyFiles && <small className="form__error">Cada sala só pode ter uma imagem. Escolha um arquivo só.</small>}
+          {touched && !art && !tooManyFiles && <small className="form__error">Escolha a imagem da sala.</small>}
         </Panel>
 
         <Panel title="3 · Música" description="Ela toca enquanto a sala estiver no canal.">

@@ -7,7 +7,6 @@
 export const ART_EXTENSIONS = ['png']
 export const ART_ACCEPT = '.png'
 export const MAX_ART_BYTES = 50 * 1024 * 1024 // file_size_limit do bucket
-export const MAX_ARTS_PER_ROOM = 20
 
 // Mesmo padrão do CHECK room_music_url_check.
 export const MUSIC_URL_PATTERN =
@@ -29,7 +28,7 @@ export function validateArtFile(file) {
 }
 
 export function validateArtFiles(files) {
-  if (files.length === 0) return ['Escolha pelo menos uma arte.']
-  if (files.length > MAX_ARTS_PER_ROOM) return [`No máximo ${MAX_ARTS_PER_ROOM} artes por sala.`]
+  if (files.length === 0) return ['Escolha a imagem da sala.']
+  if (files.length > 1) return ['Cada sala só pode ter uma imagem.']
   return files.map(validateArtFile).filter(Boolean)
 }

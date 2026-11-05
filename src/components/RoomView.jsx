@@ -64,7 +64,7 @@ export default function RoomView({ slug }) {
 
       <div className="room__grid">
         {room.artworks.map((art) => (
-          <LoadingImage key={art.id} className="room__art" src={art.url} alt={art.title || room.title} loading="lazy" />
+          <LoadingImage key={art.id} className="room__art" src={art.url} alt={room.title} loading="lazy" />
         ))}
       </div>
 

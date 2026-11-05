@@ -30,6 +30,8 @@ const SUBTITLES = {
 }
 
 const params = new URLSearchParams(window.location.search)
+// Lido ao abrir a página: o Supabase limpa o endereço logo depois.
+const recoveryLinkFailed = /[#&]error_code=/.test(window.location.hash)
 
 // Só caminhos internos, para o ?next= não virar redirecionamento aberto.
 function nextPath() {
@@ -45,10 +47,10 @@ function goTo(mode) {
 
 // Telas /entrar: login, cadastro, "esqueci a senha" e definição de nova
 // senha (quando o usuário volta pelo link de recuperação do e-mail).
-export default function AuthPage() {
+export default function AuthPage({ initialMode }) {
   const session = useSession()
   const profile = useProfile(session)
-  const initial = params.get('modo')
+  const initial = initialMode ?? params.get('modo')
   const [mode, setMode] = useState(MODES.includes(initial) ? initial : 'entrar')
 
   const switchTo = (next) => {
@@ -109,7 +111,7 @@ export default function AuthPage() {
       {mode === 'entrar' && <SignInForm onForgot={() => switchTo('esqueci')} />}
       {mode === 'cadastro' && <SignUpForm onDone={() => switchTo('entrar')} />}
       {mode === 'esqueci' && <ForgotForm onBack={() => switchTo('entrar')} />}
-      {mode === 'nova-senha' && <NewPasswordForm hasSession={Boolean(session)} />}
+      {mode === 'nova-senha' && <NewPasswordForm hasSession={Boolean(session) && !recoveryLinkFailed} />}
     </AuthShell>
   )
 }
@@ -387,7 +389,7 @@ function NewPasswordForm({ hasSession }) {
   if (done) {
     return (
       <div className="form">
-        <p className="form__ok">Senha alterada.</p>
+        <p className="form__ok">Senha alterada. Você já está conectado com a senha nova.</p>
         <a className="btn" href="/">Ir para a TV</a>
       </div>
     )

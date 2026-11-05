@@ -18,6 +18,9 @@ function friendlyAuthError(error) {
   if (code === 'user_already_exists' || /already registered/i.test(message)) {
     return new Error('Já existe uma conta com esse e-mail.')
   }
+  if (code === 'same_password' || /different from the old password/i.test(message)) {
+    return new Error('A senha nova precisa ser diferente da atual.')
+  }
   if (code === 'weak_password' || /password should be/i.test(message)) {
     return new Error(`A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`)
   }

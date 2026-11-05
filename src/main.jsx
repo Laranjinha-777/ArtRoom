@@ -31,6 +31,9 @@ function decodePathPart(part) {
 }
 
 function pageFor(pathname) {
+  // O link do e-mail de nova senha pode cair em qualquer página, se o Supabase
+  // não reconhecer o endereço pedido e mandar para a principal.
+  if (/[#&]type=recovery(&|$)/.test(window.location.hash)) return <AuthPage initialMode="nova-senha" />
   const room = /^\/r\/([A-Za-z0-9_-]{10})\/?$/.exec(pathname)
   if (room) return <RoomView slug={room[1]} />
   const artist = /^\/u\/([^/]+)\/?$/.exec(pathname)
