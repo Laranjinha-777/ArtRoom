@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ProfileTags, { EDITABLE_TAGS, ProfileTag, heldTags } from './ProfileTags.jsx'
 
 // Tags do perfil com o botão de mudar ao lado. Um admin só consegue promover
-// outra conta a admin; uma conta Dev muda tudo, menos o próprio Dev e Admin.
+// outra conta a admin; uma conta Dev muda todas, menos o próprio Dev e Admin.
 // Estas regras só decidem o que aparece: quem garante é o banco.
 export default function ProfileTagsEditor({ role, tags, hidden, viewer, isSelf, targetActive, onSave }) {
   const [draft, setDraft] = useState(null) // null: fechado; { admin, tags }
@@ -92,7 +92,7 @@ export default function ProfileTagsEditor({ role, tags, hidden, viewer, isSelf, 
             <small className="form__note">Dev é conta mestre: também poderá tirar Admin e Dev de outras contas.</small>
           )}
           {!viewer.isDev && (
-            <small className="form__note">Só uma conta Dev pode tirar Admin ou mudar Dev e Beta tester.</small>
+            <small className="form__note">Só uma conta Dev pode tirar Admin ou mudar as outras tags.</small>
           )}
           {blockedPromotion && <small className="form__note">Reative a conta para poder torná-la admin.</small>}
           {error && <p className="form__error form__error--block">{error}</p>}

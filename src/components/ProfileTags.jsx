@@ -6,10 +6,14 @@ export const accountAccess = (profile) => ({
   isDev: profile?.role === 'admin' && Boolean(profile?.tags?.includes('dev')),
 })
 
-// Tags guardadas na conta. A de Admin não entra aqui: ela é o próprio cargo.
+// Tags guardadas na conta, na ordem em que aparecem. A de Admin não entra aqui:
+// ela é o próprio cargo. Só Dev dá permissão; as outras são só de aparência.
 export const EDITABLE_TAGS = {
-  beta_tester: { label: 'Beta tester', className: 'profile-tag--beta' },
+  co_founder: { label: 'Co-Founder', className: 'profile-tag--founder' },
+  technical_lead: { label: 'Technical-Lead', className: 'profile-tag--lead' },
+  art_director: { label: 'Art-Director', className: 'profile-tag--art' },
   dev: { label: 'Dev', className: 'profile-tag--dev' },
+  beta_tester: { label: 'Beta tester', className: 'profile-tag--beta' },
 }
 
 const ALL_TAGS = { admin: { label: 'Admin', className: '' }, ...EDITABLE_TAGS }
@@ -21,7 +25,7 @@ export function ProfileTag({ tag }) {
 
 // Todas as tags que a conta tem, escondidas ou não.
 export function heldTags(role, tags) {
-  return [...(role === 'admin' ? ['admin'] : []), ...(tags ?? []).filter((tag) => EDITABLE_TAGS[tag])]
+  return [...(role === 'admin' ? ['admin'] : []), ...Object.keys(EDITABLE_TAGS).filter((tag) => tags?.includes(tag))]
 }
 
 // Tags ao lado do @ da pessoa, sem as que ela escondeu; nada se não sobrar nenhuma.
