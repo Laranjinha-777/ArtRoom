@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { getRoomBySlug } from '../api/rooms.js'
+import LoadingImage from './LoadingImage.jsx'
 import RoomMusicPlayer from './RoomMusicPlayer.jsx'
+import Skeleton, { SkeletonGroup } from './Skeleton.jsx'
 
 // Página de uma sala (/r/<slug>): as artes aparecem numa grade e a música
 // toca ao entrar (ver RoomMusicPlayer).
@@ -19,9 +21,25 @@ export default function RoomView({ slug }) {
     }
   }, [slug])
 
+  if (state.status === 'loading') {
+    return (
+      <main className="page page--room">
+        <a className="page__back" href="/">← Voltar para a TV</a>
+        <SkeletonGroup label="Sintonizando a sala">
+          <Skeleton className="skeleton--page-title" width="60%" />
+          <Skeleton className="skeleton--text" width="25%" />
+          <div className="room__grid">
+            <span className="room__art skeleton" />
+            <span className="room__art skeleton" />
+            <span className="room__art skeleton" />
+          </div>
+        </SkeletonGroup>
+      </main>
+    )
+  }
+
   if (state.status !== 'ready') {
     const messages = {
-      loading: 'Sintonizando…',
       unconfigured: 'Supabase não configurado. Preencha o .env (veja .env.example).',
       missing: 'Sala não encontrada. Ela pode ter sido removida ou ainda não foi publicada.',
       error: state.message,
@@ -29,7 +47,7 @@ export default function RoomView({ slug }) {
     return (
       <main className="page">
         <a className="page__back" href="/">← Voltar para a TV</a>
-        <p className={state.status === 'loading' ? 'form__note' : 'form__error'}>{messages[state.status]}</p>
+        <p className="form__error">{messages[state.status]}</p>
       </main>
     )
   }
@@ -46,7 +64,7 @@ export default function RoomView({ slug }) {
 
       <div className="room__grid">
         {room.artworks.map((art) => (
-          <img key={art.id} className="room__art" src={art.url} alt={art.title || room.title} loading="lazy" />
+          <LoadingImage key={art.id} className="room__art" src={art.url} alt={art.title || room.title} loading="lazy" />
         ))}
       </div>
 

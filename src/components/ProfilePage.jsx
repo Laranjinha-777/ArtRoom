@@ -10,6 +10,7 @@ import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
 import ProfileTagsVisibility from './ProfileTagsVisibility.jsx'
 import RoomCard from './RoomCard.jsx'
+import Skeleton, { ProfileFormSkeleton, RoomGridSkeleton } from './Skeleton.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
 // /perfil: o próprio artista muda a foto, o @ e as redes sociais e vê (e apaga) as
@@ -27,7 +28,12 @@ export default function ProfilePage() {
   if (session === undefined) {
     return (
       <AppShell active="perfil" title="Seu perfil">
-        <p className="form__note">Carregando…</p>
+        <Panel title="Sua conta">
+          <ProfileFormSkeleton />
+        </Panel>
+        <Panel title="Minhas publicações">
+          <RoomGridSkeleton />
+        </Panel>
       </AppShell>
     )
   }
@@ -105,7 +111,7 @@ function ProfileEditor({ userId, email }) {
   if (!profile) {
     return (
       <Panel title="Sua conta">
-        <p className="form__note">Carregando perfil…</p>
+        <ProfileFormSkeleton />
       </Panel>
     )
   }
@@ -310,10 +316,10 @@ function MyRooms({ userId }) {
   return (
     <Panel
       title="Minhas publicações"
-      description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : undefined}
+      description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : !error && <Skeleton className="skeleton--small" width="56px" />}
     >
       {error && <p className="form__error form__error--block">{error}</p>}
-      {!rooms && !error && <p className="form__note">Carregando suas salas…</p>}
+      {!rooms && !error && <RoomGridSkeleton label="Carregando suas salas" />}
       {rooms?.length === 0 && (
         <div className="empty">
           <p>Você ainda não publicou nenhuma sala.</p>

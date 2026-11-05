@@ -6,8 +6,10 @@ import { isSupabaseConfigured } from '../lib/supabase.js'
 import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
+import Skeleton, { RoomGridSkeleton, StatsSkeleton, UserListSkeleton } from './Skeleton.jsx'
 
 const SUSPENSION_DAYS = [1, 7, 30]
+const STAT_LABELS = ['Canais no ar', 'Salas no total', 'Contas', 'Suspensas ou banidas']
 const ROOM_FILTERS = {
   all: 'Todas',
   published: 'No ar',
@@ -36,7 +38,17 @@ export default function AdminPage() {
   )
 
   if (!isSupabaseConfigured) return gate(null, <p className="form__error form__error--block">Supabase não configurado.</p>)
-  if (session === undefined || (session && !profile)) return gate(null, <p className="form__note">Carregando…</p>)
+  if (session === undefined || (session && profile === undefined)) {
+    return gate(
+      null,
+      <>
+        <StatsSkeleton labels={STAT_LABELS} />
+        <Panel title="Canais">
+          <RoomGridSkeleton label="Carregando canais" />
+        </Panel>
+      </>,
+    )
+  }
   if (!session) {
     return gate(
       'Entre com uma conta de administrador.',
@@ -45,7 +57,7 @@ export default function AdminPage() {
       </Panel>,
     )
   }
-  if (profile.role !== 'admin') {
+  if (profile?.role !== 'admin') {
     return gate('Esta área é só para administradores.', null)
   }
 
@@ -73,10 +85,10 @@ function AdminDashboard({ myId }) {
   const users = useAsyncList(listUsers)
 
   const stats = [
-    { label: 'Canais no ar', value: rooms.items?.filter(isLive).length },
-    { label: 'Salas no total', value: rooms.items?.length },
-    { label: 'Contas', value: users.items?.length },
-    { label: 'Suspensas ou banidas', value: users.items?.filter((u) => effectiveStatus(u) !== 'active').length, warn: true },
+    { label: STAT_LABELS[0], value: rooms.items?.filter(isLive).length, failed: rooms.error },
+    { label: STAT_LABELS[1], value: rooms.items?.length, failed: rooms.error },
+    { label: STAT_LABELS[2], value: users.items?.length, failed: users.error },
+    { label: STAT_LABELS[3], value: users.items?.filter((u) => effectiveStatus(u) !== 'active').length, failed: users.error, warn: true },
   ]
 
   return (
@@ -84,7 +96,11 @@ function AdminDashboard({ myId }) {
       <div className="stats">
         {stats.map((stat) => (
           <div key={stat.label} className={`stat ${stat.warn && stat.value ? 'stat--warn' : ''}`}>
-            <span className="stat__value">{stat.value ?? '…'}</span>
+            {stat.value === undefined && !stat.failed ? (
+              <Skeleton className="stat__value skeleton--stat" />
+            ) : (
+              <span className="stat__value">{stat.value ?? '—'}</span>
+            )}
             <span className="stat__label">{stat.label}</span>
           </div>
         ))}
@@ -142,7 +158,7 @@ function RoomsPanel({ items: rooms, error, reload }) {
   return (
     <Panel
       title="Canais"
-      description={rooms ? `${visible.length} de ${rooms.length} salas` : undefined}
+      description={rooms ? `${visible.length} de ${rooms.length} salas` : !error && <Skeleton className="skeleton--small" width="80px" />}
       aside={
         <div className="toolbar">
           <input
@@ -161,7 +177,7 @@ function RoomsPanel({ items: rooms, error, reload }) {
       }
     >
       {(error || actionError) && <p className="form__error form__error--block">{error || actionError}</p>}
-      {!rooms && !error && <p className="form__note">Carregando canais…</p>}
+      {!rooms && !error && <RoomGridSkeleton label="Carregando canais" />}
       {rooms && visible.length === 0 && <div className="empty"><p>Nenhum canal encontrado.</p></div>}
 
       {visible.length > 0 && (
@@ -223,7 +239,7 @@ function UsersPanel({ items: users, error, reload, myId, onDeleted }) {
   return (
     <Panel
       title="Contas"
-      description={users ? `${visible.length} de ${users.length} contas` : undefined}
+      description={users ? `${visible.length} de ${users.length} contas` : !error && <Skeleton className="skeleton--small" width="80px" />}
       aside={
         <div className="toolbar">
           <input
@@ -237,7 +253,7 @@ function UsersPanel({ items: users, error, reload, myId, onDeleted }) {
       }
     >
       {error && <p className="form__error form__error--block">{error}</p>}
-      {!users && !error && <p className="form__note">Carregando contas…</p>}
+      {!users && !error && <UserListSkeleton />}
       {users && visible.length === 0 && <div className="empty"><p>Nenhuma conta encontrada.</p></div>}
 
       {visible.length > 0 && (

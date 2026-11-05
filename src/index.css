@@ -1,8 +1,12 @@
 :root {
   --bg: #0b0a0c;
+  /* Fundo da sala da TV. */
+  --tv-room-bg: radial-gradient(ellipse at 50% 35%, #1d1a20 0%, var(--bg) 70%);
   --wood-1: #5a3a22;
   --wood-2: #3e2614;
   --wood-3: #2a180c;
+  /* Luz e sombra por cima da foto da madeira: claro em cima, escuro embaixo. */
+  --wood-light-shade: linear-gradient(175deg, rgba(255, 205, 150, 0.14), transparent 45%, rgba(25, 10, 0, 0.38));
   --bezel: #1b1a1c;
   --panel: #242226;
   --metal: #b9b3a8;
@@ -29,8 +33,7 @@ body,
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 50% 35%, #1d1a20 0%, var(--bg) 70%);
+  background: var(--tv-room-bg);
   color: #cfc8bd;
   font-family: system-ui, sans-serif;
   overflow-x: hidden;
@@ -107,9 +110,6 @@ button:focus-visible {
 /* ---------- TV de madeira ---------- */
 
 .tv {
-  /* Luz e sombra por cima da foto da madeira: claro em cima, escuro embaixo. */
-  --wood-light-shade: linear-gradient(175deg, rgba(255, 205, 150, 0.14), transparent 45%, rgba(25, 10, 0, 0.38));
-
   position: relative;
   width: var(--tv-w);
 }
@@ -234,6 +234,14 @@ button:focus-visible {
 
 .tape--gold {
   --tape-tone: #c9962b;
+}
+
+.tape--green {
+  --tape-tone: #3f8150;
+}
+
+.tape--purple {
+  --tape-tone: #6d4c9f;
 }
 
 @media (prefers-reduced-motion: reduce) {

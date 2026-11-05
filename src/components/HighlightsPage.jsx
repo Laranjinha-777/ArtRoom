@@ -5,6 +5,8 @@ import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
 import HeartIcon from './HeartIcon.jsx'
+import LoadingImage from './LoadingImage.jsx'
+import { TopListSkeleton } from './Skeleton.jsx'
 import ProfileTags from './ProfileTags.jsx'
 
 const SECTIONS = {
@@ -45,7 +47,7 @@ function TopList({ title, description, days }) {
   return (
     <Panel title={title} description={description}>
       {error && <p className="form__error form__error--block">{error}</p>}
-      {!rooms && !error && <p className="form__note">Carregando…</p>}
+      {!rooms && !error && <TopListSkeleton />}
       {rooms?.length === 0 && (
         <div className="empty">
           <p>Nenhuma sala curtida neste período.</p>
@@ -61,7 +63,7 @@ function TopList({ title, description, days }) {
               <div className="top-row">
                 <span className="top-row__rank">{index + 1}</span>
                 <span className="top-row__cover">
-                  {room.coverUrl && <img src={room.coverUrl} alt="" loading="lazy" />}
+                  {room.coverUrl && <LoadingImage src={room.coverUrl} loading="lazy" />}
                 </span>
                 <span className="top-row__info">
                   <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>

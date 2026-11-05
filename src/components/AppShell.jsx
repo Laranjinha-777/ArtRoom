@@ -1,62 +1,76 @@
+import { useEffect, useId, useRef, useState } from 'react'
 import { signOut } from '../api/auth.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import Avatar from './Avatar.jsx'
+import Skeleton from './Skeleton.jsx'
 import Static from './Static.jsx'
+import { GhostTape } from './VhsTapes.jsx'
 
-// Moldura das páginas da conta (/perfil e /admin), no mesmo estilo do
-// login: coluna de madeira com a telinha da marca e o menu, e o conteúdo
-// à direita. No celular a coluna vira uma barra no topo.
+// Moldura das páginas da conta (destaques, perfil e admin). À esquerda, uma
+// estante de madeira: a TV com a marca, o menu em fitas VHS empilhadas e a
+// foto da conta num porta-retrato. No celular a estante vira uma barra no topo.
 export default function AppShell({ active, title, subtitle, actions, children }) {
   const session = useSession()
   const profile = useProfile(session)
   const isAdmin = profile?.role === 'admin'
 
   const links = [
-    { id: 'tv', href: '/', icon: '📺', label: 'TV' },
-    { id: 'destaques', href: '/destaques', icon: '★', label: 'Destaques' },
-    { id: 'perfil', href: '/perfil', icon: '👤', label: 'Perfil', needsLogin: true },
-    { id: 'publicar', href: '/publicar', icon: '＋', label: 'Publicar sala', needsLogin: true },
-    { id: 'admin', href: '/admin', icon: '🛡', label: 'Admin', adminOnly: true },
+    { id: 'tv', href: '/', label: 'TV', tone: 'green' },
+    { id: 'destaques', href: '/destaques', label: 'Destaques', tone: 'gold' },
+    { id: 'perfil', href: '/perfil', label: 'Perfil', tone: 'red', needsLogin: true },
+    { id: 'publicar', href: '/publicar', label: 'Publicar sala', tone: 'blue', needsLogin: true },
+    { id: 'admin', href: '/admin', label: 'Admin', tone: 'purple', adminOnly: true },
   ].filter((link) => (!link.needsLogin || session) && (!link.adminOnly || isAdmin))
+  // Fitas que ainda dependem de saber quem está logado.
+  const ghostTapes = session === undefined ? 2 : session && profile === undefined ? 1 : 0
 
   return (
     <div className="shell">
-      <aside className="shell__side">
-        <a className="shell__brand" href="/" aria-label="ArtRoom, voltar para a TV">
-          <span className="shell__crt" aria-hidden="true">
-            <Static />
-            <span className="shell__logo">ArtRoom</span>
-            <span className="tv__scanlines" />
-          </span>
-        </a>
+      <aside className="shelf">
+        <div className="shelf__bay shelf__bay--tv">
+          <a className="shelf__tv" href="/" aria-label="ArtRoom, voltar para a TV">
+            <span className="shelf__crt" aria-hidden="true">
+              <Static />
+              <span className="shelf__logo">ArtRoom</span>
+              <span className="tv__scanlines" />
+            </span>
+            <span className="shelf__tv-controls" aria-hidden="true">
+              <span className="shelf__tv-knob" />
+              <span className="shelf__tv-knob" />
+              <span className="shelf__tv-vent" />
+            </span>
+          </a>
+        </div>
 
-        <nav className="shell__nav" aria-label="Menu">
+        <nav className="shelf__bay shelf__bay--tapes" aria-label="Menu">
           {links.map((link) => (
             <a
               key={link.id}
               href={link.href}
-              className={`shell__link ${active === link.id ? 'is-active' : ''}`}
+              className={`tape tape--${link.tone} ${active === link.id ? 'is-active' : ''}`}
               aria-current={active === link.id ? 'page' : undefined}
             >
-              <span className="shell__icon" aria-hidden="true">{link.icon}</span>
-              {link.label}
+              <span className="tape__spine">
+                <span className="tape__label">{link.label}</span>
+              </span>
             </a>
+          ))}
+          {Array.from({ length: ghostTapes }, (_, i) => (
+            <GhostTape key={i} />
           ))}
         </nav>
 
-        {session && (
-          <div className="shell__account">
-            <Avatar className="shell__avatar" username={profile?.username} path={profile?.avatar_path} />
-            <span className="shell__who">
-              <strong>@{profile?.username ?? '…'}</strong>
-              <small>{isAdmin ? 'Administrador' : 'Artista'}</small>
-            </span>
-            <button className="shell__signout" onClick={() => signOut().then(() => window.location.assign('/'))}>
-              Sair
-            </button>
-          </div>
-        )}
+        <div className="shelf__bay shelf__bay--frame">
+          {session === undefined && (
+            <div className="shelf__account" aria-hidden="true">
+              <span className="shelf__frame">
+                <span className="shelf__photo skeleton" />
+              </span>
+            </div>
+          )}
+          {session && <AccountFrame profile={profile} isAdmin={isAdmin} />}
+        </div>
       </aside>
 
       <main className="shell__main">
@@ -69,6 +83,69 @@ export default function AppShell({ active, title, subtitle, actions, children })
         </header>
         {children}
       </main>
+    </div>
+  )
+}
+
+// Porta-retrato com a foto da conta. O nome e o Sair só aparecem ao clicar.
+function AccountFrame({ profile, isAdmin }) {
+  const [open, setOpen] = useState(false)
+  const wrapper = useRef(null)
+  const button = useRef(null)
+  const menuId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event) => {
+      if (!wrapper.current?.contains(event.target)) setOpen(false)
+    }
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="shelf__account" ref={wrapper}>
+      <button
+        ref={button}
+        type="button"
+        className="shelf__frame"
+        aria-label={profile?.username ? `Menu da conta @${profile.username}` : 'Menu da conta'}
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {profile === undefined ? (
+          <span className="shelf__photo skeleton" />
+        ) : (
+          <Avatar className="shelf__photo" username={profile?.username} path={profile?.avatar_path} />
+        )}
+      </button>
+
+      <div className="shelf__menu" id={menuId} hidden={!open}>
+        {profile === undefined ? (
+          <>
+            <Skeleton className="skeleton--text" width="80%" />
+            <Skeleton className="skeleton--small" width="55%" />
+          </>
+        ) : (
+          <>
+            <strong>@{profile?.username ?? '?'}</strong>
+            <small>{isAdmin ? 'Administrador' : 'Artista'}</small>
+          </>
+        )}
+        <button type="button" onClick={() => signOut().then(() => window.location.assign('/'))}>
+          Sair
+        </button>
+      </div>
     </div>
   )
 }

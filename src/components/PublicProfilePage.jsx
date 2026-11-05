@@ -10,6 +10,7 @@ import Avatar from './Avatar.jsx'
 import { accountAccess } from './ProfileTags.jsx'
 import ProfileTagsEditor from './ProfileTagsEditor.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
+import Skeleton, { IdentitySkeleton, RoomGridSkeleton, SkeletonGroup } from './Skeleton.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
 
 // /u/<username>: perfil de um artista, só para ver. Não tem campos de edição; quem
@@ -56,11 +57,18 @@ export default function PublicProfilePage({ username }) {
     )
   }
   // Conta suspensa ou banida: espera saber quem está vendo antes de decidir.
-  const checkingViewer = profile?.active === false && (session === undefined || (session && !viewer))
+  const checkingViewer = profile?.active === false && viewer === undefined
   if (profile === undefined || checkingViewer) {
     return (
       <AppShell title={`@${username}`}>
-        <p className="form__note">Carregando…</p>
+        <Panel>
+          <SkeletonGroup label="Carregando perfil">
+            <IdentitySkeleton showEmail={false} />
+          </SkeletonGroup>
+        </Panel>
+        <Panel title="Publicações">
+          <RoomGridSkeleton />
+        </Panel>
       </AppShell>
     )
   }
@@ -126,9 +134,12 @@ export default function PublicProfilePage({ username }) {
         )}
       </Panel>
 
-      <Panel title="Publicações" description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : undefined}>
+      <Panel
+        title="Publicações"
+        description={rooms ? `${count} sala${count === 1 ? '' : 's'}` : !error && <Skeleton className="skeleton--small" width="56px" />}
+      >
         {error && <p className="form__error form__error--block">{error}</p>}
-        {!rooms && !error && <p className="form__note">Carregando salas…</p>}
+        {!rooms && !error && <RoomGridSkeleton />}
         {rooms?.length === 0 && (
           <div className="empty">
             <p>Nenhuma sala publicada ainda.</p>

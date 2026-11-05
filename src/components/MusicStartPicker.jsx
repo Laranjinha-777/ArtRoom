@@ -68,7 +68,7 @@ export default function MusicStartPicker({ url, value, onChange, disabled }) {
       </label>
 
       {embed && (
-        <div className="start-picker__player">
+        <div className="start-picker__player skeleton">
           <MusicEmbed
             key={embed.src + previewFrom}
             embed={embed}

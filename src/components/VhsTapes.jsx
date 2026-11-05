@@ -23,20 +23,36 @@ function Tape({ href, label, tone }) {
   )
 }
 
+// Fita sem etiqueta, enquanto ainda não se sabe se há alguém logado.
+export function GhostTape() {
+  return (
+    <span className="tape tape--ghost" aria-hidden="true">
+      <span className="tape__spine">
+        <span className="tape__label skeleton" />
+      </span>
+    </span>
+  )
+}
+
 // Fitas VHS deitadas em cima da TV. Visitante: entrar e registrar. Logado:
 // as mesmas fitas viram perfil e publicar sala. Destaques fica por cima das
 // duas, para todos.
 export default function VhsTapes() {
   const session = useSession()
-  if (!isSupabaseConfigured || session === undefined) return null
+  if (!isSupabaseConfigured) return null
 
   return (
     <nav className="tapes" aria-label="Sua conta">
       <Tape {...HIGHLIGHTS_TAPE} />
       <div className="tapes__row">
-        {(session ? MEMBER_TAPES : GUEST_TAPES).map((tape) => (
-          <Tape key={tape.href} {...tape} />
-        ))}
+        {session === undefined ? (
+          <>
+            <GhostTape />
+            <GhostTape />
+          </>
+        ) : (
+          (session ? MEMBER_TAPES : GUEST_TAPES).map((tape) => <Tape key={tape.href} {...tape} />)
+        )}
       </div>
     </nav>
   )
