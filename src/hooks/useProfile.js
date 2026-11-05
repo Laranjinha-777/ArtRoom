@@ -3,20 +3,21 @@ import { PROFILE_UPDATED_EVENT, getProfile } from '../api/auth.js'
 import { isRejectedSession, recoverSession } from '../lib/supabase.js'
 
 // Perfil (username, role, account_status, suspended_until, redes sociais)
-// do usuário logado; null sem login. Se o Supabase recusar o login salvo,
-// tenta renová-lo e, se não der, sai da conta neste navegador.
+// do usuário logado. undefined: ainda carregando; null: sem login ou não deu
+// para ler. Se o Supabase recusar o login salvo, tenta renová-lo e, se não
+// der, sai da conta neste navegador.
 export function useProfile(session) {
-  const [profile, setProfile] = useState(null)
+  const [loaded, setLoaded] = useState({ userId: null, profile: null })
   const userId = session?.user?.id
 
   useEffect(() => {
-    if (!userId) return setProfile(null)
+    if (!userId) return
     let active = true
     const load = () =>
       getProfile(userId)
-        .then((p) => active && setProfile(p))
+        .then((profile) => active && setLoaded({ userId, profile }))
         .catch((error) => {
-          if (active) setProfile(null)
+          if (active) setLoaded({ userId, profile: null })
           if (isRejectedSession(error)) recoverSession()
         })
     load()
@@ -27,5 +28,7 @@ export function useProfile(session) {
     }
   }, [userId])
 
-  return profile
+  if (session === undefined) return undefined
+  if (!userId) return null
+  return loaded.userId === userId ? loaded.profile : undefined
 }

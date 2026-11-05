@@ -11,6 +11,7 @@ import {
 } from '../api/auth.js'
 import { useSession } from '../hooks/useSession.js'
 import { USERNAME_HINT, cleanUsernameInput, isValidUsername } from '../lib/username.js'
+import Skeleton, { TextSkeleton } from './Skeleton.jsx'
 import Static from './Static.jsx'
 import { useProfile } from '../hooks/useProfile.js'
 
@@ -74,13 +75,19 @@ export default function AuthPage() {
     )
   }
 
-  if (session === undefined) return <AuthShell title="Entrar"><p className="form__note">Carregando…</p></AuthShell>
+  if (session === undefined) return <AuthShell title="Entrar"><TextSkeleton lines={3} /></AuthShell>
 
   if (session && mode !== 'nova-senha') {
     return (
       <AuthShell title="Você está dentro" subtitle="Sua conta já está conectada neste navegador.">
         <p className="form__note">
-          Conectado como <strong>@{profile?.username ?? '…'}</strong> ({session.user.email}).
+          Conectado como{' '}
+          {profile === undefined ? (
+            <Skeleton className="skeleton--small auth__name-skeleton" width="90px" />
+          ) : (
+            <strong>@{profile?.username ?? '?'}</strong>
+          )}{' '}
+          ({session.user.email}).
         </p>
         <div className="auth__stack">
           <a className="form__submit" href={nextPath()}>Continuar</a>

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import HeartIcon from './HeartIcon.jsx'
 import Knob from './Knob.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
@@ -15,8 +15,10 @@ const DOUBLE_TAP_PX = 30
 
 // TV de madeira com a tela à esquerda e a coluna de controles à direita
 // (canal, volume, liga/desliga e o alto-falante), em cima de um
-// videocassete que mostra o canal e a música.
+// videocassete que mostra o canal e a música. preview: a mesma TV na tela de
+// publicar, sem som, curtidas, compartilhar nem fitas.
 export default function Television({
+  preview = false,
   arts,
   channel,
   power,
@@ -39,10 +41,12 @@ export default function Television({
   const art = arts[channel]
   const total = arts.length
   const lastTap = useRef(null)
+  // Arte cujo arquivo já chegou; até lá, o chiado segura o lugar dela.
+  const [loadedArt, setLoadedArt] = useState(null)
 
   const onScreenTap = (e) => {
     // Toques nos links e botões da tela não contam.
-    if (!power || !art || switching || e.target.closest('a, button')) return
+    if (preview || !power || !art || switching || e.target.closest('a, button')) return
     const previous = lastTap.current
     const isDouble =
       previous &&
@@ -51,13 +55,18 @@ export default function Television({
     lastTap.current = isDouble ? null : { time: e.timeStamp, x: e.clientX, y: e.clientY }
     if (isDouble) like.onLike()
   }
-  const playing = power && soundOn && volume > 0 && Boolean(nowPlaying)
-  const noSignal =
-    status === 'loading' ? 'SINTONIZANDO…' : status === 'error' ? 'SEM SINAL' : 'NENHUMA ARTE PUBLICADA'
+  const playing = !preview && power && soundOn && volume > 0 && Boolean(nowPlaying)
+  const noSignal = preview
+    ? 'ESCOLHA UMA ARTE'
+    : status === 'loading'
+      ? 'SINTONIZANDO…'
+      : status === 'error'
+        ? 'SEM SINAL'
+        : 'NENHUMA ARTE PUBLICADA'
 
   return (
     <div className="tv">
-      <VhsTapes />
+      {!preview && <VhsTapes />}
       <div className="tv__cabinet">
         <div className="tv__bezel">
           <div className={`tv__screen ${power ? 'is-on' : 'is-off'}`} onPointerUp={onScreenTap}>
@@ -69,12 +78,15 @@ export default function Television({
             )}
             {power && art && (
               <>
+                {loadedArt !== art.id && <Static />}
                 <img
                   key={art.id}
                   className="tv__art"
                   src={art.src}
                   alt={`${art.title}, por ${art.author}`}
                   draggable="false"
+                  onLoad={() => setLoadedArt(art.id)}
+                  onError={() => setLoadedArt(art.id)}
                 />
                 {switching && <Static />}
                 {showOsd && !switching && (
@@ -95,7 +107,7 @@ export default function Television({
             {power && art && !switching && (
               <ArtistCredit author={art.author} username={art.username} instagram={art.instagram} pinterest={art.pinterest} />
             )}
-            {power && art && !switching && (
+            {!preview && power && art && !switching && (
               <div className="tv__actions">
                 <button
                   type="button"
@@ -154,7 +166,7 @@ export default function Television({
           <button
             className={`tv__speaker sound-control ${playing ? 'is-playing' : ''}`}
             onClick={onToggleSound}
-            disabled={!power}
+            disabled={!power || preview}
             aria-pressed={soundOn}
             aria-label={soundOn ? 'Desligar som' : 'Ligar som'}
             title={soundOn ? 'Desligar som' : 'Ligar som'}

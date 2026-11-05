@@ -1,3 +1,5 @@
+import LoadingImage from './LoadingImage.jsx'
+
 export const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
@@ -8,7 +10,7 @@ export default function RoomCard({ room, byline, badges, actions }) {
     <li className="room-card">
       <div className="room-card__cover">
         {room.coverUrl ? (
-          <img src={room.coverUrl} alt="" loading="lazy" />
+          <LoadingImage src={room.coverUrl} loading="lazy" />
         ) : (
           <span>SEM ARTE</span>
         )}
