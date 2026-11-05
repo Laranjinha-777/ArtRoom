@@ -90,9 +90,9 @@ export default function AuthPage() {
           ({session.user.email}).
         </p>
         <div className="auth__stack">
-          <a className="form__submit" href={nextPath()}>Continuar</a>
-          <a className="form__submit form__submit--ghost" href="/publicar">Publicar uma sala</a>
-          <button className="form__submit form__submit--ghost" onClick={() => signOut()}>Sair</button>
+          <a className="btn" href={nextPath()}>Continuar</a>
+          <a className="btn btn--ghost" href="/publicar">Publicar uma sala</a>
+          <button className="btn btn--ghost" onClick={() => signOut()}>Sair</button>
         </div>
       </AuthShell>
     )
@@ -101,7 +101,7 @@ export default function AuthPage() {
   return (
     <AuthShell title={TITLES[mode]} subtitle={SUBTITLES[mode]}>
       {(mode === 'entrar' || mode === 'cadastro') && (
-        <div className="auth__tabs auth__switch" role="tablist">
+        <div className="auth__tabs auth__switch shell__tabs" role="tablist">
           <button role="tab" aria-selected={mode === 'entrar'} onClick={() => switchTo('entrar')}>Entrar</button>
           <button role="tab" aria-selected={mode === 'cadastro'} onClick={() => switchTo('cadastro')}>Criar conta</button>
         </div>
@@ -114,33 +114,33 @@ export default function AuthPage() {
   )
 }
 
-// Duas colunas: à esquerda a marca numa telinha de TV, à direita o
-// formulário. No celular a marca vira um cabeçalho compacto.
+// Duas colunas: à esquerda a tela da TV inteira, com a marca e as frases se
+// revezando; à direita o formulário. No celular a TV vira uma faixa no topo.
 function AuthShell({ title, subtitle, children }) {
   return (
     <main className="auth">
       <section className="auth__brand" aria-hidden="true">
-        <div className="auth__crt">
-          <Static />
-          <div className="auth__crt-content">
-            <span className="auth__logo">ArtRoom</span>
-            <span className="auth__tagline">arte em canais de TV</span>
-          </div>
-          <div className="tv__scanlines" />
-          <div className="tv__glass" />
+        <Static />
+        <div className="auth__crt-content">
+          <span className="auth__logo">ArtRoom</span>
+          <span className="auth__tagline">arte em canais de TV</span>
+          <ul className="auth__features">
+            <li><span>CH 01</span> Publique suas artes como um canal</li>
+            <li><span>CH 02</span> Cada sala com a sua trilha sonora</li>
+            <li><span>CH 03</span> Um link próprio para compartilhar</li>
+          </ul>
         </div>
-        <ul className="auth__features">
-          <li><span>📺</span> Publique suas artes como um canal</li>
-          <li><span>♪</span> Cada sala com a sua trilha sonora</li>
-          <li><span>🔗</span> Um link próprio para compartilhar</li>
-        </ul>
+        <div className="tv__scanlines" />
+        <div className="tv__glass" />
       </section>
 
       <section className="auth__panel">
         <div className="auth__card">
           <a className="auth__back" href="/">← Voltar para a TV</a>
-          <h1 className="auth__title">{title}</h1>
-          {subtitle && <p className="auth__subtitle">{subtitle}</p>}
+          <header className="auth__head">
+            <h1 className="auth__title">{title}</h1>
+            {subtitle && <p className="auth__subtitle">{subtitle}</p>}
+          </header>
           {children}
         </div>
       </section>
@@ -210,7 +210,7 @@ function SignInForm({ onForgot }) {
       </label>
       <button type="button" className="auth__text-btn auth__forgot" onClick={onForgot}>Esqueci minha senha</button>
       {error && <p className="form__error form__error--block">{error}</p>}
-      <button className="form__submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+      <button className="btn" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
     </form>
   )
 }
@@ -277,7 +277,7 @@ function SignUpForm({ onDone }) {
           Conta criada! Enviamos um link de confirmação para <strong>{sentTo}</strong>. Abra o e-mail (confira o spam)
           e depois entre com sua senha.
         </p>
-        <button className="form__submit" onClick={onDone}>Ir para o login</button>
+        <button className="btn" onClick={onDone}>Ir para o login</button>
       </div>
     )
   }
@@ -327,7 +327,7 @@ function SignUpForm({ onDone }) {
       </label>
 
       {error && <p className="form__error form__error--block">{error}</p>}
-      <button className="form__submit" disabled={busy}>{busy ? 'Criando conta…' : 'Criar conta'}</button>
+      <button className="btn" disabled={busy}>{busy ? 'Criando conta…' : 'Criar conta'}</button>
     </form>
   )
 }
@@ -359,7 +359,7 @@ function ForgotForm({ onBack }) {
         <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       {error && <p className="form__error form__error--block">{error}</p>}
-      <button className="form__submit" disabled={busy}>{busy ? 'Enviando…' : 'Enviar link'}</button>
+      <button className="btn" disabled={busy}>{busy ? 'Enviando…' : 'Enviar link'}</button>
       <button type="button" className="auth__text-btn" onClick={onBack}>Voltar para o login</button>
     </form>
   )
@@ -388,7 +388,7 @@ function NewPasswordForm({ hasSession }) {
     return (
       <div className="form">
         <p className="form__ok">Senha alterada.</p>
-        <a className="form__submit" href="/">Ir para a TV</a>
+        <a className="btn" href="/">Ir para a TV</a>
       </div>
     )
   }
@@ -404,7 +404,7 @@ function NewPasswordForm({ hasSession }) {
         <PasswordInput autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </label>
       {error && <p className="form__error form__error--block">{error}</p>}
-      <button className="form__submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar senha'}</button>
+      <button className="btn" disabled={busy}>{busy ? 'Salvando…' : 'Salvar senha'}</button>
     </form>
   )
 }
