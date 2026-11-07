@@ -2241,6 +2241,62 @@
   }
 }
 
+/* ---------- Páginas de texto (Sobre e Privacidade) ---------- */
+
+.prose {
+  max-width: 70ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #d8d2c6;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 14px;
+}
+
+.prose ul {
+  padding-left: 20px;
+}
+
+.prose li + li {
+  margin-top: 6px;
+}
+
+.prose h2 {
+  margin: 26px 0 8px;
+  font-size: 17px;
+  color: #f3ede3;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose strong {
+  color: #f3ede3;
+}
+
+.prose a {
+  color: var(--osd);
+  overflow-wrap: anywhere;
+}
+
+.shell__footer {
+  margin-top: 28px;
+  font-size: 13px;
+  color: #8f887e;
+  text-align: center;
+}
+
+.shell__footer a {
+  color: inherit;
+}
+
+.shell__footer a:hover {
+  color: var(--osd);
+}
+
 /* ---------- Modelo do quarto e regras (publicar) ---------- */
 
 .rules {

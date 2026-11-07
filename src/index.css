@@ -79,6 +79,15 @@ button:focus-visible {
   text-align: center;
 }
 
+.hint--links a {
+  color: inherit;
+}
+
+.hint--links a:hover {
+  opacity: 1;
+  color: var(--osd);
+}
+
 /* ---------- Palco: anúncio + TV + anúncio ---------- */
 
 .stage {

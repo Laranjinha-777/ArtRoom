@@ -269,6 +269,9 @@ export default function App({ initialSlug = null }) {
       <footer className="room__footer">
         {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
         <p className="hint">← → trocam de canal · P liga/desliga</p>
+        <p className="hint hint--links">
+          <a href="/sobre">Sobre</a> · <a href="/privacidade">Privacidade</a>
+        </p>
       </footer>
     </main>
   )

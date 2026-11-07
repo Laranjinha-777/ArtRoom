@@ -82,6 +82,9 @@ export default function AppShell({ active, title, subtitle, actions, children })
           {actions && <div className="shell__actions">{actions}</div>}
         </header>
         {children}
+        <footer className="shell__footer">
+          <a href="/sobre">Sobre</a> · <a href="/privacidade">Privacidade</a>
+        </footer>
       </main>
     </div>
   )
