@@ -11,14 +11,29 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/site.webmanifest?v=3" />
     <meta name="theme-color" content="#121014" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8831218372572742"
-     crossorigin="anonymous"></script>
+    <!-- Conta do AdSense. O script de anúncios entra só na página da TV (src/lib/adsense.js). -->
+    <meta name="google-adsense-account" content="ca-pub-8831218372572742" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Conteúdo de partida: aparece enquanto o site carrega e para quem lê a
+         página sem rodar o JavaScript. O React troca tudo isto ao abrir. -->
+    <div id="root">
+      <main class="boot">
+        <h1>ArtRoom</h1>
+        <p>
+          O ArtRoom é uma galeria de arte em forma de TV antiga. Cada sala publicada vira um canal: uma imagem de
+          quarto criada a partir do nosso modelo oficial, acompanhada de uma música escolhida pelo artista.
+        </p>
+        <p>
+          Quem visita troca de canal, curte as salas favoritas e compartilha o link de cada uma. As salas mais
+          curtidas da semana e do mês aparecem em Destaques.
+        </p>
+        <nav><a href="/destaques">Destaques</a> · <a href="/sobre">Sobre</a> · <a href="/privacidade">Privacidade</a></nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -88,6 +88,73 @@ button:focus-visible {
   color: var(--osd);
 }
 
+/* Conteúdo de partida do index.html, até o React abrir a página. */
+.boot {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18vh 20px 40px;
+  line-height: 1.6;
+  color: #d8d2c6;
+}
+
+.boot h1 {
+  font-family: 'VT323', monospace;
+  font-size: 44px;
+  color: var(--osd);
+}
+
+.boot a {
+  color: var(--osd);
+}
+
+/* Embaixo da TV, depois da primeira tela: a sala no canal e o que é o site. */
+.channel-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 28px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cfc8bc;
+}
+
+.channel-info p {
+  margin: 0 0 12px;
+}
+
+.channel-info a {
+  color: var(--osd);
+}
+
+.channel-info__eyebrow {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--osd);
+  opacity: 0.8;
+}
+
+.channel-info__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: #f3ede3;
+  overflow-wrap: anywhere;
+}
+
+.channel-info__meta {
+  color: #a39c92;
+  overflow-wrap: anywhere;
+}
+
+.channel-info__description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Palco: anúncio + TV + anúncio ---------- */
 
 .stage {

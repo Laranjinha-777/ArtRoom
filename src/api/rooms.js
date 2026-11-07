@@ -143,7 +143,7 @@ export async function getChannelsForRooms(slugs) {
   const { data, error } = await publicSupabase
     .from('rooms')
     .select(
-      `id, slug, title, published_at, likes_count,
+      `id, slug, title, description, published_at, likes_count,
        artist:profiles!artist_id ( username, instagram_username, pinterest_username ),
        artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
@@ -164,6 +164,7 @@ export async function getChannelsForRooms(slugs) {
       .map((art) => ({
         id: art.id,
         title: room.title,
+        description: room.description ?? null,
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         username: room.artist?.username ?? null,
         src: artworkPublicUrl(art.file_path),

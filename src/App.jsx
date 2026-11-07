@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
+import ChannelInfo from './components/ChannelInfo.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
 import { useRoomLike } from './hooks/useRoomLike.js'
 import { useSession } from './hooks/useSession.js'
 import { usePageVolume } from './hooks/usePageVolume.js'
+import { loadAdsense } from './lib/adsense.js'
 import { markRoomSeen } from './lib/channelOrder.js'
 import { toEmbed } from './lib/music.js'
 
@@ -203,20 +205,33 @@ export default function App({ initialSlug = null }) {
     document.title = `${current.title} · ArtRoom`
   }, [currentSlug, current?.title])
 
+  // Anúncios só depois que uma sala de verdade está na tela.
+  const hasContent = Boolean(currentSlug)
+  useEffect(() => {
+    if (hasContent) loadAdsense()
+  }, [hasContent])
+
   // Atalhos: setas trocam de canal, P liga/desliga.
   useEffect(() => {
     const onKey = (e) => {
       if (e.target instanceof Element && e.target.closest('input, textarea, [role="slider"]')) return
       if (e.key.toLowerCase() === 'p') return togglePower()
       if (!power) return
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next()
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') prev()
+      // A página agora rola (texto embaixo da TV): a seta troca de canal sem rolar.
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        next()
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault()
+        prev()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [power, next, prev, togglePower])
 
   return (
+    <>
     <main className="room">
       <AccountBar />
       <div className="stage">
@@ -274,5 +289,7 @@ export default function App({ initialSlug = null }) {
         </p>
       </footer>
     </main>
+    <ChannelInfo art={currentSlug ? current : null} />
+    </>
   )
 }
