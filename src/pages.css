@@ -1544,6 +1544,92 @@
   text-shadow: none;
 }
 
+/* Medalhas de doador e a coroa de quem apoia todo mês. */
+.award-tag--bronze {
+  background: rgba(74, 42, 20, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(205, 127, 50, 0.7);
+  color: #e39a55;
+  text-shadow: none;
+}
+
+.award-tag--prata {
+  background: rgba(58, 62, 70, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(200, 206, 214, 0.7);
+  color: #dfe4ea;
+  text-shadow: none;
+}
+
+.award-tag--ouro {
+  background: rgba(78, 58, 8, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 207, 77, 0.75);
+  color: #ffcf4d;
+  text-shadow: 0 0 6px rgba(255, 207, 77, 0.5);
+}
+
+.award-tag--diamante {
+  background: rgba(10, 58, 74, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(127, 232, 255, 0.75);
+  color: #7fe8ff;
+  text-shadow: 0 0 6px rgba(127, 232, 255, 0.6);
+}
+
+.award-tag--royal {
+  background: rgba(62, 20, 82, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 106, 0.75);
+  color: #ffd76a;
+  text-shadow: 0 0 6px rgba(255, 215, 106, 0.5);
+}
+
+.donor-code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.donor-code__value {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #0d0c0f;
+  box-shadow: inset 0 0 0 1px #3a363d;
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: var(--osd);
+  user-select: all;
+}
+
+.donation-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #121014;
+  box-shadow: inset 0 0 0 1px #2a272d;
+  font-size: 14px;
+}
+
+.donation-row__meta {
+  font-size: 12px;
+  color: #8f887e;
+  overflow-wrap: anywhere;
+}
+
+.donation-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.donation-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* A data, ao passar o mouse ou tocar. */
 .award-tag::after {
   content: attr(data-date);

@@ -55,6 +55,13 @@ export async function getBestAwards(userId) {
   return error ? [] : (data ?? [])
 }
 
+// Código para colar na mensagem da doação; só a própria conta consegue ver o dela.
+export async function getMyDonorCode() {
+  const { data, error } = await supabase.rpc('get_my_donor_code')
+  if (error) throw new Error('Não foi possível carregar o seu código.')
+  return data
+}
+
 // Dados públicos do perfil. active: false é conta suspensa ou banida, que só
 // um admin deve ver; para o resto do público ela conta como não encontrada,
 // igual às salas dela, que somem da TV.

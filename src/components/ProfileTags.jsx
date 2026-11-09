@@ -31,9 +31,26 @@ export function heldTags(role, tags) {
 const PERIOD_LABELS = { weekly: 'semanal', monthly: 'mensal' }
 const formatAwardDate = (date) => date.split('-').reverse().join('/')
 
-// Top 1 a 5 ganho na apuração de segunda-feira. A data aparece ao passar o mouse
-// ou, no celular, ao tocar (por isso o tabIndex).
+const DONOR_LABELS = { bronze: 'Bronze', prata: 'Prata', ouro: 'Ouro', diamante: 'Diamante' }
+
+// Top 1 a 5 da apuração de segunda-feira, medalha de doador ou Realeza. A data
+// aparece ao passar o mouse ou, no celular, ao tocar (por isso o tabIndex).
 function AwardTag({ award }) {
+  if (award.royal) {
+    return (
+      <span className="profile-tag award-tag award-tag--royal" tabIndex={0} data-date="Apoia todo mês" aria-label="Realeza. Apoia todo mês">
+        👑 Realeza
+      </span>
+    )
+  }
+  if (award.donor) {
+    const since = `Desde ${formatAwardDate(award.date)}`
+    return (
+      <span className={`profile-tag award-tag award-tag--${award.donor}`} tabIndex={0} data-date={since} aria-label={`Doador ${DONOR_LABELS[award.donor]}. ${since}`}>
+        {DONOR_LABELS[award.donor]}
+      </span>
+    )
+  }
   const date = `Ganha em ${formatAwardDate(award.date)}`
   return (
     <span className={`profile-tag award-tag award-tag--${award.rank}`} tabIndex={0} data-date={date} aria-label={`Top ${award.rank} ${PERIOD_LABELS[award.period]}. ${date}`}>
@@ -49,7 +66,7 @@ export default function ProfileTags({ role, tags, hidden, awards }) {
   return (
     <span className="profile-tags">
       {awards?.map((award) => (
-        <AwardTag key={award.period} award={award} />
+        <AwardTag key={award.period ?? award.donor ?? 'royal'} award={award} />
       ))}
       {visible.map((tag) => (
         <ProfileTag key={tag} tag={tag} />

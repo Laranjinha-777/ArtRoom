@@ -56,6 +56,10 @@ export function PrivacyPage() {
               <strong>Curtidas:</strong> quais salas você curtiu.
             </li>
             <li>
+              <strong>Doações:</strong> nome informado no Ko-fi, valor, moeda, data, mensagem e a conta ligada à doação.
+              Não guardamos o e-mail de quem doa.
+            </li>
+            <li>
               <strong>Dados técnicos:</strong> endereço IP, navegador e horários de acesso, registrados
               automaticamente pelos serviços que hospedam o site.
             </li>
@@ -64,7 +68,7 @@ export function PrivacyPage() {
           <h2>3. Para que usamos</h2>
           <p>
             Para criar e manter sua conta, exibir suas salas na TV e no seu perfil, montar os Destaques, proteger o site
-            contra abusos e exibir anúncios.
+            contra abusos e exibir anúncios. Para dar as medalhas e cores de quem apoia o site.
           </p>
 
           <h2>4. O que fica público</h2>
@@ -119,7 +123,8 @@ export function PrivacyPage() {
           <h2>9. Por quanto tempo guardamos</h2>
           <p>
             Os dados ficam guardados enquanto a conta existir. Ao excluir a conta, apagamos o perfil, as salas, as
-            imagens, a foto e as curtidas.
+            imagens, a foto e as curtidas. Ao excluir a conta, a doação deixa de ficar ligada a ela, mas o registro com
+            nome, valor e data é mantido para controle financeiro.
           </p>
 
           <h2>10. Mudanças nesta política</h2>

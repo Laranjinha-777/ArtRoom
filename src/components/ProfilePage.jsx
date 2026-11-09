@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
-import { removeAvatar, uploadAvatar } from '../api/profiles.js'
+import { getMyDonorCode, removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms, setRoomTextColor } from '../api/rooms.js'
 import { useProfileAwards } from '../hooks/useProfileAwards.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -58,6 +58,7 @@ export default function ProfilePage() {
       actions={<a className="btn" href="/publicar">＋ Nova sala</a>}
     >
       <ProfileEditor userId={session.user.id} email={session.user.email} />
+      <DonorCode />
       <MyRooms userId={session.user.id} />
     </AppShell>
   )
@@ -315,6 +316,29 @@ function SocialField({ network, value, onChange, parsed, placeholder }) {
         </small>
       )}
     </label>
+  )
+}
+
+// ---------------------------------------------------------------- Apoio
+
+const KOFI_PAGE = 'https://ko-fi.com/artroomm'
+
+function DonorCode() {
+  const [code, setCode] = useState(null)
+
+  useEffect(() => {
+    getMyDonorCode().then(setCode).catch(() => setCode(null))
+  }, [])
+
+  if (!code) return null
+  return (
+    <Panel title="Apoie o ArtRoom" description="Doações pelo Ko-fi rendem medalhas e cores no seu perfil.">
+      <div className="donor-code">
+        <small className="form__note">Cole este código na mensagem da doação para ela contar na sua conta:</small>
+        <code className="donor-code__value">{code}</code>
+        <a className="btn btn--sm" href={KOFI_PAGE} target="_blank" rel="noreferrer">Doar pelo Ko-fi</a>
+      </div>
+    </Panel>
   )
 }
 

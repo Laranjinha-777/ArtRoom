@@ -48,6 +48,22 @@ export async function setColorAccess(userId, access) {
   if (error) throw adminError(error)
 }
 
+export async function listDonations() {
+  const { data, error } = await supabase.rpc('admin_list_donations')
+  if (error) throw adminError(error)
+  return data
+}
+
+// username null desliga a doação da conta. brlCents acerta o valor em reais.
+export async function linkDonation(messageId, username, brlCents = null) {
+  const { error } = await supabase.rpc('admin_link_donation', {
+    p_message_id: messageId,
+    p_username: username,
+    p_brl_cents: brlCents,
+  })
+  if (error) throw adminError(error)
+}
+
 // O banco não apaga arquivos do Storage: eles saem primeiro, e a exclusão recusa
 // se sobrar algum. Se falhar no meio, é só tentar de novo.
 const REMOVE_BATCH = 500

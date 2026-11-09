@@ -5,6 +5,8 @@ import { useSession } from '../hooks/useSession.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
+import DonationsPanel from './DonationsPanel.jsx'
+import { accountAccess } from './ProfileTags.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
 import Skeleton, { RoomGridSkeleton, StatsSkeleton, UserListSkeleton } from './Skeleton.jsx'
 
@@ -61,7 +63,7 @@ export default function AdminPage() {
     return gate('Esta área é só para administradores.', null)
   }
 
-  return <AdminDashboard myId={session.user.id} />
+  return <AdminDashboard myId={session.user.id} isDev={accountAccess(profile).isDev} />
 }
 
 function useAsyncList(load) {
@@ -79,7 +81,7 @@ function useAsyncList(load) {
   return { items, error, reload }
 }
 
-function AdminDashboard({ myId }) {
+function AdminDashboard({ myId, isDev }) {
   const [tab, setTab] = useState('rooms')
   const rooms = useAsyncList(listAllRooms)
   const users = useAsyncList(listUsers)
@@ -109,9 +111,12 @@ function AdminDashboard({ myId }) {
       <div className="auth__tabs auth__switch shell__tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>Canais</button>
         <button role="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}>Contas</button>
+        {isDev && <button role="tab" aria-selected={tab === 'donations'} onClick={() => setTab('donations')}>Doações</button>}
       </div>
 
-      {tab === 'rooms' ? (
+      {tab === 'donations' ? (
+        <DonationsPanel />
+      ) : tab === 'rooms' ? (
         <RoomsPanel {...rooms} />
       ) : (
         <UsersPanel {...users} myId={myId} onDeleted={rooms.reload} />
