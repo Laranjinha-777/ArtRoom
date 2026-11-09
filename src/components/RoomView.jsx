@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { getRoomBySlug } from '../api/rooms.js'
+import { accentVars, roomColor } from '../lib/accent.js'
 import LoadingImage from './LoadingImage.jsx'
 import RoomMusicPlayer from './RoomMusicPlayer.jsx'
 import Skeleton, { SkeletonGroup } from './Skeleton.jsx'
@@ -56,7 +57,7 @@ export default function RoomView({ slug }) {
   const artist = room.artist?.username && `@${room.artist.username}`
 
   return (
-    <main className="page page--room">
+    <main className="page page--room" style={accentVars(roomColor(room))}>
       <a className="page__back" href="/">← Voltar para a TV</a>
       <h1 className="page__title">{room.title}</h1>
       {artist && <p className="room__artist">por {artist}</p>}

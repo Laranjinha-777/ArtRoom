@@ -244,9 +244,7 @@ function ProfileEditor({ userId, email }) {
         <div className="site-color">
           <h3 className="site-color__title">Cor do site</h3>
           <small className="form__note">
-            {profile.color_access === 'free'
-              ? 'Muda a cor do site para você. Também aparece para quem abrir o seu perfil.'
-              : 'Muda a cor do site para você.'}
+            Muda a cor do site para você. Quem abrir o seu perfil ou uma sala sua sem cor própria também vê essa cor.
           </small>
           <ColorChoice
             access={profile.color_access}
@@ -428,7 +426,7 @@ function MyRooms({ userId }) {
                     {colorAccess !== 'none' && (
                       <div className="room-card__color">
                         <small className="form__note">Cor da fonte na TV</small>
-                        <ColorChoice access={colorAccess} value={room.text_color} onChange={(color) => onRoomColor(room, color)} />
+                        <ColorChoice access={colorAccess} value={room.text_color} onChange={(color) => onRoomColor(room, color)} defaultLabel="Cor do perfil" />
                       </div>
                     )}
                   </>

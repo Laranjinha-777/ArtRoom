@@ -7,7 +7,8 @@ const SAVE_DELAY_MS = 350
 // Escolha de cor conforme o que a conta pode usar. value null: "Padrão".
 // access: 'orange' mostra verde e laranja; 'free' mostra também qualquer cor.
 // showDefault false: sem "Padrão", e nada escolhido conta como verde (o site).
-export default function ColorChoice({ access, value: rawValue, onChange, disabled, showDefault = true }) {
+// defaultLabel: nome da opção "sem cor própria".
+export default function ColorChoice({ access, value: rawValue, onChange, disabled, showDefault = true, defaultLabel = 'Padrão' }) {
   const [draft, setDraft] = useState(null) // cor no seletor enquanto arrasta
   const [adjusted, setAdjusted] = useState(false)
   const timer = useRef(null)
@@ -18,7 +19,7 @@ export default function ColorChoice({ access, value: rawValue, onChange, disable
 
   const value = showDefault ? rawValue : (rawValue ?? GREEN)
   const presets = [
-    ...(showDefault ? [{ hex: null, label: 'Padrão' }] : []),
+    ...(showDefault ? [{ hex: null, label: defaultLabel }] : []),
     { hex: GREEN, label: 'Verde' },
     { hex: ORANGE, label: 'Laranja' },
   ]

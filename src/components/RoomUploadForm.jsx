@@ -375,8 +375,8 @@ export default function RoomUploadForm() {
         </Panel>
 
         {profile && profile.color_access !== 'none' && (
-          <Panel title="Cor da fonte na TV" description="É a cor do texto da TV quando a sua sala estiver no canal.">
-            <ColorChoice access={profile.color_access} value={textColor} onChange={setTextColor} disabled={saving} />
+          <Panel title="Cor da fonte na TV" description="Fica fixa nesta sala, e você pode trocar depois em Minhas publicações. Em Cor do perfil, a sala acompanha a cor do seu perfil.">
+            <ColorChoice access={profile.color_access} value={textColor} onChange={setTextColor} disabled={saving} defaultLabel="Cor do perfil" />
           </Panel>
         )}
 

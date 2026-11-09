@@ -33,6 +33,14 @@ export function liftToReadable(hex) {
   return '#ffffff'
 }
 
+// A cor que uma conta está usando no perfil. null: sem cor própria, e quem olha
+// continua vendo a própria cor do site.
+export const profileColor = (profile) =>
+  (profile && profile.color_access !== 'none' && profile.accent_color) || null
+
+// A cor de uma sala: a escolhida para ela ou, sem escolha, a do perfil do dono.
+export const roomColor = (room) => room.text_color ?? profileColor(room.artist)
+
 // Variáveis CSS de uma cor, para aplicar num pedaço da página.
 export function accentVars(hex) {
   if (!hex) return undefined

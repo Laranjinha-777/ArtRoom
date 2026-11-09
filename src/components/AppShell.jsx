@@ -11,7 +11,7 @@ import { GhostTape } from './VhsTapes.jsx'
 // Moldura das páginas da conta (destaques, perfil e admin). À esquerda, uma
 // estante de madeira: a TV com a marca, o menu em fitas VHS empilhadas e a
 // foto da conta num porta-retrato. No celular a estante vira uma barra no topo.
-// accent: cor do dono da página, que vale só nela (perfil de quem pode usar qualquer cor).
+// accent: cor do dono da página, que vale só nela (perfil de outra pessoa).
 export default function AppShell({ active, title, subtitle, actions, crt = false, accent = null, children }) {
   const session = useSession()
   const profile = useProfile(session)

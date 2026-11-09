@@ -1,6 +1,7 @@
 import { ARTWORKS_BUCKET, publicSupabase, supabase } from '../lib/supabase.js'
 import { getExtension, validateArtFiles } from '../lib/rules.js'
 import { validateMusicUrl } from '../lib/music.js'
+import { roomColor } from '../lib/accent.js'
 
 // Traduz erros do Postgres/Storage para mensagens que o artista entende.
 function friendlyError(error) {
@@ -96,8 +97,8 @@ export async function getRoomBySlug(slug) {
   const { data, error } = await supabase
     .from('rooms')
     .select(
-      `id, slug, title, description, published_at,
-       artist:profiles!artist_id ( username ),
+      `id, slug, title, description, published_at, text_color,
+       artist:profiles!artist_id ( username, color_access, accent_color ),
        artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
@@ -144,7 +145,7 @@ export async function getChannelsForRooms(slugs) {
     .from('rooms')
     .select(
       `id, slug, title, published_at, likes_count, text_color,
-       artist:profiles!artist_id ( username, instagram_username, pinterest_username ),
+       artist:profiles!artist_id ( username, instagram_username, pinterest_username, color_access, accent_color ),
        artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
     )
@@ -164,7 +165,7 @@ export async function getChannelsForRooms(slugs) {
       .map((art) => ({
         id: art.id,
         title: room.title,
-        textColor: room.text_color ?? null,
+        textColor: roomColor(room),
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         username: room.artist?.username ?? null,
         src: artworkPublicUrl(art.file_path),

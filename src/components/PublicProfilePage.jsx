@@ -5,6 +5,7 @@ import { listArtistPublishedRooms, listRooms } from '../api/rooms.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useProfileAwards } from '../hooks/useProfileAwards.js'
 import { useSession } from '../hooks/useSession.js'
+import { profileColor } from '../lib/accent.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import Avatar from './Avatar.jsx'
@@ -92,7 +93,7 @@ export default function PublicProfilePage({ username }) {
   return (
     <AppShell crt
       title={`@${profile.username}`}
-      accent={profile.color_access === 'free' ? profile.accent_color : null}
+      accent={profileColor(profile)}
       actions={isOwner ? <a className="btn" href="/perfil">Editar meu perfil</a> : undefined}
     >
       <Panel>
