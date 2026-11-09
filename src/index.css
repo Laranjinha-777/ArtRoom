@@ -144,6 +144,15 @@ button:focus-visible {
   filter: brightness(1.1);
 }
 
+/* O botão do Ko-fi é preto: a borda fina o separa do fundo escuro da página. */
+.channel-info__kofi-widget {
+  min-height: 40px;
+}
+
+.channel-info__kofi-widget a.kofi-button {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
 .channel-info__title {
   margin: 0 0 8px;
   font-size: 22px;
