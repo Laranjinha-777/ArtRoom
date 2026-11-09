@@ -17,6 +17,22 @@ export function brightness(hex) {
 export const MIN_BRIGHTNESS = 0.45
 export const isReadableColor = (hex) => brightness(hex) >= MIN_BRIGHTNESS
 
+// Clareia uma cor escura misturando branco, só o necessário para dar para ler no
+// fundo preto. Assim qualquer cor do seletor pode ser usada, sem mensagem de erro.
+export function liftToReadable(hex) {
+  if (isReadableColor(hex)) return hex
+  const rgb = toRgb(hex)
+  const needed = (MIN_BRIGHTNESS - brightness(hex)) / (1 - brightness(hex))
+  // O arredondamento pode ficar um fio abaixo do mínimo; sobe até passar.
+  for (let amount = needed; amount <= 1; amount += 0.005) {
+    const mixed = `#${rgb
+      .map((channel) => Math.round(channel + (255 - channel) * amount).toString(16).padStart(2, '0'))
+      .join('')}`
+    if (isReadableColor(mixed)) return mixed
+  }
+  return '#ffffff'
+}
+
 // Variáveis CSS de uma cor, para aplicar num pedaço da página.
 export function accentVars(hex) {
   if (!hex) return undefined
