@@ -48,6 +48,13 @@ export async function removeAvatar(userId, path) {
   await supabase.storage.from(AVATARS_BUCKET).remove([path])
 }
 
+// Melhor Top semanal e mensal da conta. As tags são só enfeite: se a busca falhar,
+// o perfil abre normalmente, sem elas.
+export async function getBestAwards(userId) {
+  const { data, error } = await publicSupabase.rpc('profile_best_awards', { p_user: userId })
+  return error ? [] : (data ?? [])
+}
+
 // Dados públicos do perfil. active: false é conta suspensa ou banida, que só
 // um admin deve ver; para o resto do público ela conta como não encontrada,
 // igual às salas dela, que somem da TV.

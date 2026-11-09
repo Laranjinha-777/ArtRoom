@@ -4,14 +4,14 @@ import ProfileTags, { EDITABLE_TAGS, ProfileTag, heldTags } from './ProfileTags.
 // Tags do perfil com o botão de mudar ao lado. Um admin só consegue promover
 // outra conta a admin; uma conta Dev muda todas, menos o próprio Dev e Admin.
 // Estas regras só decidem o que aparece: quem garante é o banco.
-export default function ProfileTagsEditor({ role, tags, hidden, viewer, isSelf, targetActive, onSave }) {
+export default function ProfileTagsEditor({ role, tags, hidden, awards, viewer, isSelf, targetActive, onSave }) {
   const [draft, setDraft] = useState(null) // null: fechado; { admin, tags }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const isAdmin = role === 'admin'
   const canEdit = viewer.isDev || (viewer.isAdmin && !isAdmin && targetActive)
-  if (!canEdit) return <ProfileTags role={role} tags={tags} hidden={hidden} />
+  if (!canEdit) return <ProfileTags role={role} tags={tags} hidden={hidden} awards={awards} />
 
   // Conta suspensa ou banida não vira admin, nem por Dev.
   const blockedPromotion = !isAdmin && !targetActive
@@ -41,7 +41,7 @@ export default function ProfileTagsEditor({ role, tags, hidden, viewer, isSelf, 
 
   return (
     <>
-      <ProfileTags role={role} tags={tags} hidden={hidden} />
+      <ProfileTags role={role} tags={tags} hidden={hidden} awards={awards} />
       {!draft && (
         <button
           type="button"

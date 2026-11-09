@@ -3,13 +3,13 @@ import ProfileTags, { ProfileTag, heldTags } from './ProfileTags.jsx'
 
 // Em /perfil: a pessoa escolhe quais das próprias tags aparecem. Só muda o que os
 // outros veem; as permissões continuam as mesmas.
-export default function ProfileTagsVisibility({ role, tags, hidden, onSave }) {
+export default function ProfileTagsVisibility({ role, tags, hidden, awards, onSave }) {
   const [draft, setDraft] = useState(null) // null: fechado; lista das escondidas
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const held = heldTags(role, tags)
-  if (!held.length) return null
+  if (!held.length) return <ProfileTags role={role} tags={tags} hidden={hidden} awards={awards} />
 
   const toggle = (tag) =>
     setDraft((current) => (current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag]))
@@ -29,7 +29,7 @@ export default function ProfileTagsVisibility({ role, tags, hidden, onSave }) {
 
   return (
     <>
-      <ProfileTags role={role} tags={tags} hidden={hidden} />
+      <ProfileTags role={role} tags={tags} hidden={hidden} awards={awards} />
       {!draft && (
         <button
           type="button"

@@ -70,7 +70,7 @@ function TopList({ title, description, days }) {
                   <a className="top-row__artist" href={profileUrl(room.artist_username)} title="Ver perfil">
                     <Avatar className="top-row__avatar" username={room.artist_username} path={room.artist_avatar_path} />
                     <span className="top-row__artist-name">@{room.artist_username}</span>
-                    <ProfileTags role={room.artist_role} tags={room.artist_tags} hidden={room.artist_hidden_tags} />
+                    <ProfileTags role={room.artist_role} tags={room.artist_tags} hidden={room.artist_hidden_tags} awards={room.artist_awards} />
                   </a>
                 </span>
                 <span className="top-row__likes" aria-label={`${room.likes} curtidas`}>

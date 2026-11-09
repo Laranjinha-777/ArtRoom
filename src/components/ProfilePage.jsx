@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
 import { removeAvatar, uploadAvatar } from '../api/profiles.js'
 import { deleteRoom, listRooms } from '../api/rooms.js'
+import { useProfileAwards } from '../hooks/useProfileAwards.js'
 import { useSession } from '../hooks/useSession.js'
 import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
@@ -74,6 +75,7 @@ function ProfileEditor({ userId, email }) {
   const [saved, setSaved] = useState(false)
   const [avatarBusy, setAvatarBusy] = useState(null) // null | 'upload' | 'remove'
   const [avatarError, setAvatarError] = useState('')
+  const awards = useProfileAwards(userId)
 
   useEffect(() => {
     getProfile(userId)
@@ -176,6 +178,7 @@ function ProfileEditor({ userId, email }) {
               role={profile.role}
               tags={profile.tags}
               hidden={profile.hidden_tags}
+              awards={awards}
               onSave={async (hidden_tags) => {
                 await updateProfile(userId, { hidden_tags })
                 setProfile((current) => ({ ...current, hidden_tags }))

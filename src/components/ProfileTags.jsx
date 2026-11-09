@@ -28,12 +28,29 @@ export function heldTags(role, tags) {
   return [...(role === 'admin' ? ['admin'] : []), ...Object.keys(EDITABLE_TAGS).filter((tag) => tags?.includes(tag))]
 }
 
+const PERIOD_LABELS = { weekly: 'semanal', monthly: 'mensal' }
+const formatAwardDate = (date) => date.split('-').reverse().join('/')
+
+// Top 1 a 5 ganho na apuração de segunda-feira. A data aparece ao passar o mouse
+// ou, no celular, ao tocar (por isso o tabIndex).
+function AwardTag({ award }) {
+  const date = `Ganha em ${formatAwardDate(award.date)}`
+  return (
+    <span className={`profile-tag award-tag award-tag--${award.rank}`} tabIndex={0} data-date={date} aria-label={`Top ${award.rank} ${PERIOD_LABELS[award.period]}. ${date}`}>
+      Top {award.rank} {PERIOD_LABELS[award.period]}
+    </span>
+  )
+}
+
 // Tags ao lado do @ da pessoa, sem as que ela escondeu; nada se não sobrar nenhuma.
-export default function ProfileTags({ role, tags, hidden }) {
+export default function ProfileTags({ role, tags, hidden, awards }) {
   const visible = heldTags(role, tags).filter((tag) => !hidden?.includes(tag))
-  if (!visible.length) return null
+  if (!visible.length && !awards?.length) return null
   return (
     <span className="profile-tags">
+      {awards?.map((award) => (
+        <AwardTag key={award.period} award={award} />
+      ))}
       {visible.map((tag) => (
         <ProfileTag key={tag} tag={tag} />
       ))}

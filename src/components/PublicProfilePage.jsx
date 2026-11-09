@@ -3,6 +3,7 @@ import { setProfileAccess } from '../api/admin.js'
 import { getPublicProfile } from '../api/profiles.js'
 import { listArtistPublishedRooms, listRooms } from '../api/rooms.js'
 import { useProfile } from '../hooks/useProfile.js'
+import { useProfileAwards } from '../hooks/useProfileAwards.js'
 import { useSession } from '../hooks/useSession.js'
 import { socialUrl } from '../lib/social.js'
 import AppShell, { Panel } from './AppShell.jsx'
@@ -23,6 +24,7 @@ export default function PublicProfilePage({ username }) {
   const [error, setError] = useState('')
 
   const viewerIsAdmin = viewer?.role === 'admin'
+  const awards = useProfileAwards(profile?.id)
   const profileId = profile?.id
   const profileActive = profile?.active
 
@@ -100,6 +102,7 @@ export default function PublicProfilePage({ username }) {
                 role={profile.role}
                 tags={profile.tags}
                 hidden={profile.hidden_tags}
+                awards={awards}
                 viewer={accountAccess(viewer)}
                 isSelf={isOwner}
                 targetActive={profile.active}
