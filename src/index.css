@@ -151,12 +151,27 @@ button:focus-visible {
   text-align: center;
 }
 
-.hint--links a {
-  color: inherit;
+/* Botão do Ko-fi embaixo da TV, baixo para não encostar no videocassete. É preto:
+   a borda fina o separa do fundo escuro. */
+.kofi-widget {
+  min-height: 30px;
+  text-align: center;
 }
 
-.hint--links a:hover {
-  opacity: 1;
+.kofi-widget a.kofi-button {
+  padding: 0 12px !important;
+  line-height: 30px !important;
+  font-size: 13px !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.kofi-widget span.kofitext {
+  line-height: 30px !important;
+}
+
+.kofi-fallback {
+  align-self: center;
+  font-size: 13px;
   color: var(--osd);
 }
 
@@ -179,7 +194,7 @@ button:focus-visible {
   color: var(--osd);
 }
 
-/* Embaixo da TV, depois da primeira tela: o que é o site e o apoio pelo Ko-fi. */
+/* Embaixo da TV, depois da primeira tela: o que é o site. */
 .channel-info {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -199,30 +214,6 @@ button:focus-visible {
 
 .channel-info a {
   color: var(--osd);
-}
-
-.channel-info a.channel-info__button {
-  display: inline-block;
-  padding: 9px 16px;
-  border-radius: 8px;
-  background: var(--osd);
-  color: #121014;
-  font-weight: 700;
-  text-decoration: none;
-  transition: filter 0.15s;
-}
-
-.channel-info a.channel-info__button:hover {
-  filter: brightness(1.1);
-}
-
-/* O botão do Ko-fi é preto: a borda fina o separa do fundo escuro da página. */
-.channel-info__kofi-widget {
-  min-height: 40px;
-}
-
-.channel-info__kofi-widget a.kofi-button {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 
 .channel-info__title {

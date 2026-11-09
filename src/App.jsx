@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AccountBar from './components/AccountBar.jsx'
 import ChannelInfo from './components/ChannelInfo.jsx'
+import KofiButton from './components/KofiButton.jsx'
 import MusicEmbed from './components/MusicEmbed.jsx'
 import Television from './components/Television.jsx'
 import { useChannels } from './hooks/useChannels.js'
@@ -283,10 +284,7 @@ export default function App({ initialSlug = null }) {
       {/* Rodapé fora do fluxo, para a TV ficar no centro exato da tela. */}
       <footer className="room__footer">
         {missingSlug && <p className="hint hint--warn">Esse canal não está mais no ar. Sintonizamos outro.</p>}
-        <p className="hint">← → trocam de canal · P liga/desliga</p>
-        <p className="hint hint--links">
-          <a href="/sobre">Sobre</a> · <a href="/privacidade">Privacidade</a>
-        </p>
+        <KofiButton />
       </footer>
     </main>
     <ChannelInfo />
