@@ -2476,6 +2476,7 @@
   color: #d8d2c6;
   font: inherit;
   font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -2490,13 +2491,35 @@
   border-radius: 50%;
 }
 
-.color-choice__input {
-  width: 20px;
-  height: 20px;
+/* Com a mesma cara das bolinhas de Verde e Laranja. O seletor mais específico
+   vence o estilo geral dos campos de formulário, que esticava o quadrado. */
+.color-choice .color-choice__option input.color-choice__input {
+  flex: none;
+  width: 13px;
+  min-width: 0;
+  height: 13px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
+  box-shadow: none;
+  overflow: hidden;
+  appearance: none;
   cursor: pointer;
+}
+
+.color-choice__input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-choice__input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.color-choice__input::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
 }
 
 .site-color {
