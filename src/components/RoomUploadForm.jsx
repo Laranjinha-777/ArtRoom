@@ -6,6 +6,7 @@ import { useSession } from '../hooks/useSession.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useRoomUpload } from '../hooks/useRoomUpload.js'
 import { Panel } from './AppShell.jsx'
+import ColorChoice from './ColorChoice.jsx'
 import LoadingImage from './LoadingImage.jsx'
 import MusicStartPicker from './MusicStartPicker.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
@@ -72,6 +73,7 @@ export default function RoomUploadForm() {
   const [description, setDescription] = useState('')
   // A imagem da sala: o arquivo e, se for válida, a versão local para a prévia.
   const [art, setArt] = useState(null)
+  const [textColor, setTextColor] = useState(null)
   const [tooManyFiles, setTooManyFiles] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [power, setPower] = useState(true)
@@ -205,7 +207,7 @@ export default function RoomUploadForm() {
       })
       return
     }
-    submit({ title, description, files, music: { url: musicUrl, title: musicTitle, start: startSeconds } })
+    submit({ title, description, files, textColor, music: { url: musicUrl, title: musicTitle, start: startSeconds } })
   }
 
   const preview = (
@@ -221,6 +223,7 @@ export default function RoomUploadForm() {
                     id: art.url,
                     src: art.url,
                     title: title.trim() || 'Sua sala',
+                    textColor,
                     author: profile?.username ? `@${profile.username}` : 'você',
                     username: null,
                     instagram: profile?.instagram_username ?? null,
@@ -370,6 +373,12 @@ export default function RoomUploadForm() {
           {tooManyFiles && <small className="form__error">Cada sala só pode ter uma imagem. Escolha um arquivo só.</small>}
           {touched && !art && !tooManyFiles && <small className="form__error">Escolha a imagem da sala.</small>}
         </Panel>
+
+        {profile && profile.color_access !== 'none' && (
+          <Panel title="Cor da fonte na TV" description="É a cor do texto da TV quando a sua sala estiver no canal.">
+            <ColorChoice access={profile.color_access} value={textColor} onChange={setTextColor} disabled={saving} />
+          </Panel>
+        )}
 
         <Panel title="3 · Música" description="Ela toca enquanto a sala estiver no canal.">
           <label className="form__field">

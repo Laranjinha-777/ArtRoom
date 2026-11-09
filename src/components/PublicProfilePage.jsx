@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { setProfileAccess } from '../api/admin.js'
+import { setColorAccess, setProfileAccess } from '../api/admin.js'
 import { getPublicProfile } from '../api/profiles.js'
 import { listArtistPublishedRooms, listRooms } from '../api/rooms.js'
 import { useProfile } from '../hooks/useProfile.js'
@@ -25,6 +25,8 @@ export default function PublicProfilePage({ username }) {
 
   const viewerIsAdmin = viewer?.role === 'admin'
   const awards = useProfileAwards(profile?.id)
+  const [colorBusy, setColorBusy] = useState(false)
+  const [colorError, setColorError] = useState('')
   const profileId = profile?.id
   const profileActive = profile?.active
 
@@ -90,6 +92,7 @@ export default function PublicProfilePage({ username }) {
   return (
     <AppShell crt
       title={`@${profile.username}`}
+      accent={profile.color_access === 'free' ? profile.accent_color : null}
       actions={isOwner ? <a className="btn" href="/perfil">Editar meu perfil</a> : undefined}
     >
       <Panel>
@@ -127,6 +130,32 @@ export default function PublicProfilePage({ username }) {
             </div>
           </div>
         </div>
+        {accountAccess(viewer).isDev && (
+          <label className="color-access">
+            Cores da conta
+            <select
+              value={profile.color_access}
+              disabled={colorBusy}
+              onChange={async (e) => {
+                setColorBusy(true)
+                setColorError('')
+                try {
+                  await setColorAccess(profile.id, e.target.value)
+                  setProfile(await getPublicProfile(username))
+                } catch (err) {
+                  setColorError(err.message)
+                } finally {
+                  setColorBusy(false)
+                }
+              }}
+            >
+              <option value="none">Sem cores</option>
+              <option value="orange">Verde e laranja</option>
+              <option value="free">Qualquer cor</option>
+            </select>
+            {colorError && <span className="form__error">{colorError}</span>}
+          </label>
+        )}
         {!profile.active && (
           <p className="form__error form__error--block">
             {profile.account_status === 'banned'

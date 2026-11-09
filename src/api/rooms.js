@@ -27,7 +27,7 @@ export function artworkPublicUrl(filePath) {
 // Cria a sala como rascunho, envia as artes, grava a música e só então
 // publica (o banco recusa publicar sem arte e música). Se algo falhar no
 // meio, apaga a sala (artes e música caem em cascata) e os arquivos.
-export async function publishRoom({ title, description, files, music }, onProgress = () => {}) {
+export async function publishRoom({ title, description, files, music, textColor = null }, onProgress = () => {}) {
   const problems = validateArtFiles(files)
   const musicProblem = validateMusicUrl(music.url)
   if (musicProblem) problems.push(musicProblem)
@@ -42,7 +42,7 @@ export async function publishRoom({ title, description, files, music }, onProgre
   onProgress('Criando a sala…')
   const { data: room, error: roomError } = await supabase
     .from('rooms')
-    .insert({ title: title.trim(), description: description.trim() || null })
+    .insert({ title: title.trim(), description: description.trim() || null, text_color: textColor })
     .select('id, slug')
     .single()
   if (roomError) throw friendlyError(roomError)
@@ -143,7 +143,7 @@ export async function getChannelsForRooms(slugs) {
   const { data, error } = await publicSupabase
     .from('rooms')
     .select(
-      `id, slug, title, published_at, likes_count,
+      `id, slug, title, published_at, likes_count, text_color,
        artist:profiles!artist_id ( username, instagram_username, pinterest_username ),
        artworks ( id, file_path, title, slot ),
        room_music ( url, title, start_seconds )`,
@@ -164,6 +164,7 @@ export async function getChannelsForRooms(slugs) {
       .map((art) => ({
         id: art.id,
         title: room.title,
+        textColor: room.text_color ?? null,
         author: room.artist?.username ? `@${room.artist.username}` : 'anônimo',
         username: room.artist?.username ?? null,
         src: artworkPublicUrl(art.file_path),
@@ -184,7 +185,7 @@ export async function listRooms({ artistId } = {}) {
   let query = supabase
     .from('rooms')
     .select(
-      `id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count,
+      `id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count, text_color,
        artist:profiles!artist_id ( id, username, account_status, suspended_until ),
        artworks ( file_path, slot ),
        room_music ( title, file_path )`,
@@ -226,6 +227,12 @@ export async function listArtistPublishedRooms(artistId) {
     .order('published_at', { ascending: false })
   if (error) throw friendlyError(error)
   return data.map(toRoomCard)
+}
+
+// Cor da fonte da TV nesta sala. O banco confere se a conta pode usar a cor.
+export async function setRoomTextColor(roomId, color) {
+  const { error } = await supabase.from('rooms').update({ text_color: color }).eq('id', roomId)
+  if (error) throw friendlyError(error)
 }
 
 // Apaga os arquivos e depois a sala (artes e música caem em cascata).

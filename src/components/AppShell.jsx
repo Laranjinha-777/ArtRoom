@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { signOut } from '../api/auth.js'
+import { accentVars } from '../lib/accent.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import Avatar from './Avatar.jsx'
@@ -10,7 +11,8 @@ import { GhostTape } from './VhsTapes.jsx'
 // Moldura das páginas da conta (destaques, perfil e admin). À esquerda, uma
 // estante de madeira: a TV com a marca, o menu em fitas VHS empilhadas e a
 // foto da conta num porta-retrato. No celular a estante vira uma barra no topo.
-export default function AppShell({ active, title, subtitle, actions, crt = false, children }) {
+// accent: cor do dono da página, que vale só nela (perfil de quem pode usar qualquer cor).
+export default function AppShell({ active, title, subtitle, actions, crt = false, accent = null, children }) {
   const session = useSession()
   const profile = useProfile(session)
   const isAdmin = profile?.role === 'admin'
@@ -26,7 +28,7 @@ export default function AppShell({ active, title, subtitle, actions, crt = false
   const ghostTapes = session === undefined ? 2 : session && profile === undefined ? 1 : 0
 
   return (
-    <div className={`shell ${crt ? 'crt-room' : ''}`}>
+    <div className={`shell ${crt ? 'crt-room' : ''}`} style={accentVars(accent)}>
       <aside className="shelf">
         <div className="shelf__bay shelf__bay--tv">
           <a className="shelf__tv" href="/" aria-label="ArtRoom, voltar para a TV">

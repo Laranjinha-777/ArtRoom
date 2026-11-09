@@ -42,6 +42,12 @@ export async function setProfileAccess(userId, { admin, tags }) {
   if (error) throw adminError(error)
 }
 
+// Quem pode trocar as cores: 'none', 'orange' ou 'free'. Só conta Dev.
+export async function setColorAccess(userId, access) {
+  const { error } = await supabase.rpc('admin_set_color_access', { p_user: userId, p_access: access })
+  if (error) throw adminError(error)
+}
+
 // O banco não apaga arquivos do Storage: eles saem primeiro, e a exclusão recusa
 // se sobrar algum. Se falhar no meio, é só tentar de novo.
 const REMOVE_BATCH = 500

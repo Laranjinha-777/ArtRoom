@@ -38,7 +38,7 @@
   font-size: 44px;
   font-weight: 400;
   color: var(--osd);
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.5);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.5);
 }
 
 /* ---------- Formulário ---------- */
@@ -380,7 +380,7 @@
   font-family: 'VT323', monospace;
   color: var(--osd);
   text-align: center;
-  text-shadow: 0 0 10px rgba(125, 255, 138, 0.7), 0 0 30px rgba(125, 255, 138, 0.35);
+  text-shadow: 0 0 10px rgba(var(--osd-rgb), 0.7), 0 0 30px rgba(var(--osd-rgb), 0.35);
   animation: power-on 0.6s ease-out;
 }
 
@@ -530,7 +530,7 @@
   font-weight: 400;
   line-height: 1;
   color: var(--osd);
-  text-shadow: 0 0 10px rgba(125, 255, 138, 0.7), 0 0 26px rgba(125, 255, 138, 0.3);
+  text-shadow: 0 0 10px rgba(var(--osd-rgb), 0.7), 0 0 26px rgba(var(--osd-rgb), 0.3);
 }
 
 .auth__subtitle {
@@ -586,7 +586,7 @@
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.9),
     inset 0 0 0 1px var(--osd),
-    0 0 0 3px rgba(125, 255, 138, 0.2);
+    0 0 0 3px rgba(var(--osd-rgb), 0.2);
 }
 
 /* O preenchimento automático do navegador não pode clarear o visor. */
@@ -761,7 +761,7 @@
     0 1px 0 rgba(255, 255, 255, 0.09);
   --well-hover:
     inset 0 2px 5px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 1px rgba(125, 255, 138, 0.45),
+    inset 0 0 0 1px rgba(var(--osd-rgb), 0.45),
     0 1px 0 rgba(255, 255, 255, 0.09);
   --groove: 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.8);
   --key-font: 'VT323', monospace;
@@ -869,7 +869,7 @@
   font-family: 'VT323', monospace;
   font-size: 30px;
   color: var(--osd);
-  text-shadow: 0 0 10px rgba(125, 255, 138, 0.7), 0 0 26px rgba(125, 255, 138, 0.3);
+  text-shadow: 0 0 10px rgba(var(--osd-rgb), 0.7), 0 0 26px rgba(var(--osd-rgb), 0.3);
 }
 
 .shelf__tv-controls {
@@ -964,7 +964,7 @@
 }
 
 .shelf .tape.is-active .tape__label {
-  box-shadow: 0 0 0 2px var(--osd), 0 0 12px rgba(125, 255, 138, 0.75);
+  box-shadow: 0 0 0 2px var(--osd), 0 0 12px rgba(var(--osd-rgb), 0.75);
 }
 
 /* O nicho de baixo ocupa o que sobra, com o porta-retrato bem no meio. Quem tem
@@ -1030,7 +1030,7 @@
   font-family: 'VT323', monospace;
   font-size: 56px;
   color: var(--osd);
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.6);
 }
 
 .shelf__photo .avatar-photo {
@@ -1122,10 +1122,10 @@
   background:
     radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.12), transparent 60%),
     linear-gradient(160deg, #3a3633, #121014);
-  box-shadow: 0 0 0 2px rgba(125, 255, 138, 0.35);
+  box-shadow: 0 0 0 2px rgba(var(--osd-rgb), 0.35);
   font-family: 'VT323', monospace;
   color: var(--osd);
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.6);
 }
 
 .avatar-photo {
@@ -1163,7 +1163,7 @@
   font-weight: 400;
   line-height: 1;
   color: var(--osd);
-  text-shadow: 0 0 10px rgba(125, 255, 138, 0.7), 0 0 26px rgba(125, 255, 138, 0.3);
+  text-shadow: 0 0 10px rgba(var(--osd-rgb), 0.7), 0 0 26px rgba(var(--osd-rgb), 0.3);
   overflow-wrap: anywhere;
 }
 
@@ -1213,10 +1213,10 @@
   background: linear-gradient(180deg, #151311, #1f1c19);
   color: var(--osd);
   filter: none;
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.65);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.65);
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 1px rgba(125, 255, 138, 0.3);
+    inset 0 0 0 1px rgba(var(--osd-rgb), 0.3);
   transform: translateY(2px);
 }
 
@@ -1271,8 +1271,8 @@
   padding: 0 20px;
   border: none;
   border-radius: 0;
-  background: linear-gradient(180deg, #a6ffae, #7dff8a 14%, #58cf66);
-  color: #06240b;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--osd) 62%, #fff), var(--osd) 14%, color-mix(in srgb, var(--osd) 78%, #000));
+  color: color-mix(in srgb, var(--osd) 14%, #000);
   font-family: var(--key-font);
   font-size: 20px;
   font-weight: 400;
@@ -1282,7 +1282,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  --key-lip: #1d5a29;
+  --key-lip: color-mix(in srgb, var(--osd) 34%, #000);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     inset 0 -2px 0 rgba(0, 0, 0, 0.18),
@@ -1406,7 +1406,7 @@
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.9),
     inset 0 0 0 1px var(--osd),
-    0 0 0 3px rgba(125, 255, 138, 0.2);
+    0 0 0 3px rgba(var(--osd-rgb), 0.2);
 }
 
 .form__row {
@@ -1490,14 +1490,14 @@
   flex: none;
   padding: 1px 7px 0;
   border-radius: 4px;
-  background: rgba(20, 60, 28, 0.85);
-  box-shadow: inset 0 0 0 1px rgba(125, 255, 138, 0.45);
+  background: color-mix(in srgb, var(--osd) 22%, rgba(0, 0, 0, 0.85));
+  box-shadow: inset 0 0 0 1px rgba(var(--osd-rgb), 0.45);
   font-family: 'VT323', monospace;
   font-size: 14px;
   letter-spacing: 0.08em;
   line-height: 1.25;
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.6);
   text-transform: uppercase;
 }
 
@@ -1735,9 +1735,9 @@
   width: 24px;
   height: 24px;
   border-radius: 0;
-  background: linear-gradient(180deg, #a6ffae, #58cf66);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--osd) 62%, #fff), color-mix(in srgb, var(--osd) 78%, #000));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 2px #0b0908;
-  color: #06240b;
+  color: color-mix(in srgb, var(--osd) 14%, #000);
   font-size: 19px;
   font-weight: 700;
   line-height: 1;
@@ -1871,7 +1871,7 @@
   font-size: 42px;
   line-height: 1;
   color: var(--osd);
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.6);
 }
 
 .stat--warn .stat__value {
@@ -2101,8 +2101,8 @@
 }
 
 .badge--ok {
-  background: rgba(20, 60, 28, 0.92);
-  box-shadow: inset 0 0 0 1px rgba(125, 255, 138, 0.45);
+  background: color-mix(in srgb, var(--osd) 22%, rgba(0, 0, 0, 0.92));
+  box-shadow: inset 0 0 0 1px rgba(var(--osd-rgb), 0.45);
   color: var(--osd);
 }
 
@@ -2322,7 +2322,7 @@
   background:
     radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.7) 100%),
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 40%, rgba(125, 255, 138, 0.12), transparent 70%);
+    radial-gradient(ellipse at 50% 40%, rgba(var(--osd-rgb), 0.12), transparent 70%);
   animation: crt-flicker 5s steps(5, jump-none) infinite;
 }
 
@@ -2336,7 +2336,7 @@
   z-index: -1;
   height: 28vh;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(125, 255, 138, 0.13), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(var(--osd-rgb), 0.13), transparent);
   animation: crt-roll 8s linear infinite;
 }
 
@@ -2367,6 +2367,77 @@
   .crt-room::after {
     display: none;
   }
+}
+
+/* ---------- Escolha de cor ---------- */
+
+.color-choice__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-choice__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 6px;
+  background: #1a181c;
+  box-shadow: inset 0 0 0 1px #3a363d;
+  color: #d8d2c6;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.color-choice__option.is-selected {
+  box-shadow: inset 0 0 0 2px var(--osd);
+  color: #f3ede3;
+}
+
+.color-choice__swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.color-choice__input {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.site-color {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.site-color__title {
+  margin: 0;
+  font-size: 15px;
+  color: #f3ede3;
+}
+
+.color-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #a39c92;
+}
+
+.room-card__color {
+  width: 100%;
 }
 
 /* ---------- Páginas de texto (Sobre e Privacidade) ---------- */
@@ -2511,7 +2582,7 @@
   line-height: 1;
   color: var(--osd);
   text-align: center;
-  text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.6);
 }
 
 .top-row__cover {
@@ -2615,7 +2686,7 @@
   font-size: 21px;
   line-height: 1;
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.55);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.55);
 }
 
 .top-row__heart {
@@ -2774,7 +2845,7 @@
 
 .publish__progress span {
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.55);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.55);
 }
 
 .checklist {
@@ -2809,8 +2880,8 @@
 }
 
 .is-done .checklist__led {
-  background: radial-gradient(circle at 35% 30%, #d6ffdb, var(--osd) 55%, #3fa04b);
-  box-shadow: 0 0 8px rgba(125, 255, 138, 0.8);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--osd) 30%, #fff), var(--osd) 55%, color-mix(in srgb, var(--osd) 58%, #000));
+  box-shadow: 0 0 8px rgba(var(--osd-rgb), 0.8);
 }
 
 .publish__status {
@@ -2858,7 +2929,7 @@
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.9),
     inset 0 0 0 1px var(--osd),
-    0 0 0 3px rgba(125, 255, 138, 0.2);
+    0 0 0 3px rgba(var(--osd-rgb), 0.2);
 }
 
 /* Área de soltar os arquivos: uma bandeja rebaixada. */

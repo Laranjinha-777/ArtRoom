@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import AccentSync from './components/AccentSync.jsx'
 import AdminPage from './components/AdminPage.jsx'
 import AuthPage from './components/AuthPage.jsx'
 import HighlightsPage from './components/HighlightsPage.jsx'
@@ -9,8 +10,11 @@ import ProfilePage from './components/ProfilePage.jsx'
 import PublicProfilePage from './components/PublicProfilePage.jsx'
 import RoomUploadForm from './components/RoomUploadForm.jsx'
 import RoomView from './components/RoomView.jsx'
+import { restoreAccent } from './lib/accent.js'
 import './index.css'
 import './pages.css'
+
+restoreAccent()
 
 // Rotas mínimas, sem biblioteca de roteamento:
 //   /           → TV
@@ -59,5 +63,8 @@ function pageFor(pathname) {
 }
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>{pageFor(window.location.pathname)}</StrictMode>,
+  <StrictMode>
+    <AccentSync />
+    {pageFor(window.location.pathname)}
+  </StrictMode>,
 )

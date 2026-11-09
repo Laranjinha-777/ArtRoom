@@ -11,7 +11,9 @@
   --panel: #242226;
   --metal: #b9b3a8;
   --led: #ff4b2b;
+  /* Cor de destaque: quem pode mudá-la troca estas duas juntas (src/lib/accent.js). */
   --osd: #7dff8a;
+  --osd-rgb: 125, 255, 138;
   /* Veio de madeira: ruído SVG esticado na horizontal, por cima da cor. */
   --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.11' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0 0.02 1.7 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
@@ -79,7 +81,7 @@ button:focus-visible {
   background:
     radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse 58% 62% at 50% 48%, rgba(125, 255, 138, 0.1), transparent 72%);
+    radial-gradient(ellipse 58% 62% at 50% 48%, rgba(var(--osd-rgb), 0.1), transparent 72%);
   transition: opacity 0.6s;
   animation: room-glow 7s ease-in-out infinite alternate;
 }
@@ -93,7 +95,7 @@ button:focus-visible {
   z-index: -1;
   height: 24vh;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(125, 255, 138, 0.045), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(var(--osd-rgb), 0.045), transparent);
   animation: room-roll 14s linear infinite;
 }
 
@@ -557,7 +559,7 @@ button:focus-visible {
   align-items: flex-end;
   font-family: 'VT323', monospace;
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.7), 2px 2px 0 #000;
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.7), 2px 2px 0 #000;
   line-height: 1;
   pointer-events: none;
 }
@@ -663,7 +665,7 @@ button:focus-visible {
   font-size: max(16px, calc(var(--tv-w) * 0.02));
   line-height: 1.2;
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.6);
   white-space: nowrap;
   opacity: 0;
   transform: translate(6px, -50%);
@@ -794,12 +796,12 @@ button:focus-visible {
   bottom: -6px;
   left: 0;
   width: calc(var(--tv-w) * 0.03);
-  border: 2px solid rgba(125, 255, 138, 0.85);
+  border: 2px solid rgba(var(--osd-rgb), 0.85);
   border-left-color: transparent;
   border-top-color: transparent;
   border-bottom-color: transparent;
   border-radius: 50%;
-  box-shadow: 4px 0 8px -4px rgba(125, 255, 138, 0.6);
+  box-shadow: 4px 0 8px -4px rgba(var(--osd-rgb), 0.6);
   opacity: 0;
   transform-origin: left center;
 }
@@ -972,7 +974,7 @@ button:focus-visible {
   font-size: max(15px, calc(var(--tv-w) * 0.021));
   line-height: max(24px, calc(var(--tv-w) * 0.036));
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.75);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.75);
   white-space: nowrap;
 }
 
@@ -1159,7 +1161,7 @@ button:focus-visible {
   font-family: 'VT323', monospace;
   font-size: max(16px, calc(var(--tv-w) * 0.022));
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.7);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.7);
   pointer-events: none;
   animation: hint-blink 1.2s steps(2, jump-none) infinite;
 }
@@ -1189,7 +1191,7 @@ button:focus-visible {
   font-family: 'VT323', monospace;
   font-size: max(15px, calc(var(--tv-w) * 0.019));
   color: var(--osd);
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.6);
   opacity: 0.8;
   transition: opacity 0.2s;
 }
@@ -1250,7 +1252,7 @@ button:focus-visible {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px rgba(125, 255, 138, 0.6));
+  filter: drop-shadow(0 0 3px rgba(var(--osd-rgb), 0.6));
 }
 
 /* Aviso de "link copiado", acima dos ícones, sem cobrir o crédito. */
@@ -1264,7 +1266,7 @@ button:focus-visible {
   font-family: 'VT323', monospace;
   font-size: max(15px, calc(var(--tv-w) * 0.019));
   white-space: nowrap;
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.6);
 }
 
 .share-feedback:empty {
@@ -1292,7 +1294,7 @@ button:focus-visible {
   font-family: 'VT323', monospace;
   font-size: max(15px, calc(var(--tv-w) * 0.019));
   line-height: 1.2;
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.6);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.6);
   transform: translateY(-50%);
 }
 
@@ -1305,7 +1307,7 @@ button:focus-visible {
   aspect-ratio: 1;
   margin: -13% 0 0 -13%;
   color: var(--osd);
-  filter: drop-shadow(0 0 14px rgba(125, 255, 138, 0.85));
+  filter: drop-shadow(0 0 14px rgba(var(--osd-rgb), 0.85));
   opacity: 0;
   pointer-events: none;
   animation: like-burst 500ms ease-out forwards;
@@ -1347,7 +1349,7 @@ button:focus-visible {
   font-size: max(15px, calc(var(--tv-w) * 0.021));
   color: var(--osd);
   text-decoration: none;
-  text-shadow: 0 0 6px rgba(125, 255, 138, 0.7);
+  text-shadow: 0 0 6px rgba(var(--osd-rgb), 0.7);
   white-space: nowrap;
   transform: translateX(-50%);
 }

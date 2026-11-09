@@ -5,6 +5,7 @@ import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 import { ArtistCredit } from './SocialLinks.jsx'
 import Static from './Static.jsx'
 import Vcr from './Vcr.jsx'
+import { accentVars } from '../lib/accent.js'
 import VhsTapes from './VhsTapes.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -65,7 +66,7 @@ export default function Television({
         : 'NENHUMA ARTE PUBLICADA'
 
   return (
-    <div className="tv">
+    <div className="tv" style={accentVars(art?.textColor)}>
       {!preview && <VhsTapes />}
       <div className="tv__cabinet">
         <div className="tv__bezel">

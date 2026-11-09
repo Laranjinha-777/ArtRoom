@@ -61,7 +61,7 @@ export async function getBestAwards(userId) {
 export async function getPublicProfile(username) {
   const { data, error } = await publicSupabase
     .from('profiles')
-    .select('id, username, role, tags, hidden_tags, avatar_path, instagram_username, pinterest_username, account_status, suspended_until')
+    .select('id, username, role, tags, hidden_tags, color_access, accent_color, avatar_path, instagram_username, pinterest_username, account_status, suspended_until')
     .eq('username_key', usernameKey(username))
     .maybeSingle()
   if (error) throw new Error('Não foi possível carregar o perfil.')

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getProfile, isUsernameAvailable, updateProfile } from '../api/auth.js'
 import { removeAvatar, uploadAvatar } from '../api/profiles.js'
-import { deleteRoom, listRooms } from '../api/rooms.js'
+import { deleteRoom, listRooms, setRoomTextColor } from '../api/rooms.js'
 import { useProfileAwards } from '../hooks/useProfileAwards.js'
+import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { SOCIALS, parseSocial, socialUrl } from '../lib/social.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
@@ -10,6 +11,7 @@ import { USERNAME_HINT, cleanUsernameInput, isValidUsername, profileUrl, usernam
 import AppShell, { Panel } from './AppShell.jsx'
 import AvatarPicker from './AvatarPicker.jsx'
 import ProfileTagsVisibility from './ProfileTagsVisibility.jsx'
+import ColorChoice from './ColorChoice.jsx'
 import RoomCard from './RoomCard.jsx'
 import Skeleton, { ProfileFormSkeleton, RoomGridSkeleton } from './Skeleton.jsx'
 import { SocialIcon } from './SocialLinks.jsx'
@@ -76,6 +78,8 @@ function ProfileEditor({ userId, email }) {
   const [avatarBusy, setAvatarBusy] = useState(null) // null | 'upload' | 'remove'
   const [avatarError, setAvatarError] = useState('')
   const awards = useProfileAwards(userId)
+  const [colorBusy, setColorBusy] = useState(false)
+  const [colorError, setColorError] = useState('')
 
   useEffect(() => {
     getProfile(userId)
@@ -158,6 +162,20 @@ function ProfileEditor({ userId, email }) {
     }
   }
 
+  // Salva na hora; o aviso de perfil atualizado troca a cor do site.
+  const changeAccent = async (accent_color) => {
+    setColorBusy(true)
+    setColorError('')
+    try {
+      await updateProfile(userId, { accent_color })
+      setProfile((current) => ({ ...current, accent_color }))
+    } catch (e) {
+      setColorError(e.message)
+    } finally {
+      setColorBusy(false)
+    }
+  }
+
   const suspendedUntil = profile.account_status === 'suspended' ? new Date(profile.suspended_until) : null
   const restricted = profile.account_status === 'banned' || (suspendedUntil && suspendedUntil > new Date())
 
@@ -220,6 +238,25 @@ function ProfileEditor({ userId, email }) {
         </small>
         {avatarError && <p className="form__error form__error--block">{avatarError}</p>}
       </div>
+
+      {profile.color_access !== 'none' && (
+        <div className="site-color">
+          <h3 className="site-color__title">Cor do site</h3>
+          <small className="form__note">
+            {profile.color_access === 'free'
+              ? 'Muda a cor do site para você. Também aparece para quem abrir o seu perfil.'
+              : 'Muda a cor do site para você.'}
+          </small>
+          <ColorChoice
+            access={profile.color_access}
+            value={profile.accent_color}
+            showDefault={false}
+            disabled={colorBusy}
+            onChange={changeAccent}
+          />
+          {colorError && <p className="form__error form__error--block">{colorError}</p>}
+        </div>
+      )}
 
       {restricted && (
         <p className="form__error form__error--block">
@@ -284,6 +321,8 @@ function SocialField({ network, value, onChange, parsed, placeholder }) {
 // ---------------------------------------------------------------- Salas
 
 function MyRooms({ userId }) {
+  const session = useSession()
+  const colorAccess = useProfile(session)?.color_access ?? 'none'
   const [rooms, setRooms] = useState(null)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null)
@@ -311,6 +350,16 @@ function MyRooms({ userId }) {
       setError(e.message)
     } finally {
       setBusyId(null)
+    }
+  }
+
+  const onRoomColor = async (room, color) => {
+    setError('')
+    try {
+      await setRoomTextColor(room.id, color)
+      setRooms((current) => current.map((r) => (r.id === room.id ? { ...r, text_color: color } : r)))
+    } catch (e) {
+      setError(e.message)
     }
   }
 
@@ -352,6 +401,12 @@ function MyRooms({ userId }) {
                     <button className="btn btn--sm btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
                       {busyId === room.id ? 'Apagando…' : 'Apagar'}
                     </button>
+                    {colorAccess !== 'none' && (
+                      <div className="room-card__color">
+                        <small className="form__note">Cor da fonte na TV</small>
+                        <ColorChoice access={colorAccess} value={room.text_color} onChange={(color) => onRoomColor(room, color)} />
+                      </div>
+                    )}
                   </>
                 }
               />
