@@ -105,6 +105,9 @@ export function PrivacyPage() {
             <li>
               <strong>Google Fonts:</strong> carrega as fontes do site.
             </li>
+            <li>
+              <strong>Ko-fi:</strong> recebe as doações e carrega o botão de apoio.
+            </li>
           </ul>
 
           <h2>8. Seus direitos (LGPD)</h2>
