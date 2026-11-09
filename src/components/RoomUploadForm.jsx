@@ -22,7 +22,7 @@ const DESCRIPTION_MAX = 2000
 // formulário colado nela. Sem prévia (login, conta bloqueada), só a coluna.
 function Page({ subtitle, preview, children }) {
   return (
-    <div className={`shell shell--publish ${preview ? '' : 'is-single'}`}>
+    <div className={`shell shell--publish crt-room ${preview ? '' : 'is-single'}`}>
       {preview}
       <main className="publish__main">
         <a className="page__back" href="/">← Voltar para a TV</a>

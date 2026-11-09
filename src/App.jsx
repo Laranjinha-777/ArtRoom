@@ -289,7 +289,7 @@ export default function App({ initialSlug = null }) {
         </p>
       </footer>
     </main>
-    <ChannelInfo art={currentSlug ? current : null} />
+    <ChannelInfo />
     </>
   )
 }

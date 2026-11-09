@@ -2241,6 +2241,71 @@
   }
 }
 
+/* ---------- Efeito leve de TV antiga no fundo preto ---------- */
+
+/* As camadas ficam atrás de todo o conteúdo (z-index -1 dentro do isolate), então
+   só aparecem no fundo preto: estante, painéis, TV e textos ficam intactos. */
+.crt-room {
+  isolation: isolate;
+}
+
+/* Linhas horizontais, brilho de fósforo no centro e cantos escurecidos. */
+.crt-room::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 40%, rgba(125, 255, 138, 0.05), transparent 65%);
+  animation: crt-flicker 5s steps(5, jump-none) infinite;
+}
+
+/* Faixa clara que desce devagar, como numa tela de tubo. */
+.crt-room::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 28vh;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(125, 255, 138, 0.05), transparent);
+  animation: crt-roll 11s linear infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes crt-roll {
+  from {
+    transform: translateY(-30vh);
+  }
+  to {
+    transform: translateY(105vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-room::before {
+    animation: none;
+  }
+
+  .crt-room::after {
+    display: none;
+  }
+}
+
 /* ---------- Páginas de texto (Sobre e Privacidade) ---------- */
 
 .prose {

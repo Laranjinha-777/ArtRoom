@@ -107,7 +107,7 @@ button:focus-visible {
   color: var(--osd);
 }
 
-/* Embaixo da TV, depois da primeira tela: a sala no canal e o que é o site. */
+/* Embaixo da TV, depois da primeira tela: o que é o site e o apoio pelo Ko-fi. */
 .channel-info {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -129,29 +129,25 @@ button:focus-visible {
   color: var(--osd);
 }
 
-.channel-info__eyebrow {
-  font-family: 'VT323', monospace;
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--osd);
-  opacity: 0.8;
+.channel-info a.channel-info__button {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--osd);
+  color: #121014;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s;
+}
+
+.channel-info a.channel-info__button:hover {
+  filter: brightness(1.1);
 }
 
 .channel-info__title {
   margin: 0 0 8px;
   font-size: 22px;
   color: #f3ede3;
-  overflow-wrap: anywhere;
-}
-
-.channel-info__meta {
-  color: #a39c92;
-  overflow-wrap: anywhere;
-}
-
-.channel-info__description {
-  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 

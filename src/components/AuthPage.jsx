@@ -120,7 +120,7 @@ export default function AuthPage({ initialMode }) {
 // revezando; à direita o formulário. No celular a TV vira uma faixa no topo.
 function AuthShell({ title, subtitle, children }) {
   return (
-    <main className="auth">
+    <main className="auth crt-room">
       <section className="auth__brand" aria-hidden="true">
         <Static />
         <div className="auth__crt-content">

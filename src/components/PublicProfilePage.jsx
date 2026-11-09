@@ -51,7 +51,7 @@ export default function PublicProfilePage({ username }) {
 
   if (error && profile === undefined) {
     return (
-      <AppShell title={`@${username}`}>
+      <AppShell crt title={`@${username}`}>
         <p className="form__error form__error--block">{error}</p>
       </AppShell>
     )
@@ -60,7 +60,7 @@ export default function PublicProfilePage({ username }) {
   const checkingViewer = profile?.active === false && viewer === undefined
   if (profile === undefined || checkingViewer) {
     return (
-      <AppShell title={`@${username}`}>
+      <AppShell crt title={`@${username}`}>
         <Panel>
           <SkeletonGroup label="Carregando perfil">
             <IdentitySkeleton showEmail={false} />
@@ -74,7 +74,7 @@ export default function PublicProfilePage({ username }) {
   }
   if (!profile || (!profile.active && !viewerIsAdmin)) {
     return (
-      <AppShell title="Perfil não encontrado" subtitle="Esse perfil não existe ou não está disponível.">
+      <AppShell crt title="Perfil não encontrado" subtitle="Esse perfil não existe ou não está disponível.">
         <Panel>
           <a className="btn" href="/">Voltar para a TV</a>
         </Panel>
@@ -86,7 +86,7 @@ export default function PublicProfilePage({ username }) {
   const count = rooms?.length ?? 0
 
   return (
-    <AppShell
+    <AppShell crt
       title={`@${profile.username}`}
       actions={isOwner ? <a className="btn" href="/perfil">Editar meu perfil</a> : undefined}
     >

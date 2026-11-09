@@ -20,14 +20,14 @@ export default function ProfilePage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <AppShell active="perfil" title="Seu perfil">
+      <AppShell crt active="perfil" title="Seu perfil">
         <p className="form__error form__error--block">Supabase não configurado.</p>
       </AppShell>
     )
   }
   if (session === undefined) {
     return (
-      <AppShell active="perfil" title="Seu perfil">
+      <AppShell crt active="perfil" title="Seu perfil">
         <Panel title="Sua conta">
           <ProfileFormSkeleton />
         </Panel>
@@ -39,7 +39,7 @@ export default function ProfilePage() {
   }
   if (!session) {
     return (
-      <AppShell active="perfil" title="Seu perfil" subtitle="Entre na sua conta para ver e editar o seu perfil.">
+      <AppShell crt active="perfil" title="Seu perfil" subtitle="Entre na sua conta para ver e editar o seu perfil.">
         <Panel>
           <a className="btn" href="/entrar?next=/perfil">Entrar</a>
         </Panel>
@@ -48,7 +48,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <AppShell
+    <AppShell crt
       active="perfil"
       title="Seu perfil"
       subtitle="Seu @ e suas redes aparecem na TV junto das suas artes."

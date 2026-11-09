@@ -10,7 +10,7 @@ import { GhostTape } from './VhsTapes.jsx'
 // Moldura das páginas da conta (destaques, perfil e admin). À esquerda, uma
 // estante de madeira: a TV com a marca, o menu em fitas VHS empilhadas e a
 // foto da conta num porta-retrato. No celular a estante vira uma barra no topo.
-export default function AppShell({ active, title, subtitle, actions, children }) {
+export default function AppShell({ active, title, subtitle, actions, crt = false, children }) {
   const session = useSession()
   const profile = useProfile(session)
   const isAdmin = profile?.role === 'admin'
@@ -26,7 +26,7 @@ export default function AppShell({ active, title, subtitle, actions, children })
   const ghostTapes = session === undefined ? 2 : session && profile === undefined ? 1 : 0
 
   return (
-    <div className="shell">
+    <div className={`shell ${crt ? 'crt-room' : ''}`}>
       <aside className="shelf">
         <div className="shelf__bay shelf__bay--tv">
           <a className="shelf__tv" href="/" aria-label="ArtRoom, voltar para a TV">

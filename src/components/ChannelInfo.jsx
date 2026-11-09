@@ -1,25 +1,11 @@
-import { profileUrl } from '../lib/username.js'
+const KOFI_URL = 'https://ko-fi.com/artroomm'
 
-// Texto embaixo da TV, logo abaixo da primeira tela: a sala que está no canal e
-// o que é o ArtRoom. Dá conteúdo à página para quem lê (e para o Google, que
-// não mostra anúncios em telas sem conteúdo).
-export default function ChannelInfo({ art }) {
+// Rodapé embaixo da TV, logo abaixo da primeira tela: o que é o ArtRoom à
+// esquerda e o apoio pelo Ko-fi à direita. Dá conteúdo à página para quem lê (e
+// para o Google, que não mostra anúncios em telas sem conteúdo).
+export default function ChannelInfo() {
   return (
-    <section className="channel-info" aria-label="Sobre o canal">
-      {art && (
-        <article className="channel-info__room">
-          <p className="channel-info__eyebrow">Agora no canal</p>
-          <h2 className="channel-info__title">{art.title}</h2>
-          <p className="channel-info__meta">
-            por{' '}
-            {art.username ? <a href={profileUrl(art.username)}>{art.author}</a> : art.author}
-            {art.music?.title && <> · ♪ {art.music.title}</>}
-          </p>
-          {art.description && <p className="channel-info__description">{art.description}</p>}
-          <a className="channel-info__link" href={`/r/${art.slug}`}>Ver a página da sala</a>
-        </article>
-      )}
-
+    <section className="channel-info" aria-label="Sobre o ArtRoom">
       <div className="channel-info__about">
         <h2 className="channel-info__title">O que é o ArtRoom</h2>
         <p>
@@ -33,6 +19,14 @@ export default function ChannelInfo({ art }) {
         <p>
           <a href="/sobre">Saiba mais</a> · <a href="/privacidade">Privacidade</a>
         </p>
+      </div>
+
+      <div className="channel-info__kofi">
+        <h2 className="channel-info__title">Apoie o ArtRoom</h2>
+        <p>Gostou do projeto? Você pode apoiar o site com uma doação pelo Ko-fi.</p>
+        <a className="channel-info__button" href={KOFI_URL} target="_blank" rel="noreferrer">
+          Apoiar no Ko-fi
+        </a>
       </div>
     </section>
   )

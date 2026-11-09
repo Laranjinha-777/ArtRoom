@@ -20,7 +20,7 @@ export default function HighlightsPage() {
   const current = SECTIONS[section]
 
   return (
-    <AppShell active="destaques" title="Destaques" subtitle="As salas mais curtidas do ArtRoom.">
+    <AppShell crt active="destaques" title="Destaques" subtitle="As salas mais curtidas do ArtRoom.">
       <div className="auth__tabs auth__switch shell__tabs" role="tablist">
         {Object.entries(SECTIONS).map(([id, { label }]) => (
           <button key={id} role="tab" aria-selected={section === id} onClick={() => setSection(id)}>
