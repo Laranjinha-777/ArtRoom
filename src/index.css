@@ -62,6 +62,78 @@ button:focus-visible {
   padding: 36px 16px;
 }
 
+/* Atrás da TV, bem de leve: a luz da tela no ambiente, linhas de varredura e
+   uma faixa que desce devagar. Fica atrás de tudo (z-index -1 dentro do isolate)
+   e só na primeira tela da página. Com a TV desligada, a luz some. */
+.room--glow {
+  isolation: isolate;
+  overflow: clip;
+}
+
+.room--glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse 58% 62% at 50% 48%, rgba(125, 255, 138, 0.1), transparent 72%);
+  transition: opacity 0.6s;
+  animation: room-glow 7s ease-in-out infinite alternate;
+}
+
+.room--glow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 24vh;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(125, 255, 138, 0.045), transparent);
+  animation: room-roll 14s linear infinite;
+}
+
+.room--glow.is-off::before {
+  animation: none;
+  opacity: 0.35;
+}
+
+.room--glow.is-off::after {
+  display: none;
+}
+
+@keyframes room-glow {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.72;
+  }
+}
+
+@keyframes room-roll {
+  from {
+    transform: translateY(-26vh);
+  }
+  to {
+    transform: translateY(102vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room--glow::before {
+    animation: none;
+  }
+
+  .room--glow::after {
+    display: none;
+  }
+}
+
 .room__footer {
   position: absolute;
   left: 16px;

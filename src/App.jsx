@@ -232,7 +232,7 @@ export default function App({ initialSlug = null }) {
 
   return (
     <>
-    <main className="room">
+    <main className={`room room--glow ${power ? '' : 'is-off'}`}>
       <AccountBar />
       <div className="stage">
         {/* Laterais reservadas para anúncios. O nome não tem "ad" de
