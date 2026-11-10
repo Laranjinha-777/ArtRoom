@@ -52,42 +52,49 @@ export default function HighlightsPage() {
 function TopRound({ period, podium, reset }) {
   const [round, setRound] = useState(null)
   const [top, setTop] = useState(null)
-  const [rooms, setRooms] = useState(null)
-  const [hasMore, setHasMore] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
   const [winners, setWinners] = useState(null)
+  const [page, setPage] = useState(0)
+  const [rooms, setRooms] = useState(null)
+  const [hasNext, setHasNext] = useState(false)
   const [error, setError] = useState('')
+  const [roomsError, setRoomsError] = useState('')
 
   useEffect(() => {
     if (!isSupabaseConfigured) return setError('Supabase não configurado.')
-    Promise.all([
-      getTopRoundWindow(period),
-      getTopRound(period, 3),
-      getRoundRooms(period, PAGE_SIZE + 1, 0),
-      getLastTopRound(period),
-    ])
-      .then(([roundWindow, podiumRooms, firstPage, last]) => {
+    Promise.all([getTopRoundWindow(period), getTopRound(period, 3), getLastTopRound(period)])
+      .then(([roundWindow, podiumRooms, last]) => {
         setRound(roundWindow)
         setTop(podiumRooms)
-        setRooms(firstPage.slice(0, PAGE_SIZE))
-        setHasMore(firstPage.length > PAGE_SIZE)
         setWinners(last)
       })
       .catch(() => setError('Não foi possível carregar o ranking.'))
   }, [period])
 
-  const loadMore = () => {
-    setLoadingMore(true)
-    getRoundRooms(period, PAGE_SIZE + 1, rooms.length)
-      .then((page) => {
-        setRooms((current) => [...current, ...page.slice(0, PAGE_SIZE)])
-        setHasMore(page.length > PAGE_SIZE)
+  // Cada página traz PAGE_SIZE salas; pedir uma a mais diz se existe a próxima.
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let current = true
+    setRooms(null)
+    setRoomsError('')
+    getRoundRooms(period, PAGE_SIZE + 1, page * PAGE_SIZE)
+      .then((data) => {
+        if (!current) return
+        setRooms(data.slice(0, PAGE_SIZE))
+        setHasNext(data.length > PAGE_SIZE)
       })
-      .catch(() => setError('Não foi possível carregar mais salas.'))
-      .finally(() => setLoadingMore(false))
+      .catch(() => current && setRoomsError('Não foi possível carregar as salas.'))
+    return () => {
+      current = false
+    }
+  }, [period, page])
+
+  const goToPage = (next) => {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const roundText = round ? `De ${roundTime.format(round.start)} até ${roundTime.format(round.end)}.` : ''
+  const firstPage = page === 0
 
   return (
     <>
@@ -96,26 +103,8 @@ function TopRound({ period, podium, reset }) {
         {!error && <Podium rooms={top} />}
       </Panel>
 
-      <Panel
-        title="Todas as salas"
-        description={`Curtidas dadas nesta rodada. O placar zera ${reset}, e as curtidas de sempre continuam na sala.`}
-      >
-        {!rooms && !error && <TopListSkeleton />}
-        {rooms?.length === 0 && (
-          <div className="empty">
-            <p>Nenhuma sala no ar ainda.</p>
-            <a className="btn btn--sm" href="/publicar">Publicar sala</a>
-          </div>
-        )}
-        {rooms?.length > 0 && <TopRows rooms={rooms} />}
-        {hasMore && (
-          <button type="button" className="btn btn--sm top-more" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? 'Carregando…' : 'Mostrar mais salas'}
-          </button>
-        )}
-      </Panel>
-
-      {winners?.length > 0 && (
+      {/* Os vencedores da rodada passada ficam só na primeira página. */}
+      {firstPage && winners?.length > 0 && (
         <Panel
           title="Vencedores da última rodada"
           description={`Apuração de ${awardDay.format(new Date(`${winners[0].award_date}T12:00:00Z`))}. Os 5 primeiros ganham a tag de Top.`}
@@ -123,12 +112,39 @@ function TopRound({ period, podium, reset }) {
           <TopRows rooms={winners} />
         </Panel>
       )}
-      {winners?.length === 0 && round && (
+      {firstPage && winners?.length === 0 && round && (
         <Panel
           title="Vencedores da última rodada"
           description={`A primeira apuração será em ${roundTime.format(round.end)}. Os 5 primeiros ganham a tag de Top.`}
         />
       )}
+
+      <Panel
+        title={firstPage ? 'Todas as salas' : `Todas as salas · página ${page + 1}`}
+        description={`Curtidas dadas nesta rodada. O placar zera ${reset}, e as curtidas de sempre continuam na sala.`}
+      >
+        {roomsError && <p className="form__error form__error--block">{roomsError}</p>}
+        {!rooms && !roomsError && <TopListSkeleton />}
+        {rooms?.length === 0 && firstPage && (
+          <div className="empty">
+            <p>Nenhuma sala no ar ainda.</p>
+            <a className="btn btn--sm" href="/publicar">Publicar sala</a>
+          </div>
+        )}
+        {rooms?.length === 0 && !firstPage && <p className="panel__description">Não há mais salas nesta lista.</p>}
+        {rooms?.length > 0 && <TopRows rooms={rooms} start={page * PAGE_SIZE} />}
+        {(page > 0 || hasNext) && (
+          <nav className="top-pager" aria-label="Páginas da lista de salas">
+            <button type="button" className="btn btn--sm" onClick={() => goToPage(page - 1)} disabled={page === 0 || !rooms}>
+              ← Página anterior
+            </button>
+            <span className="top-pager__page">Página {page + 1}</span>
+            <button type="button" className="btn btn--sm" onClick={() => goToPage(page + 1)} disabled={!hasNext || !rooms}>
+              Próxima página →
+            </button>
+          </nav>
+        )}
+      </Panel>
     </>
   )
 }
@@ -189,7 +205,8 @@ function Podium({ rooms }) {
   )
 }
 
-function TopRows({ rooms }) {
+// start: quantas salas vieram nas páginas anteriores (a numeração continua).
+function TopRows({ rooms, start = 0 }) {
   return (
     <ol className="top-list">
       {rooms.map((room, index) => (
@@ -197,7 +214,7 @@ function TopRows({ rooms }) {
           {/* Um link não pode ficar dentro de outro: o da sala se estica por
               CSS para cobrir a linha, e o do @ fica por cima dele. */}
           <div className="top-row">
-            <span className="top-row__rank">{room.rank ?? index + 1}</span>
+            <span className="top-row__rank">{room.rank ?? start + index + 1}</span>
             <span className="top-row__cover">
               {room.coverUrl && <LoadingImage src={room.coverUrl} loading="lazy" />}
             </span>

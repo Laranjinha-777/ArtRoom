@@ -2973,8 +2973,25 @@
   }
 }
 
-.top-more {
-  align-self: center;
+/* Botões de página embaixo da lista de salas dos Destaques. */
+.top-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding-top: 6px;
+}
+
+.top-pager__page {
+  padding: 4px 10px 3px;
+  border-radius: 2px;
+  background: #050505;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #2a2723;
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--osd);
+  text-shadow: 0 0 8px rgba(var(--osd-rgb), 0.6);
 }
 
 /* ---------- Pódio dos Destaques ---------- */
