@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import { SITE_URL } from '../lib/site.js'
 
-// Link da TV já sintonizada numa sala: /tv/<slug>.
-export const channelUrl = (slug) => `${window.location.origin}/tv/${slug}`
+// Link da TV já sintonizada numa sala, sempre no domínio oficial, que é o que
+// gera a miniatura no WhatsApp e nos outros apps (api/room-preview.js).
+export const channelUrl = (slug) => `${SITE_URL}/tv/${slug}`
 
 // No celular abre o menu de compartilhar do sistema; no computador copia.
+// Vai só o link: o nome e a imagem da sala já aparecem na miniatura.
 // iconOnly: só o ícone, com o rótulo para leitor de tela e o aviso de
 // "copiado" num balão ao lado.
-export default function ShareLinkButton({ url, title, className = '', label = 'Compartilhar canal', iconOnly = false }) {
+export default function ShareLinkButton({ url, className = '', label = 'Compartilhar canal', iconOnly = false }) {
   const [feedback, setFeedback] = useState('')
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export default function ShareLinkButton({ url, title, className = '', label = 'C
   const onClick = async () => {
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title: `ArtRoom · ${title}`, url })
+        await navigator.share({ url })
         return
       }
       await navigator.clipboard.writeText(url)

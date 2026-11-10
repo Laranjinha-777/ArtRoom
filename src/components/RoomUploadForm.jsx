@@ -271,7 +271,7 @@ export default function RoomUploadForm() {
         <Panel title="Sala publicada!" description="Este é o link do seu canal na TV.">
           <a className="form__link" href={link}>{link}</a>
           <div className="auth__links">
-            <ShareLinkButton className="btn" url={link} title={title} label="Copiar link" />
+            <ShareLinkButton className="btn" url={link} label="Copiar link" />
             <a className="btn btn--ghost" href={link}>Ver na TV</a>
           </div>
         </Panel>

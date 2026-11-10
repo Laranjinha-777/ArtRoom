@@ -122,7 +122,7 @@ export default function Television({
                   <HeartIcon filled={like.liked} />
                   {like.count > 0 && <span className="tv__like-count">{like.count}</span>}
                 </button>
-                <ShareLinkButton className="tv__action" url={channelUrl(art.slug)} title={art.title} iconOnly />
+                <ShareLinkButton className="tv__action" url={channelUrl(art.slug)} iconOnly />
                 <ReportRoomButton className="tv__action" roomId={art.roomId} slug={art.slug} owner={art.username} iconOnly />
               </div>
             )}
