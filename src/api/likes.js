@@ -37,17 +37,18 @@ export async function unlikeRoom(roomId, userId) {
 // supabase/migrations/20261110194516_top_rounds.sql.
 const withCover = (room) => ({ ...room, coverUrl: room.cover_path ? artworkPublicUrl(room.cover_path) : null })
 
-// Começo e fim da rodada atual.
-export async function getTopRoundWindow(period) {
-  const { data, error } = await publicSupabase.rpc('top_round', { p_period: period, p_back: 0 })
+// Começo e fim de uma rodada. back = 0: a atual; 1: a que acabou por último.
+export async function getTopRoundWindow(period, back = 0) {
+  const { data, error } = await publicSupabase.rpc('top_round', { p_period: period, p_back: back })
   if (error) throw error
   const [round] = data
   return { start: new Date(round.round_start), end: new Date(round.round_end) }
 }
 
-// Ranking ao vivo da rodada atual.
-export async function getTopRound(period, limit = 10) {
-  const { data, error } = await publicSupabase.rpc('get_top_round', { p_period: period, p_limit: limit })
+// Pódio da última rodada apurada (quem ganhou as tags de Top 1 a 3), com o
+// lugar em `place`. Sala fora do ar vem sem slug.
+export async function getRoundPodium(period) {
+  const { data, error } = await publicSupabase.rpc('get_round_podium', { p_period: period })
   if (error) throw error
   return data.map(withCover)
 }

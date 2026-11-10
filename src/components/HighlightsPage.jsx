@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getLastTopRound, getRoundRooms, getTopRound, getTopRoundWindow } from '../api/likes.js'
+import { getLastTopRound, getRoundPodium, getRoundRooms, getTopRoundWindow } from '../api/likes.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
@@ -11,10 +11,12 @@ import ProfileTags from './ProfileTags.jsx'
 import Static from './Static.jsx'
 
 // O Top é em rodadas: só contam as curtidas dadas dentro da rodada, e no
-// fechamento os 5 primeiros ganham a tag. As curtidas não são apagadas.
+// fechamento o pódio ganha as tags de Top 1 a 3. As curtidas não são apagadas.
+// O pódio mostra os ganhadores da rodada que já fechou; a lista de salas, o
+// placar ao vivo da rodada atual.
 const SECTIONS = {
-  semanal: { label: 'Top semanal', period: 'weekly', podium: 'Pódio da semana', reset: 'toda segunda às 18:00' },
-  mensal: { label: 'Top mensal', period: 'monthly', podium: 'Pódio do mês', reset: 'todo dia 30 às 18:00 (ou no último dia do mês)' },
+  semanal: { label: 'Top semanal', period: 'weekly', podium: 'Pódio da semana passada', reset: 'toda segunda às 18:00' },
+  mensal: { label: 'Top mensal', period: 'monthly', podium: 'Pódio do mês passado', reset: 'todo dia 30 às 18:00 (ou no último dia do mês)' },
 }
 
 const PAGE_SIZE = 30
@@ -30,8 +32,8 @@ const roundTime = new Intl.DateTimeFormat('pt-BR', {
 
 const awardDay = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long' })
 
-// /destaques: pódio da rodada atual, todas as salas com o placar da rodada e
-// os vencedores da rodada passada.
+// /destaques: pódio e vencedores da rodada passada e todas as salas com o
+// placar ao vivo da rodada atual.
 export default function HighlightsPage() {
   const [section, setSection] = useState('semanal')
 
@@ -51,6 +53,7 @@ export default function HighlightsPage() {
 
 function TopRound({ period, podium, reset }) {
   const [round, setRound] = useState(null)
+  const [lastRound, setLastRound] = useState(null)
   const [top, setTop] = useState(null)
   const [winners, setWinners] = useState(null)
   const [page, setPage] = useState(0)
@@ -61,9 +64,10 @@ function TopRound({ period, podium, reset }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured) return setError('Supabase não configurado.')
-    Promise.all([getTopRoundWindow(period), getTopRound(period, 3), getLastTopRound(period)])
-      .then(([roundWindow, podiumRooms, last]) => {
+    Promise.all([getTopRoundWindow(period), getTopRoundWindow(period, 1), getRoundPodium(period), getLastTopRound(period)])
+      .then(([roundWindow, lastWindow, podiumRooms, last]) => {
         setRound(roundWindow)
+        setLastRound(lastWindow)
         setTop(podiumRooms)
         setWinners(last)
       })
@@ -93,12 +97,17 @@ function TopRound({ period, podium, reset }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const roundText = round ? `De ${roundTime.format(round.start)} até ${roundTime.format(round.end)}.` : ''
   const firstPage = page === 0
+  let podiumText = ''
+  if (top?.length > 0 && lastRound) {
+    podiumText = `Ganhadores da rodada de ${roundTime.format(lastRound.start)} até ${roundTime.format(lastRound.end)}, que levaram as tags de Top 1 a 3.`
+  } else if (top?.length === 0 && round) {
+    podiumText = `Ainda não houve apuração. O primeiro pódio sai em ${roundTime.format(round.end)}.`
+  }
 
   return (
     <>
-      <Panel title={podium} description={`${roundText} Cada artista entra no pódio com uma sala.`.trim()}>
+      <Panel title={podium} description={podiumText}>
         {error && <p className="form__error form__error--block">{error}</p>}
         {!error && <Podium rooms={top} />}
       </Panel>
@@ -112,16 +121,10 @@ function TopRound({ period, podium, reset }) {
           <TopRows rooms={winners} />
         </Panel>
       )}
-      {firstPage && winners?.length === 0 && round && (
-        <Panel
-          title="Vencedores da última rodada"
-          description={`A primeira apuração será em ${roundTime.format(round.end)}. O pódio ganha as tags de Top 1 a 3.`}
-        />
-      )}
 
       <Panel
         title={firstPage ? 'Todas as salas' : `Todas as salas · página ${page + 1}`}
-        description={`Curtidas dadas nesta rodada. O placar zera ${reset}, e as curtidas de sempre continuam na sala.`}
+        description={`Placar ao vivo da rodada atual${round ? `, que fecha em ${roundTime.format(round.end)}` : ''} e decide o próximo pódio. Só contam curtidas dadas nesta rodada: o placar zera ${reset}, e as curtidas de sempre continuam na sala.`}
       >
         {roomsError && <p className="form__error form__error--block">{roomsError}</p>}
         {!rooms && !roomsError && <TopListSkeleton />}
@@ -149,8 +152,8 @@ function TopRound({ period, podium, reset }) {
   )
 }
 
-// Os 3 primeiros em degraus: o 2º à esquerda, o 1º no meio e o 3º à direita.
-// Lugar sem sala fica como vaga aberta.
+// Os 3 ganhadores em degraus: o 2º à esquerda, o 1º no meio e o 3º à direita.
+// Lugar sem ganhador fica como vaga aberta.
 function Podium({ rooms }) {
   if (!rooms) {
     return (
@@ -172,7 +175,7 @@ function Podium({ rooms }) {
   return (
     <ol className="podium">
       {[1, 2, 3].map((place) => {
-        const room = rooms[place - 1]
+        const room = rooms.find((winner) => winner.place === place)
         return (
           <li key={place} className={`podium__spot podium__spot--${place} ${room ? '' : 'podium__spot--empty'}`}>
             <div className="podium__card">
@@ -181,15 +184,21 @@ function Podium({ rooms }) {
               </span>
               {room ? (
                 <>
-                  <a className="podium__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
+                  {room.slug ? (
+                    <a className="podium__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
+                  ) : (
+                    <span className="podium__room top-row__room--off">Sala fora do ar</span>
+                  )}
                   <a className="podium__artist" href={profileUrl(room.artist_username)} title="Ver perfil">
                     <Avatar className="podium__avatar" username={room.artist_username} path={room.artist_avatar_path} />
                     <span className="podium__artist-name">@{room.artist_username}</span>
                   </a>
-                  <span className="top-row__likes podium__likes" aria-label={`${room.likes} curtidas na rodada`}>
-                    <HeartIcon filled className="top-row__heart" />
-                    {room.likes}
-                  </span>
+                  {room.likes != null && (
+                    <span className="top-row__likes podium__likes" aria-label={`${room.likes} curtidas na rodada`}>
+                      <HeartIcon filled className="top-row__heart" />
+                      {room.likes}
+                    </span>
+                  )}
                 </>
               ) : (
                 <span className="podium__open">Vaga aberta</span>
