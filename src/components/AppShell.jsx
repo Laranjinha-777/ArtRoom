@@ -1,10 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useState } from 'react'
 import { signOut } from '../api/auth.js'
 import { accentVars } from '../lib/accent.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import Avatar from './Avatar.jsx'
-import Skeleton from './Skeleton.jsx'
 import Static from './Static.jsx'
 import { GhostTape } from './VhsTapes.jsx'
 
@@ -63,15 +62,22 @@ export default function AppShell({ active, title, subtitle, actions, crt = false
           ))}
         </nav>
 
+        {/* Nicho baixo no pé da estante: a foto da conta e o botão de sair. */}
         <div className="shelf__bay shelf__bay--frame">
           {session === undefined && (
             <div className="shelf__account" aria-hidden="true">
               <span className="shelf__frame">
                 <span className="shelf__photo skeleton" />
               </span>
+              <span className="shelf__wood-btn shelf__wood-btn--ghost" />
             </div>
           )}
           {session && <AccountFrame profile={profile} isAdmin={isAdmin} />}
+          {session === null && (
+            <div className="shelf__account shelf__account--guest">
+              <a className="shelf__wood-btn" href="/entrar">Entrar</a>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -92,65 +98,31 @@ export default function AppShell({ active, title, subtitle, actions, crt = false
   )
 }
 
-// Porta-retrato com a foto da conta. O nome e o Sair só aparecem ao clicar.
+// Porta-retrato com a foto da conta (leva ao perfil) e, ao lado, o botão de
+// madeira para sair.
 function AccountFrame({ profile, isAdmin }) {
-  const [open, setOpen] = useState(false)
-  const wrapper = useRef(null)
-  const button = useRef(null)
-  const menuId = useId()
+  const [leaving, setLeaving] = useState(false)
+  const who = profile?.username ? `@${profile.username}${isAdmin ? ' · Administrador' : ''}` : 'Sua conta'
 
-  useEffect(() => {
-    if (!open) return
-    const closeOutside = (event) => {
-      if (!wrapper.current?.contains(event.target)) setOpen(false)
-    }
-    const closeOnEscape = (event) => {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      button.current?.focus()
-    }
-    document.addEventListener('pointerdown', closeOutside)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [open])
+  const leave = () => {
+    setLeaving(true)
+    signOut()
+      .then(() => window.location.assign('/'))
+      .catch(() => setLeaving(false))
+  }
 
   return (
-    <div className="shelf__account" ref={wrapper}>
-      <button
-        ref={button}
-        type="button"
-        className="shelf__frame"
-        aria-label={profile?.username ? `Menu da conta @${profile.username}` : 'Menu da conta'}
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((value) => !value)}
-      >
+    <div className="shelf__account">
+      <a className="shelf__frame" href="/perfil" title={who} aria-label={`Seu perfil, ${who}`}>
         {profile === undefined ? (
           <span className="shelf__photo skeleton" />
         ) : (
           <Avatar className="shelf__photo" username={profile?.username} path={profile?.avatar_path} />
         )}
+      </a>
+      <button type="button" className="shelf__wood-btn" onClick={leave} disabled={leaving}>
+        {leaving ? 'Saindo…' : 'Sair'}
       </button>
-
-      <div className="shelf__menu" id={menuId} hidden={!open}>
-        {profile === undefined ? (
-          <>
-            <Skeleton className="skeleton--text" width="80%" />
-            <Skeleton className="skeleton--small" width="55%" />
-          </>
-        ) : (
-          <>
-            <strong>@{profile?.username ?? '?'}</strong>
-            <small>{isAdmin ? 'Administrador' : 'Artista'}</small>
-          </>
-        )}
-        <button type="button" onClick={() => signOut().then(() => window.location.assign('/'))}>
-          Sair
-        </button>
-      </div>
     </div>
   )
 }
