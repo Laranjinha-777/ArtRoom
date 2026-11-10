@@ -200,7 +200,7 @@ export async function listRooms({ artistId } = {}) {
   return data.map(toRoomCard)
 }
 
-function toRoomCard(room) {
+export function toRoomCard(room) {
   const arts = [...room.artworks].sort((a, b) => a.slot - b.slot)
   const cover = arts[0]
   const music = Array.isArray(room.room_music) ? room.room_music[0] : room.room_music
@@ -233,6 +233,14 @@ export async function listArtistPublishedRooms(artistId) {
 // Cor da fonte da TV nesta sala. O banco confere se a conta pode usar a cor.
 export async function setRoomTextColor(roomId, color) {
   const { error } = await supabase.from('rooms').update({ text_color: color }).eq('id', roomId)
+  if (error) throw friendlyError(error)
+}
+
+// O banco preenche quem denunciou e aceita uma denúncia pendente por pessoa e sala.
+export async function reportRoom(roomId, reason) {
+  const { error } = await supabase.from('reports').insert({ room_id: roomId, reason })
+  if (error?.code === '23505') throw new Error('Você já denunciou esta sala. A denúncia está em análise.')
+  if (error?.code === '42501') throw new Error('Não foi possível enviar: esta sala saiu do ar ou sua conta está restrita.')
   if (error) throw friendlyError(error)
 }
 

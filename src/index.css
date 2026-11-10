@@ -1255,6 +1255,20 @@ button:focus-visible {
   filter: drop-shadow(0 0 3px rgba(var(--osd-rgb), 0.6));
 }
 
+/* No celular o nome e as redes do artista ocupam a última linha inteira: os três
+   ícones sobem e encolhem para caber entre ela e o aviso de som. */
+@media (max-width: 700px) {
+  .tv__actions {
+    bottom: calc(6% + 30px);
+    gap: 4px;
+  }
+
+  .tv__action {
+    width: 30px;
+    height: 30px;
+  }
+}
+
 /* Aviso de "link copiado", acima dos ícones, sem cobrir o crédito. */
 .share-feedback {
   position: absolute;

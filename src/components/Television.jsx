@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import HeartIcon from './HeartIcon.jsx'
 import Knob from './Knob.jsx'
+import ReportRoomButton from './ReportRoomButton.jsx'
 import ShareLinkButton, { channelUrl } from './ShareLinkButton.jsx'
 import { ArtistCredit } from './SocialLinks.jsx'
 import Static from './Static.jsx'
@@ -122,6 +123,7 @@ export default function Television({
                   {like.count > 0 && <span className="tv__like-count">{like.count}</span>}
                 </button>
                 <ShareLinkButton className="tv__action" url={channelUrl(art.slug)} title={art.title} iconOnly />
+                <ReportRoomButton className="tv__action" roomId={art.roomId} slug={art.slug} owner={art.username} iconOnly />
               </div>
             )}
             {power && art && like.notice === 'login' && (

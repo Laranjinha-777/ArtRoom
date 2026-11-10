@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { deleteAccount, deleteRoom, listAllRooms, listUsers, setAccountStatus } from '../api/admin.js'
+import { deleteAccount, deleteRoom, liftRoomBan, listAllRooms, listPendingReports, listUsers, setAccountStatus } from '../api/admin.js'
 import { useProfile } from '../hooks/useProfile.js'
 import { useSession } from '../hooks/useSession.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
@@ -7,6 +7,7 @@ import { profileUrl } from '../lib/username.js'
 import AppShell, { Panel } from './AppShell.jsx'
 import DonationsPanel from './DonationsPanel.jsx'
 import { accountAccess } from './ProfileTags.jsx'
+import ReportsPanel from './ReportsPanel.jsx'
 import RoomCard, { formatDate } from './RoomCard.jsx'
 import Skeleton, { RoomGridSkeleton, StatsSkeleton, UserListSkeleton } from './Skeleton.jsx'
 
@@ -85,6 +86,8 @@ function AdminDashboard({ myId, isDev }) {
   const [tab, setTab] = useState('rooms')
   const rooms = useAsyncList(listAllRooms)
   const users = useAsyncList(listUsers)
+  const reports = useAsyncList(listPendingReports)
+  const pendingCount = reports.items?.length ?? 0
 
   const stats = [
     { label: STAT_LABELS[0], value: rooms.items?.filter(isLive).length, failed: rooms.error },
@@ -111,11 +114,16 @@ function AdminDashboard({ myId, isDev }) {
       <div className="auth__tabs auth__switch shell__tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>Canais</button>
         <button role="tab" aria-selected={tab === 'users'} onClick={() => setTab('users')}>Contas</button>
+        <button role="tab" aria-selected={tab === 'reports'} onClick={() => setTab('reports')}>
+          Denúncias{pendingCount > 0 && ` (${pendingCount})`}
+        </button>
         {isDev && <button role="tab" aria-selected={tab === 'donations'} onClick={() => setTab('donations')}>Doações</button>}
       </div>
 
       {tab === 'donations' ? (
         <DonationsPanel />
+      ) : tab === 'reports' ? (
+        <ReportsPanel {...reports} onChanged={() => Promise.all([reports.reload(), rooms.reload()])} />
       ) : tab === 'rooms' ? (
         <RoomsPanel {...rooms} />
       ) : (
@@ -145,6 +153,19 @@ function RoomsPanel({ items: rooms, error, reload }) {
       return true
     })
   }, [rooms, query, filter])
+
+  const onLiftBan = async (room) => {
+    setBusyId(room.id)
+    setActionError('')
+    try {
+      await liftRoomBan(room.id)
+      await reload()
+    } catch (e) {
+      setActionError(e.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const onDelete = async (room) => {
     if (!window.confirm(`Apagar a sala "${room.title}" e todos os arquivos dela? Não dá para desfazer.`)) return
@@ -215,6 +236,9 @@ function RoomsPanel({ items: rooms, error, reload }) {
                 actions={
                   <>
                     <a className="btn btn--sm btn--ghost" href={`/r/${room.slug}`} target="_blank" rel="noreferrer">Abrir</a>
+                    {room.moderation_status === 'banned' && (
+                      <button className="btn btn--sm" onClick={() => onLiftBan(room)} disabled={busyId === room.id}>Recolocar no ar</button>
+                    )}
                     <button className="btn btn--sm btn--danger" onClick={() => onDelete(room)} disabled={busyId === room.id}>
                       {busyId === room.id ? 'Apagando…' : 'Apagar'}
                     </button>

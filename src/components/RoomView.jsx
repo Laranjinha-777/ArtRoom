@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from '../lib/supabase.js'
 import { getRoomBySlug } from '../api/rooms.js'
 import { accentVars, roomColor } from '../lib/accent.js'
 import LoadingImage from './LoadingImage.jsx'
+import ReportRoomButton from './ReportRoomButton.jsx'
 import RoomMusicPlayer from './RoomMusicPlayer.jsx'
 import Skeleton, { SkeletonGroup } from './Skeleton.jsx'
 
@@ -70,6 +71,8 @@ export default function RoomView({ slug }) {
       </div>
 
       {room.music?.url && <RoomMusicPlayer url={room.music.url} title={room.music.title} start={room.music.start_seconds ?? 0} />}
+
+      <ReportRoomButton className="room__report" roomId={room.id} slug={room.slug} owner={room.artist?.username} />
     </main>
   )
 }

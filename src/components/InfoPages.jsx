@@ -60,6 +60,9 @@ export function PrivacyPage() {
               Não guardamos o e-mail de quem doa.
             </li>
             <li>
+              <strong>Denúncias:</strong> a conta que denunciou, a sala, o motivo e a data. Só a administração vê.
+            </li>
+            <li>
               <strong>Dados técnicos:</strong> endereço IP, navegador e horários de acesso, registrados
               automaticamente pelos serviços que hospedam o site.
             </li>
@@ -123,7 +126,7 @@ export function PrivacyPage() {
           <h2>9. Por quanto tempo guardamos</h2>
           <p>
             Os dados ficam guardados enquanto a conta existir. Ao excluir a conta, apagamos o perfil, as salas, as
-            imagens, a foto e as curtidas. Ao excluir a conta, a doação deixa de ficar ligada a ela, mas o registro com
+            imagens, a foto, as curtidas e as denúncias feitas por ela. Ao excluir a conta, a doação deixa de ficar ligada a ela, mas o registro com
             nome, valor e data é mantido para controle financeiro.
           </p>
 

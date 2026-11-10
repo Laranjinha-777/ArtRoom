@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase.js'
-import { deleteRoom as deleteAnyRoom, listRooms } from './rooms.js'
+import { deleteRoom as deleteAnyRoom, listRooms, toRoomCard } from './rooms.js'
 
 // Painel admin. O banco confere se quem chama é admin (RLS e as funções
 // admin_*); aqui só montamos as consultas.
@@ -28,6 +28,63 @@ export async function deleteRoom(room) {
   } catch (error) {
     throw adminError(error)
   }
+}
+
+// Denúncias pendentes agrupadas por sala, primeiro as salas mais denunciadas.
+export async function listPendingReports() {
+  const { data, error } = await supabase
+    .from('reports')
+    .select(
+      `id, reason, created_at,
+       reporter:profiles!reporter_id ( username ),
+       room:rooms!room_id (
+         id, slug, title, publication_status, moderation_status, created_at, published_at, likes_count,
+         artist:profiles!artist_id ( id, username ),
+         artworks ( file_path, slot ),
+         room_music ( title, file_path )
+       )`,
+    )
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false })
+  if (error) throw adminError(error)
+
+  const byRoom = new Map()
+  for (const { room, ...report } of data) {
+    if (!room) continue
+    if (!byRoom.has(room.id)) byRoom.set(room.id, { room: toRoomCard(room), reports: [] })
+    byRoom.get(room.id).reports.push(report)
+  }
+  return [...byRoom.values()].sort((a, b) => b.reports.length - a.reports.length)
+}
+
+export async function dismissRoomReports(roomId) {
+  // Sem .select() o Postgres não avisa quando o RLS barra a mudança.
+  const { data, error } = await supabase
+    .from('reports')
+    .update({ status: 'dismissed' })
+    .eq('room_id', roomId)
+    .eq('status', 'pending')
+    .select('id')
+  if (error) throw adminError(error)
+  if (!data.length) throw new Error('Nenhuma denúncia foi alterada. Atualize a página.')
+}
+
+// Tira a sala do ar. O banco marca as denúncias pendentes dela como resolvidas.
+export async function banRoom(roomId) {
+  const { error } = await supabase.from('room_bans').insert({ room_id: roomId, reason: 'Denúncia aceita por um admin' })
+  if (error) throw adminError(error)
+}
+
+// Recoloca no ar uma sala banida.
+export async function liftRoomBan(roomId) {
+  const { data, error } = await supabase
+    .from('room_bans')
+    .update({ lifted_at: new Date().toISOString() })
+    .eq('room_id', roomId)
+    .is('lifted_at', null)
+    .select('id')
+  if (error) throw adminError(error)
+  if (!data.length) throw new Error('A sala não estava banida. Atualize a página.')
 }
 
 export async function listUsers() {
