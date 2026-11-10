@@ -33,11 +33,19 @@ const params = new URLSearchParams(window.location.search)
 // Lido ao abrir a página: o Supabase limpa o endereço logo depois.
 const recoveryLinkFailed = /[#&]error_code=/.test(window.location.hash)
 
-// Só caminhos internos, para o ?next= não virar redirecionamento aberto.
-function nextPath() {
-  const next = params.get('next') ?? '/'
-  return next.startsWith('/') && !next.startsWith('//') ? next : '/'
+// Só endereços deste site, para o ?next= não virar redirecionamento aberto. O
+// navegador é quem interpreta: ele lê "/\site.com" como outro site, por exemplo.
+export function safeNextUrl(next, origin = window.location.origin) {
+  try {
+    const url = new URL(next ?? '/', origin)
+    if (next?.startsWith('/') && url.origin === origin) return url.href
+  } catch {
+    // Endereço inválido: volta para o início.
+  }
+  return `${origin}/`
 }
+
+const nextPath = () => safeNextUrl(params.get('next'))
 
 function goTo(mode) {
   const url = new URL(window.location.href)
