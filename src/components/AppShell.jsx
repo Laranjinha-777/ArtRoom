@@ -75,7 +75,9 @@ export default function AppShell({ active, title, subtitle, actions, crt = false
           {session && <AccountFrame profile={profile} isAdmin={isAdmin} />}
           {session === null && (
             <div className="shelf__account shelf__account--guest">
-              <a className="shelf__wood-btn" href="/entrar">Entrar</a>
+              <a className="shelf__wood-btn" href="/entrar">
+                <span className="shelf__wood-btn-screen">Entrar</span>
+              </a>
             </div>
           )}
         </div>
@@ -121,7 +123,7 @@ function AccountFrame({ profile, isAdmin }) {
         )}
       </a>
       <button type="button" className="shelf__wood-btn" onClick={leave} disabled={leaving}>
-        {leaving ? 'Saindo…' : 'Sair'}
+<span className="shelf__wood-btn-screen">{leaving ? 'Saindo…' : 'Sair'}</span>
       </button>
     </div>
   )
