@@ -33,12 +33,28 @@ export async function unlikeRoom(roomId, userId) {
   if (error) throw error
 }
 
-// Salas mais curtidas nos últimos `days` dias, para a página de Destaques.
-export async function getTopRooms(days, limit = 10) {
-  const { data, error } = await publicSupabase.rpc('get_top_rooms', { p_days: days, p_limit: limit })
+// Top em rodadas (period: 'weekly' ou 'monthly'). As regras ficam no banco:
+// supabase/migrations/20261110194516_top_rounds.sql.
+const withCover = (room) => ({ ...room, coverUrl: room.cover_path ? artworkPublicUrl(room.cover_path) : null })
+
+// Começo e fim da rodada atual.
+export async function getTopRoundWindow(period) {
+  const { data, error } = await publicSupabase.rpc('top_round', { p_period: period, p_back: 0 })
   if (error) throw error
-  return data.map((room) => ({
-    ...room,
-    coverUrl: room.cover_path ? artworkPublicUrl(room.cover_path) : null,
-  }))
+  const [round] = data
+  return { start: new Date(round.round_start), end: new Date(round.round_end) }
+}
+
+// Ranking ao vivo da rodada atual.
+export async function getTopRound(period, limit = 10) {
+  const { data, error } = await publicSupabase.rpc('get_top_round', { p_period: period, p_limit: limit })
+  if (error) throw error
+  return data.map(withCover)
+}
+
+// Vencedores da última rodada apurada. Sala fora do ar vem sem slug.
+export async function getLastTopRound(period) {
+  const { data, error } = await publicSupabase.rpc('get_last_top_round', { p_period: period })
+  if (error) throw error
+  return data.map(withCover)
 }

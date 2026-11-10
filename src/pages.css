@@ -2870,6 +2870,11 @@
   border-radius: 2px;
 }
 
+.top-row__room--off {
+  color: #8d8579;
+  font-style: italic;
+}
+
 .top-row__room:focus-visible {
   outline: none;
 }
