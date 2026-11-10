@@ -52,6 +52,13 @@ export async function getTopRound(period, limit = 10) {
   return data.map(withCover)
 }
 
+// Todas as salas no ar com as curtidas da rodada atual, em páginas.
+export async function getRoundRooms(period, limit, offset) {
+  const { data, error } = await publicSupabase.rpc('get_round_rooms', { p_period: period, p_limit: limit, p_offset: offset })
+  if (error) throw error
+  return data.map(withCover)
+}
+
 // Vencedores da última rodada apurada. Sala fora do ar vem sem slug.
 export async function getLastTopRound(period) {
   const { data, error } = await publicSupabase.rpc('get_last_top_round', { p_period: period })

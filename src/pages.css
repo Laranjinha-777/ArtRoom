@@ -1114,6 +1114,7 @@
 
 .identity__avatar,
 .top-row__avatar,
+.podium__avatar,
 .user-row__avatar {
   display: grid;
   place-items: center;
@@ -2969,6 +2970,260 @@
 
   .top-row__artist .profile-tags {
     justify-self: start;
+  }
+}
+
+.top-more {
+  align-self: center;
+}
+
+/* ---------- Pódio dos Destaques ---------- */
+
+/* Três TVs em degraus de metal: 2º à esquerda, 1º no meio e 3º à direita,
+   com as cores de ouro, prata e bronze das tags de Top. */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+/* Todos os cartões têm a mesma altura; o degrau mais baixo desce o cartão
+   (margem de cima = diferença para o degrau do 1º). */
+.podium__spot {
+  --medal: #ffd76a;
+  --medal-rgb: 255, 215, 106;
+  --top-h: 118px;
+  --base-h: var(--top-h);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: calc(var(--top-h) - var(--base-h));
+}
+
+.podium__spot .podium__card {
+  flex: 1;
+}
+
+.podium__spot--1 {
+  order: 2;
+}
+
+.podium__spot--2 {
+  --medal: #d9dde3;
+  --medal-rgb: 217, 221, 227;
+  --base-h: 82px;
+  order: 1;
+}
+
+.podium__spot--3 {
+  --medal: #e0a070;
+  --medal-rgb: 224, 160, 112;
+  --base-h: 56px;
+  order: 3;
+}
+
+.podium__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 16px;
+  border-radius: 2px;
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow), inset 0 2px 0 rgba(var(--medal-rgb), 0.35);
+  text-align: center;
+  transition: box-shadow 0.15s;
+}
+
+.podium__spot:not(.podium__spot--empty) .podium__card:hover {
+  box-shadow: var(--well-hover), inset 0 2px 0 rgba(var(--medal-rgb), 0.6);
+}
+
+.podium__screen {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 4px 0 4px;
+  overflow: hidden;
+  border-radius: 8% / 10%;
+  background: #000;
+  box-shadow:
+    0 0 0 3px #1b1a1c,
+    0 0 0 4px #050505,
+    0 0 22px rgba(var(--medal-rgb), 0.22);
+}
+
+.podium__spot--1 .podium__screen {
+  box-shadow:
+    0 0 0 3px #1b1a1c,
+    0 0 0 4px #050505,
+    0 0 34px rgba(var(--medal-rgb), 0.4);
+}
+
+.podium__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.podium__spot--empty .podium__screen {
+  opacity: 0.45;
+}
+
+.podium__room {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f3ede3;
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O link da sala cobre o cartão todo; o do @ fica por cima dele. */
+.podium__room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+}
+
+.podium__room:focus-visible {
+  outline: none;
+}
+
+.podium__room:focus-visible::after {
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
+}
+
+.podium__artist {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  color: #aca498;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.podium__artist:hover .podium__artist-name {
+  color: var(--osd);
+  text-decoration: underline;
+}
+
+.podium__artist:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--osd);
+  outline-offset: 2px;
+}
+
+.podium__avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+}
+
+.podium__artist-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium__likes {
+  margin-top: 2px;
+}
+
+.podium__open {
+  padding: 6px 0 4px;
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #6f685e;
+  text-transform: uppercase;
+}
+
+/* O degrau: chapa de metal com o lugar em letreiro aceso. */
+.podium__base {
+  display: grid;
+  place-items: center;
+  height: var(--base-h);
+  margin-top: 10px;
+  border-radius: 2px 2px 0 0;
+  background: var(--plate-bg);
+  box-shadow: var(--plate-shadow), inset 0 3px 0 rgba(var(--medal-rgb), 0.85);
+  font-family: 'VT323', monospace;
+  font-size: 50px;
+  line-height: 1;
+  color: var(--medal);
+  text-shadow: 0 0 12px rgba(var(--medal-rgb), 0.65);
+}
+
+.podium__spot--empty .podium__base {
+  color: color-mix(in srgb, var(--medal) 40%, #3a3631);
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podium__card {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .podium {
+    gap: 8px;
+  }
+
+  .podium__card {
+    gap: 6px;
+    padding: 9px 7px 11px;
+  }
+
+  .podium__room {
+    font-size: 13px;
+  }
+
+  .podium__artist {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .podium__avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+  }
+
+  .podium__open {
+    font-size: 16px;
+  }
+
+  .podium__spot {
+    --top-h: 78px;
+  }
+
+  .podium__spot--2 {
+    --base-h: 54px;
+  }
+
+  .podium__spot--3 {
+    --base-h: 38px;
+  }
+
+  .podium__base {
+    margin-top: 7px;
+    font-size: 34px;
   }
 }
 
