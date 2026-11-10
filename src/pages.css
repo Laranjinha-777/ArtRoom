@@ -2871,6 +2871,51 @@
   border-radius: 2px;
 }
 
+/* O selo desce para baixo do nome quando não cabe ao lado. */
+.top-row__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: inherit;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.top-row__title-line .top-row__room {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Nos vencedores: a sala que levou a conta ao pódio, com a cor do lugar. */
+.podium-chip {
+  flex: none;
+  padding: 2px 6px 1px;
+  border-radius: 2px;
+  font-family: 'VT323', monospace;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.podium-chip--1 {
+  background: rgba(78, 58, 8, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 106, 0.65);
+  color: #ffd76a;
+}
+
+.podium-chip--2 {
+  background: rgba(58, 62, 70, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(217, 221, 227, 0.6);
+  color: #d9dde3;
+}
+
+.podium-chip--3 {
+  background: rgba(74, 42, 20, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(224, 160, 112, 0.6);
+  color: #e0a070;
+}
+
 .top-row__room--off {
   color: #8d8579;
   font-style: italic;

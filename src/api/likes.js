@@ -59,9 +59,11 @@ export async function getRoundRooms(period, limit, offset) {
   return data.map(withCover)
 }
 
-// Vencedores da última rodada apurada. Sala fora do ar vem sem slug.
+// Vencedores da última rodada apurada: as 5 salas mais curtidas e, depois, as
+// do pódio que ficaram de fora (podium_place diz o lugar no pódio). Sala fora
+// do ar vem sem slug.
 export async function getLastTopRound(period) {
-  const { data, error } = await publicSupabase.rpc('get_last_top_round', { p_period: period })
+  const { data, error } = await publicSupabase.rpc('get_round_winners', { p_period: period })
   if (error) throw error
   return data.map(withCover)
 }

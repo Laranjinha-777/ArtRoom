@@ -107,7 +107,7 @@ function TopRound({ period, podium, reset }) {
       {firstPage && winners?.length > 0 && (
         <Panel
           title="Vencedores da última rodada"
-          description={`Apuração de ${awardDay.format(new Date(`${winners[0].award_date}T12:00:00Z`))}. Os 5 primeiros ganham a tag de Top.`}
+          description={`Apuração de ${awardDay.format(new Date(`${winners[0].award_date}T12:00:00Z`))}. As 5 salas mais curtidas e as do pódio, que ganham as tags de Top 1 a 3.`}
         >
           <TopRows rooms={winners} />
         </Panel>
@@ -115,7 +115,7 @@ function TopRound({ period, podium, reset }) {
       {firstPage && winners?.length === 0 && round && (
         <Panel
           title="Vencedores da última rodada"
-          description={`A primeira apuração será em ${roundTime.format(round.end)}. Os 5 primeiros ganham a tag de Top.`}
+          description={`A primeira apuração será em ${roundTime.format(round.end)}. O pódio ganha as tags de Top 1 a 3.`}
         />
       )}
 
@@ -219,11 +219,16 @@ function TopRows({ rooms, start = 0 }) {
               {room.coverUrl && <LoadingImage src={room.coverUrl} loading="lazy" />}
             </span>
             <span className="top-row__info">
-              {room.slug ? (
-                <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
-              ) : (
-                <span className="top-row__room top-row__room--off">Sala fora do ar</span>
-              )}
+              <span className="top-row__title-line">
+                {room.slug ? (
+                  <a className="top-row__room" href={`/tv/${room.slug}`} title={room.title}>{room.title}</a>
+                ) : (
+                  <span className="top-row__room top-row__room--off">Sala fora do ar</span>
+                )}
+                {room.podium_place && (
+                  <span className={`podium-chip podium-chip--${room.podium_place}`}>{room.podium_place}º no pódio</span>
+                )}
+              </span>
               <a className="top-row__artist" href={profileUrl(room.artist_username)} title="Ver perfil">
                 <Avatar className="top-row__avatar" username={room.artist_username} path={room.artist_avatar_path} />
                 <span className="top-row__artist-name">@{room.artist_username}</span>
