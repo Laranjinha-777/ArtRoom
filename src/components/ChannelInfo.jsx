@@ -15,7 +15,7 @@ export default function ChannelInfo() {
           da semana e do mês aparecem em <a href="/destaques">Destaques</a>.
         </p>
         <p>
-          <a href="/sobre">Saiba mais</a> · <a href="/privacidade">Privacidade</a>
+          <a href="/sobre">Saiba mais</a> · <a href="/termos">Termos</a> · <a href="/privacidade">Privacidade</a>
         </p>
       </div>
     </section>

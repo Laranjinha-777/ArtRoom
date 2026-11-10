@@ -85,7 +85,7 @@ export default function AppShell({ active, title, subtitle, actions, crt = false
         </header>
         {children}
         <footer className="shell__footer">
-          <a href="/sobre">Sobre</a> · <a href="/privacidade">Privacidade</a>
+          <a href="/sobre">Sobre</a> · <a href="/termos">Termos</a> · <a href="/privacidade">Privacidade</a>
         </footer>
       </main>
     </div>

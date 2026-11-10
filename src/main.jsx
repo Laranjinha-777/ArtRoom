@@ -5,7 +5,7 @@ import AccentSync from './components/AccentSync.jsx'
 import AdminPage from './components/AdminPage.jsx'
 import AuthPage from './components/AuthPage.jsx'
 import HighlightsPage from './components/HighlightsPage.jsx'
-import { AboutPage, PrivacyPage } from './components/InfoPages.jsx'
+import { AboutPage, PrivacyPage, TermsPage } from './components/InfoPages.jsx'
 import ProfilePage from './components/ProfilePage.jsx'
 import PublicProfilePage from './components/PublicProfilePage.jsx'
 import RoomUploadForm from './components/RoomUploadForm.jsx'
@@ -26,7 +26,7 @@ restoreAccent()
 //   /perfil     → perfil do artista: nome, redes sociais e suas salas
 //   /u/<nome>   → perfil de um artista, só para ver
 //   /r/<slug>   → sala publicada
-//   /sobre, /privacidade → páginas de texto do site
+//   /sobre, /termos, /privacidade → páginas de texto do site
 // Um link digitado errado, com % solto, cai em "Perfil não encontrado".
 function decodePathPart(part) {
   try {
@@ -53,6 +53,7 @@ function pageFor(pathname) {
     return <App initialSlug={isReload ? null : tv[1]} />
   }
   if (/^\/sobre\/?$/.test(pathname)) return <AboutPage />
+  if (/^\/termos\/?$/.test(pathname)) return <TermsPage />
   if (/^\/privacidade\/?$/.test(pathname)) return <PrivacyPage />
   if (/^\/entrar\/?$/.test(pathname)) return <AuthPage />
   if (/^\/publicar\/?$/.test(pathname)) return <RoomUploadForm />

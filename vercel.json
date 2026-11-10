@@ -14,6 +14,11 @@
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|Pinterest).*" }],
       "destination": "/api/room-preview?slug=:slug"
     },
+    {
+      "source": "/u/:name",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|Pinterest).*" }],
+      "destination": "/api/profile-preview?name=:name"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

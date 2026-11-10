@@ -5,7 +5,7 @@ export const SITE_URL = 'https://artroom.com.br'
 
 const SLUG = /^[\w-]{1,64}$/
 
-function config() {
+export function config() {
   const url = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_ANON_KEY
   if (!url || !key) throw new Error('Supabase não configurado')

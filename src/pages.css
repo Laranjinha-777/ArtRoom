@@ -2225,6 +2225,8 @@
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    /* Em página curta, a sobra da tela fica com o conteúdo, não com a estante. */
+    grid-template-rows: auto 1fr;
   }
 
   .shelf {
